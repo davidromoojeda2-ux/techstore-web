@@ -1,0 +1,27 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+secrets/
+.claude/settings.local.json
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+storybook-static/
+
+# Editores y sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
