@@ -9,7 +9,9 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
-    "test": "ng test --watch=false"
+    "test": "ng test --watch=false",
+    "copiar:contrato": "node tools/copiar-contrato.mjs",
+    "generate:api": "openapi-generator-cli generate"
   },
   "dependencies": {
     "@angular/common": "22.3.2",
