@@ -1,0 +1,7 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "minLines": 5,
+  "reporters": ["console", "threshold"],
+  "ignore": ["**/node_modules/**", "**/libs/api-client/src/**", "**/*.spec.ts"]
+}

@@ -9,7 +9,10 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
-    "test": "ng test --watch=false",
+    "test": "ng test --watch=false && npm run test:lint",
+    "test:lint": "node --test tools/lint/reglas.test.mjs",
+    "lint": "prettier --check . && eslint . --max-warnings 0 && stylelint \"{projects,libs}/**/*.scss\" --max-warnings 0 && jscpd projects libs tools",
+    "format": "prettier --write .",
     "copiar:contrato": "node tools/copiar-contrato.mjs",
     "generate:api": "openapi-generator-cli generate"
   },
