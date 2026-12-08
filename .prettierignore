@@ -1,0 +1,7 @@
+dist/
+.angular/
+coverage/
+package-lock.json
+contrato/
+libs/api-client/src/
+*.md
