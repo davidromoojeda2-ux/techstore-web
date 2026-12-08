@@ -18,6 +18,7 @@ web/
 ```
 
 ## Reglas
+- Límites por función (`docs/02` §9): `data/`, `ui/` y `pages/`. Solo `data/` usa `libs/api-client`; `ui/` no inyecta servicios ni importa `data/`; una función no importa otra. Lo verifica angular-eslint con `no-restricted-imports`.
 - Angular LTS con componentes standalone, signals y control de flujo nativo. Contenedor (ruta, datos, permisos) + presentación sin lógica de negocio (`input`/`output`, `OnPush`).
 - Las pantallas usan `libs/ui`, nunca Angular Material ni CDK directo; colores y fuentes solo desde los tokens v2 (`docs/04-direccion-visual-v2.md`). Lo repetido pasa a `ui`.
 - Llamadas a la API solo con `libs/api-client`; si falta una operación, se pide a `contract-designer`.
