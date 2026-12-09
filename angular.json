@@ -30,7 +30,12 @@
                 "input": "projects/erp-admin/public"
               }
             ],
-            "styles": ["projects/erp-admin/src/styles.scss"]
+            "styles": [
+              "node_modules/@fontsource/barlow/latin-400.css",
+              "node_modules/@fontsource/barlow/latin-500.css",
+              "node_modules/@fontsource/barlow/latin-600.css",
+              "projects/erp-admin/src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {

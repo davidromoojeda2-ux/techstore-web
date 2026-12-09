@@ -1,0 +1,14 @@
+// Una sola letra, Barlow, de 15 px como mínimo (docs/04, «Formas suaves»). En rem para respetar el zoom.
+:root {
+  --fuente: 'Barlow', system-ui, sans-serif;
+  --letra-nota: 0.9375rem;
+  --letra-texto: 1.0625rem;
+  --letra-destacada: 1.25rem;
+  --letra-subtitulo: 1.875rem;
+  --letra-titulo: 2.125rem;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-fuerte: 600;
+  --linea-texto: 1.4;
+  --linea-titulo: 1.2;
+}
