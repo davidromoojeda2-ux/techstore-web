@@ -1,0 +1,30 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, input, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Icon, IconName } from '../icon/icon';
+
+export interface MenuItem {
+  readonly icon: IconName;
+  readonly label: string;
+  readonly link: string;
+}
+
+/**
+ * Riel de módulos. Muestra lo que recibe: quien lo usa pasa solo lo permitido (RN-23).
+ * El nombre de cada dibujo sale al pasar el mouse o con el teclado, y Escape lo oculta.
+ */
+@Component({
+  selector: 'ts-side-menu',
+  imports: [Icon, NgTemplateOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './side-menu.html',
+  styleUrl: './side-menu.scss',
+  host: { '(document:keydown.escape)': 'namesHidden.set(true)' },
+})
+export class SideMenu {
+  readonly brand = input.required<string>();
+  readonly label = input.required<string>();
+  readonly items = input.required<readonly MenuItem[]>();
+  readonly account = input<MenuItem>();
+
+  protected readonly namesHidden = signal(false);
+}

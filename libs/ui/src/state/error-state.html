@@ -1,0 +1,12 @@
+<ts-state-message
+  role="alert"
+  [failure]="true"
+  [icon]="icon()"
+  [heading]="heading()"
+  [message]="message()"
+>
+  <button ts-button (click)="retry.emit()">{{ retryLabel() }}</button>
+  @if (code(); as value) {
+    <p class="code">{{ codeLabel() }} {{ value }}</p>
+  }
+</ts-state-message>

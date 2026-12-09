@@ -1,0 +1,119 @@
+:host {
+  display: flex;
+  flex: none;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-6);
+  width: 96px;
+  padding: var(--espacio-5) 0;
+  border-radius: var(--radio-riel);
+  background: var(--papel);
+  color: var(--tinta-suave);
+}
+
+ul {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.brand,
+a {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radio-dibujo);
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand {
+  background: var(--mascara-suave);
+  color: var(--mascara);
+  font-size: var(--letra-destacada);
+  font-weight: var(--peso-fuerte);
+}
+
+a:hover {
+  background: var(--antiestatica);
+  color: var(--tinta);
+}
+
+a.active {
+  background: var(--mascara);
+  color: var(--papel);
+}
+
+.name {
+  position: absolute;
+  z-index: 1;
+  left: calc(100% + var(--espacio-3));
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-aviso);
+  background: var(--tinta);
+  color: var(--papel);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+
+  // Puente invisible: el mouse llega al nombre sin que desaparezca
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 100% 0 calc(-1 * var(--espacio-3));
+  }
+}
+
+nav:not(.names-hidden) a:is(:hover, :focus-visible) .name {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+// En pantallas angostas el riel pasa a ser una fila, sin la marca
+@media (width <= 600px) {
+  :host {
+    align-items: flex-start;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  ul {
+    flex-wrap: wrap;
+  }
+
+  nav,
+  ul {
+    flex-direction: row;
+  }
+
+  nav {
+    width: 100%;
+    padding: var(--espacio-2) var(--espacio-3);
+    gap: var(--espacio-3);
+  }
+
+  .name {
+    top: calc(100% + var(--espacio-2));
+    left: 0;
+
+    &::before {
+      inset: calc(-1 * var(--espacio-2)) 0 100%;
+    }
+  }
+
+  nav > a .name {
+    right: 0;
+    left: auto;
+  }
+}
