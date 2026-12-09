@@ -16,6 +16,8 @@ const ATRIBUTOS = new Set([
   'text',
   'title',
 ]);
+/** Incluye las etiquetas de los componentes, como `retryLabel`. */
+const esParaLeer = (nombre) => ATRIBUTOS.has(nombre) || nombre.endsWith('Label');
 const OPERADORES_CON_TEXTO = new Set(['+', '??', '||', '&&']);
 
 /** Indica si una expresión de plantilla puede mostrar un texto escrito a mano. */
@@ -71,10 +73,10 @@ export default {
         if (muestraTexto(node.value)) avisar(node);
       },
       TextAttribute(node) {
-        if (ATRIBUTOS.has(node.name) && LETRA.test(node.value)) avisar(node);
+        if (esParaLeer(node.name) && LETRA.test(node.value)) avisar(node);
       },
       BoundAttribute(node) {
-        if (ATRIBUTOS.has(node.name) && muestraTexto(node.value)) avisar(node);
+        if (esParaLeer(node.name) && muestraTexto(node.value)) avisar(node);
       },
       Literal(node) {
         if (typeof node.value !== 'string' || esTecnico(node)) return;

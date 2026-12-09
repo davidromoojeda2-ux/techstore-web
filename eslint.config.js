@@ -81,7 +81,7 @@ const SIN_CONSTRUCTOR = {
 };
 
 module.exports = defineConfig([
-  globalIgnores(['dist/', '.angular/', 'coverage/', 'libs/api-client/src/']),
+  globalIgnores(['dist/', '.angular/', 'coverage/', 'storybook-static/', 'libs/api-client/src/']),
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     files: ['**/*.ts'],
@@ -118,8 +118,16 @@ module.exports = defineConfig([
     rules: { 'no-restricted-syntax': ['error', ...SINTAXIS, SIN_CONSTRUCTOR] },
   },
   { files: ['libs/**/*.ts'], rules: imports(SIN_MATERIAL, SIN_HTTP) },
-  { files: ['libs/ui/**/*.ts'], rules: imports(SIN_HTTP, SIN_API) },
-  { files: ['**/*.spec.ts'], rules: { 'techstore/sin-textos': 'off' } },
+  {
+    files: ['libs/ui/**/*.ts'],
+    rules: {
+      ...imports(SIN_HTTP, SIN_API),
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: ['element', 'attribute'], prefix: 'ts', style: 'kebab-case' },
+      ],
+    },
+  },
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
@@ -137,6 +145,11 @@ module.exports = defineConfig([
         },
       ],
     },
+  },
+  // Pruebas e historias de Storybook, con sus plantillas en línea: datos de ejemplo.
+  {
+    files: ['**/*.{spec,stories}.ts', '**/*.{spec,stories}.ts/*.html'],
+    rules: { 'techstore/sin-textos': 'off' },
   },
   // Página de arranque: el nombre de la pestaña va antes de que cargue la aplicación.
   { files: ['projects/*/src/index.html'], rules: { 'techstore/sin-textos': 'off' } },
