@@ -20,6 +20,8 @@ npm run lint              # formato, límites, textos, tokens, complejidad y dup
 npm test                  # aplicación y ejemplos que cada regla debe rechazar
 npm run build
 npm run format            # corrige el formato
+npm run storybook         # catálogo de libs/ui en http://localhost:6006
+npm run test:storybook    # accesibilidad de cada historia; usa Python con Playwright
 ```
 
 Cuando cambia el contrato, con Java en el PATH:

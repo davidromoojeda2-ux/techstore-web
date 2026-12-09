@@ -1,6 +1,7 @@
 dist/
 .angular/
 coverage/
+storybook-static/
 package-lock.json
 contrato/
 libs/api-client/src/
