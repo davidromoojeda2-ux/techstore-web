@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { MeService, provideApi } from '@techstore/api-client';
 import { Browser, provideSession, Session } from '@techstore/auth';
 
@@ -9,7 +8,6 @@ const problem = (code: string) => ({ code, traceId: '4bf92f3577b34da6a3ce929d0e0
 
 describe('sesión de la web', () => {
   const browser = { go: vi.fn(), replace: vi.fn(), reload: vi.fn() };
-  const router = { navigate: vi.fn() };
   let http: HttpTestingController;
   let session: Session;
 
@@ -21,7 +19,6 @@ describe('sesión de la web', () => {
         provideHttpClientTesting(),
         provideApi(''),
         { provide: Browser, useValue: browser },
-        { provide: Router, useValue: router },
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -41,7 +38,6 @@ describe('sesión de la web', () => {
     request.flush(problem('UNAUTHENTICATED'), { status: 401, statusText: 'Unauthorized' });
 
     expect(browser.replace).toHaveBeenCalledExactlyOnceWith('/oauth2/start');
-    expect(router.navigate).not.toHaveBeenCalled();
     expect(data).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
   });
@@ -49,15 +45,11 @@ describe('sesión de la web', () => {
   it.each([
     ['SESSION_EXPIRED', 401],
     ['NO_ACCESS', 403],
-  ])('%s lo explica en /ingreso, sin dejar atrás la pantalla anterior', (code, status) => {
+  ])('%s lo explica en /ingreso con una carga completa', (code, status) => {
     const { request, error } = askProfile();
     request.flush(problem(code), { status, statusText: 'Error' });
 
-    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/ingreso'], {
-      queryParams: { error: code },
-      replaceUrl: true,
-    });
-    expect(browser.replace).not.toHaveBeenCalled();
+    expect(browser.replace).toHaveBeenCalledExactlyOnceWith(`/ingreso?error=${code}`);
     expect(error).not.toHaveBeenCalled();
   });
 
@@ -67,7 +59,6 @@ describe('sesión de la web', () => {
 
     expect(error).toHaveBeenCalledExactlyOnceWith(expect.any(HttpErrorResponse));
     expect(browser.replace).not.toHaveBeenCalled();
-    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('H1-E13 cierra en el servidor, con el token CSRF, y sigue a la dirección que él indica', () => {
@@ -108,15 +99,71 @@ describe('sesión de la web', () => {
     http.expectOne('/api/logout').flush({ endSessionUrl: '/x' });
   });
 
-  it('cerrar una sesión que ya venció lleva al aviso, sin quedar en «cerrando»', () => {
+  it.each([
+    ['SESSION_EXPIRED', '/ingreso?error=SESSION_EXPIRED'],
+    ['UNAUTHENTICATED', '/oauth2/start'],
+  ])('H1-E13 cerrar una sesión que ya no existe (%s) no devuelve los datos', (code, url) => {
     session.close();
-    http
-      .expectOne('/api/logout')
-      .flush(problem('SESSION_EXPIRED'), { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/logout').flush(problem(code), { status: 401, statusText: 'Unauthorized' });
 
-    expect(router.navigate).toHaveBeenCalledOnce();
-    expect(session.closing()).toBe(false);
+    expect(browser.replace).toHaveBeenCalledExactlyOnceWith(url);
+    expect(session.closing()).toBe(true);
     expect(session.closeFailure()).toBeUndefined();
+  });
+
+  it('tras un cierre fallido la persona puede seguir trabajando', () => {
+    session.close();
+    http.expectOne('/api/logout').flush('', { status: 500, statusText: 'Error' });
+    expect(session.closeFailure()).toEqual({ reason: 'unreachable' });
+
+    session.keepOpen();
+    expect(session.closeFailure()).toBeUndefined();
+    expect(session.closing()).toBe(false);
+  });
+
+  describe('H1-E13 otras pestañas', () => {
+    let other: BroadcastChannel;
+    const visibility = (value: DocumentVisibilityState) =>
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(value);
+
+    beforeEach(() => (other = new BroadcastChannel('techstore-session')));
+    afterEach(() => {
+      other.close();
+      document.body.hidden = false;
+      vi.restoreAllMocks();
+    });
+
+    it('les avisa solo cuando el servidor cerró la sesión', async () => {
+      const told = vi.fn();
+      other.addEventListener('message', told);
+      session.close();
+      http.expectOne('/api/logout').flush('', { status: 500, statusText: 'Error' });
+      session.close();
+      const request = http.expectOne('/api/logout');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(told).not.toHaveBeenCalled();
+
+      request.flush({ endSessionUrl: '/x' });
+      await vi.waitFor(() => expect(told).toHaveBeenCalledOnce());
+    });
+
+    it('la que está a la vista oculta los datos y pregunta al servidor', async () => {
+      visibility('visible');
+      other.postMessage('closed');
+      await vi.waitFor(() => expect(browser.reload).toHaveBeenCalledOnce());
+      expect(document.body.hidden).toBe(true);
+    });
+
+    it('la que está detrás oculta los datos y espera a que la abran', async () => {
+      visibility('hidden');
+      other.postMessage('closed');
+      await vi.waitFor(() => expect(document.body.hidden).toBe(true));
+      expect(browser.reload).not.toHaveBeenCalled();
+
+      visibility('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(browser.reload).toHaveBeenCalledOnce();
+    });
   });
 
   it('H1-E13 al regresar con «Atrás» a una página guardada la vuelve a comprobar', () => {

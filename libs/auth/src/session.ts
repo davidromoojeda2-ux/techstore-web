@@ -1,9 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import { SessionService } from '@techstore/api-client';
-import { defaultIfEmpty } from 'rxjs';
 import { Browser } from './browser';
 import { Failure, failureOf, problemOf } from './failure';
+import { OtherTabs } from './other-tabs';
 
 /** Cierra la sesión anterior y abre la página de ingreso (research R5). */
 const SIGN_IN = '/oauth2/start';
@@ -16,12 +15,12 @@ const SIGN_IN = '/oauth2/start';
 export class Session {
   private readonly api = inject(SessionService);
   private readonly browser = inject(Browser);
-  private readonly router = inject(Router);
+  private readonly otherTabs = inject(OtherTabs);
 
   private readonly closingState = signal(false);
   private readonly closeFailureState = signal<Failure | undefined>(undefined);
 
-  /** Sigue encendido al salir: así la página que el navegador guarda no tiene datos. */
+  /** Solo se apaga si el cierre falla: mientras la página se va, los datos no vuelven a verse. */
   readonly closing = this.closingState.asReadonly();
   readonly closeFailure = this.closeFailureState.asReadonly();
 
@@ -35,26 +34,28 @@ export class Session {
     }
     this.closingState.set(true);
     this.closeFailureState.set(undefined);
-    this.api
-      .logoutWeb()
-      .pipe(defaultIfEmpty(undefined))
-      .subscribe({
-        next: (closed) => {
-          if (closed) {
-            this.browser.go(closed.endSessionUrl);
-          } else {
-            // La sesión ya no existía y `interrupted` llevó a la persona al ingreso
-            this.closingState.set(false);
-          }
-        },
-        error: (error: unknown) => {
-          this.closingState.set(false);
-          this.closeFailureState.set(failureOf(error));
-        },
-      });
+    // Si la sesión ya no existía, `interrupted` atiende la respuesta y aquí no llega nada
+    this.api.logoutWeb().subscribe({
+      next: ({ endSessionUrl }) => {
+        this.otherTabs.tellClosed();
+        this.browser.go(endSessionUrl);
+      },
+      error: (error: unknown) => {
+        this.closingState.set(false);
+        this.closeFailureState.set(failureOf(error));
+      },
+    });
   }
 
-  /** Si el error dice que no hay sesión o acceso, saca a la persona de la pantalla y lo atiende aquí. */
+  /** Tras un cierre fallido la sesión sigue abierta: la persona puede seguir trabajando. */
+  keepOpen(): void {
+    this.closeFailureState.set(undefined);
+  }
+
+  /**
+   * Si el error dice que no hay sesión o acceso, saca a la persona de la pantalla y lo atiende aquí.
+   * Sale con una carga completa: no queda nada de lo anterior en la página.
+   */
   interrupted(error: unknown): boolean {
     const code = problemOf(error)?.code;
     switch (code) {
@@ -63,7 +64,7 @@ export class Session {
         return true;
       case 'SESSION_EXPIRED':
       case 'NO_ACCESS':
-        void this.router.navigate(['/ingreso'], { queryParams: { error: code }, replaceUrl: true });
+        this.browser.replace(`/ingreso?error=${code}`);
         return true;
       default:
         return false;

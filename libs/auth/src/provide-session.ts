@@ -8,30 +8,49 @@ import {
   provideEnvironmentInitializer,
 } from '@angular/core';
 import { Browser } from './browser';
+import { OtherTabs } from './other-tabs';
 import { sessionInterceptor } from './session-interceptor';
 
 /**
- * «Atrás» puede mostrar la página tal como estaba, con los datos de quien ya cerró su sesión.
- * Al volver así se oculta, se carga de nuevo y el servidor decide (H1-E13).
+ * Una página ya abierta puede mostrar los datos de quien cerró su sesión: al volver con «Atrás»,
+ * que la enseña tal como estaba, o en otra pestaña. Se oculta, se carga de nuevo y el servidor
+ * decide (H1-E13). Una pestaña que nadie mira espera a que la abran.
  */
-function checkAgainOnReturn(): void {
+function checkAgainWhenStale(): void {
   const document = inject(DOCUMENT);
   const window = document.defaultView;
   const browser = inject(Browser);
-  const onShow = (event: PageTransitionEvent) => {
-    if (event.persisted) {
-      document.body.hidden = true;
+  let stale = false;
+
+  const checkIfSeen = () => {
+    if (stale && document.visibilityState === 'visible') {
       browser.reload();
     }
   };
+  const leaveStale = () => {
+    stale = true;
+    document.body.hidden = true;
+    checkIfSeen();
+  };
+  const onShow = (event: PageTransitionEvent) => {
+    if (event.persisted) {
+      leaveStale();
+    }
+  };
+
+  inject(OtherTabs).onClosed(leaveStale);
   window?.addEventListener('pageshow', onShow);
-  inject(DestroyRef).onDestroy(() => window?.removeEventListener('pageshow', onShow));
+  document.addEventListener('visibilitychange', checkIfSeen);
+  inject(DestroyRef).onDestroy(() => {
+    window?.removeEventListener('pageshow', onShow);
+    document.removeEventListener('visibilitychange', checkIfSeen);
+  });
 }
 
 /** Conecta la sesión del BFF con las consultas de la aplicación. */
 export function provideSession(): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideHttpClient(withInterceptors([sessionInterceptor])),
-    provideEnvironmentInitializer(checkAgainOnReturn),
+    provideEnvironmentInitializer(checkAgainWhenStale),
   ]);
 }
