@@ -12,7 +12,7 @@ web/
 │   ├── erp-admin/        ERP y back-office (fase 1)
 │   └── storefront/       tienda en línea con SSR (fase 3, todavía no se crea)
 └── libs/
-    ├── ui/               componentes compartidos `ts-*` sobre Angular Material y CDK con los tokens v2 (ADR-008)
+    ├── ui/               componentes compartidos `ts-*` con SCSS propio, Angular CDK y los tokens v2 (ADR-020)
     ├── api-client/       cliente generado desde contrato/admin-api.yaml
     └── auth/             sesión del BFF y errores de la API; guardas y *hasPermission llegan con los perfiles (Sprint 3)
 ```
@@ -20,7 +20,7 @@ web/
 ## Reglas
 - Límites por función (`docs/02` §9): `data/`, `ui/` y `pages/`. Solo `data/` usa `libs/api-client`; `ui/` no inyecta servicios ni importa `data/`; una función no importa otra. Lo verifica angular-eslint con `no-restricted-imports`.
 - Angular 22 (ADR-002) con componentes standalone, signals y control de flujo nativo. Contenedor (ruta, datos, permisos) + presentación sin lógica de negocio (`input`/`output`, `OnPush`).
-- Las pantallas usan `libs/ui`, nunca Angular Material ni CDK directo (ADR-008). Tailwind no se usa. Estilos en SCSS, con colores, letras y espacios solo desde los tokens v2 (`docs/04-direccion-visual-v2.md`). Lo repetido pasa a `ui`.
+- Las pantallas usan `libs/ui`, nunca CDK directo; Angular Material y Tailwind no se usan (ADR-020). Estilos en SCSS, con colores, letras y espacios solo desde los tokens v2 (`docs/04-direccion-visual-v2.md`). Lo repetido pasa a `ui`.
 - Llamadas a la API solo con `libs/api-client`; si falta una operación, se pide a `contract-designer`.
 - Sin tokens en el navegador: la sesión es del BFF. `provideSession()` atiende en un solo lugar la falta de sesión o de acceso; ninguna pantalla la trata aparte ni consulta en segundo plano. `*hasPermission` y las guardas ocultan lo no permitido, pero el servidor decide.
 - Textos en español de Perú desde archivos de traducción; montos en PEN y fechas con `Intl` (`es-PE`).
