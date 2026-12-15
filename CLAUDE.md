@@ -14,7 +14,7 @@ web/
 └── libs/
     ├── ui/               componentes compartidos `ts-*` sobre Angular Material y CDK con los tokens v2
     ├── api-client/       cliente generado desde contrato/admin-api.yaml
-    └── auth/             sesión del BFF, guardas y directiva *hasPermission
+    └── auth/             sesión del BFF y errores de la API; guardas y *hasPermission llegan con los perfiles (Sprint 3)
 ```
 
 ## Reglas
@@ -22,7 +22,7 @@ web/
 - Angular LTS con componentes standalone, signals y control de flujo nativo. Contenedor (ruta, datos, permisos) + presentación sin lógica de negocio (`input`/`output`, `OnPush`).
 - Las pantallas usan `libs/ui`, nunca Angular Material ni CDK directo; colores y fuentes solo desde los tokens v2 (`docs/04-direccion-visual-v2.md`). Lo repetido pasa a `ui`.
 - Llamadas a la API solo con `libs/api-client`; si falta una operación, se pide a `contract-designer`.
-- Sin tokens en el navegador: la sesión es del BFF. `*hasPermission` y las guardas ocultan lo no permitido, pero el servidor decide.
+- Sin tokens en el navegador: la sesión es del BFF. `provideSession()` atiende en un solo lugar la falta de sesión o de acceso; ninguna pantalla la trata aparte ni consulta en segundo plano. `*hasPermission` y las guardas ocultan lo no permitido, pero el servidor decide.
 - Textos en español de Perú desde archivos de traducción; montos en PEN y fechas con `Intl` (`es-PE`).
 - Accesibilidad: foco visible, etiquetas, contraste AA y teclado.
 - Cada pantalla sigue su prototipo de `prototipos-v2/` y su nodo de Figma (`docs/README.md`).
