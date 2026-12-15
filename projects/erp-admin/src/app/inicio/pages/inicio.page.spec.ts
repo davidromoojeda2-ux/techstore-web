@@ -102,7 +102,7 @@ describe('Inicio', () => {
     expect(status()).toBe(texts.session.closing);
   });
 
-  it('si no se pudo cerrar, dice que sigue abierta y permite repetir o volver', async () => {
+  it('si el cierre falla lo dice, sin datos, y permite repetir o volver', async () => {
     await show(ana);
     closeFailure.set({ reason: 'unreachable' });
     await fixture.whenStable();
@@ -114,6 +114,8 @@ describe('Inicio', () => {
     expect(session.close).toHaveBeenCalledOnce();
     button(texts.session.keepOpen)?.click();
     expect(session.keepOpen).toHaveBeenCalledOnce();
+    // La respuesta pudo perderse con la sesión ya cerrada: los datos se piden otra vez
+    expect(store.load).toHaveBeenCalledTimes(2);
     expect(document.activeElement).toBe(page.querySelector('h1'));
   });
 

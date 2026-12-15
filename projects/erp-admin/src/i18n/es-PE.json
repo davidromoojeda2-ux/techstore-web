@@ -23,8 +23,8 @@
     "keepOpen": "Volver a Inicio",
     "closing": "Cerrando tu sesión",
     "closeFailed": {
-      "heading": "No pudimos cerrar tu sesión",
-      "message": "Sigue abierta en este equipo. Vuelve a intentarlo."
+      "heading": "No sabemos si tu sesión se cerró",
+      "message": "Vuelve a intentarlo antes de dejar este equipo."
     },
     "opening": "Abriendo el ingreso",
     "notices": {

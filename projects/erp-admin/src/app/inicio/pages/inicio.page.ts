@@ -39,7 +39,7 @@ export class InicioPage {
 
   protected keepOpen(): void {
     this.session.keepOpen();
-    this.focusTitle();
+    this.retry();
   }
 
   /** El botón pulsado desaparece: sin esto el teclado volvería al principio de la página. */
