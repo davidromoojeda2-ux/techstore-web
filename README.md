@@ -15,7 +15,7 @@ Con Node 24, en esta carpeta:
 
 ```powershell
 npm ci
-npm start                 # http://localhost:4200
+npm start                 # http://localhost:4200; para ingresar, con el backend en el puerto 8080
 npm run lint              # formato, límites, textos, tokens, complejidad y duplicación
 npm test                  # aplicación y ejemplos que cada regla debe rechazar
 npm run build
