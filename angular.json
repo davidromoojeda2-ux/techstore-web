@@ -30,7 +30,12 @@
                 "input": "projects/erp-admin/public"
               }
             ],
-            "styles": ["projects/erp-admin/src/styles.scss"]
+            "styles": [
+              "node_modules/@fontsource/barlow/latin-400.css",
+              "node_modules/@fontsource/barlow/latin-500.css",
+              "node_modules/@fontsource/barlow/latin-600.css",
+              "projects/erp-admin/src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -70,6 +75,38 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "ui": {
+      "projectType": "library",
+      "root": "libs/ui",
+      "sourceRoot": "libs/ui/src",
+      "prefix": "ts",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "erp-admin:build:development",
+            "tsConfig": "libs/ui/tsconfig.spec.json"
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "tsConfig": ".storybook/tsconfig.json",
+            "port": 6006,
+            "open": false
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "tsConfig": ".storybook/tsconfig.json",
+            "outputDir": "storybook-static"
+          }
         }
       }
     }

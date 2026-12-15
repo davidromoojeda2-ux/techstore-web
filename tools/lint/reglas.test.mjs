@@ -217,6 +217,7 @@ const casosHtml = [
     '<button type="button" aria-label="Cerrar">{{ x }}</button>\n',
     TEXTOS,
   ],
+  ['etiqueta de un componente', '<ts-error-state retryLabel="Reintentar" />\n', TEXTOS],
   ['atributo enlazado con un texto', '<img [alt]="\'Foto\'" src="a.png" />\n', TEXTOS],
   ['texto dentro de @if', '@if (x()) {\n  <p>Vacío</p>\n}\n', TEXTOS],
   [

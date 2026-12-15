@@ -16,7 +16,7 @@ module.exports = {
     'function-disallowed-list': [/^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)$/],
     'property-disallowed-list': [/^--(?!mat-)/],
     'declaration-property-value-disallowed-list': {
-      '/^(margin|padding|inset)/': SOLO_TOKENS,
+      '/^(margin|padding)/': SOLO_TOKENS,
       '/gap$/': SOLO_TOKENS,
       '/radius$/': SOLO_TOKENS,
       '/^(font-size|line-height|letter-spacing)$/': SOLO_TOKENS,

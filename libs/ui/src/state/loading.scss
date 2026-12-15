@@ -1,0 +1,56 @@
+:host {
+  position: relative;
+  display: block;
+  padding: 0 var(--espacio-5);
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) 0;
+  border-bottom: 1px solid var(--borde);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.drawing,
+.line {
+  background: var(--borde);
+}
+
+.drawing {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radio-dibujo);
+}
+
+.line {
+  width: 40%;
+  height: 20px;
+  border-radius: var(--radio-pildora);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    animation: wait 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.5;
+  }
+}

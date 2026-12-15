@@ -1,0 +1,23 @@
+<nav
+  [attr.aria-label]="label()"
+  [class.names-hidden]="namesHidden()"
+  (focusin)="namesHidden.set(false)"
+  (mouseenter)="namesHidden.set(false)"
+>
+  <span class="brand" role="img" [attr.aria-label]="brand()">{{ brand().charAt(0) }}</span>
+  <ul>
+    @for (item of items(); track item.link) {
+      <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item }" /></li>
+    }
+  </ul>
+  @if (account(); as item) {
+    <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item }" />
+  }
+</nav>
+
+<ng-template #entry let-item="item">
+  <a [routerLink]="item.link" routerLinkActive="active" ariaCurrentWhenActive="page">
+    <ts-icon [name]="item.icon" />
+    <span class="name">{{ item.label }}</span>
+  </a>
+</ng-template>

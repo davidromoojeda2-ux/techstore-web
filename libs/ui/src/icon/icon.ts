@@ -1,0 +1,24 @@
+import { Component, computed, input } from '@angular/core';
+
+/** Dibujos de una línea, de prototipos-v2/compartido/base.js, en un lienzo de 48 × 48. */
+const ICONS = {
+  campaigns: 'M7 19V29H14L34 39V9L14 19ZM14 29L17 41H23L21 32M40 19V29',
+  home: 'M7 22L24 7L41 22M12 18V41H36V18M20 41V29H28V41',
+  offline: 'M5 19C16 9 32 9 43 19M12 27C19 21 29 21 36 27M24 36V36.1M8 8L40 42',
+  person: 'M32 15A8 8 0 1 1 16 15A8 8 0 1 1 32 15M9 41C9 31 16 28 24 28S39 31 39 41',
+  reports: 'M8 41V27M19 41V17M30 41V23M41 41V8',
+  store: 'M9 22V41H39V22M6 20L10 8H38L42 20ZM19 41V29H29V41',
+};
+
+export type IconName = keyof typeof ICONS;
+
+/** Dibujo decorativo: el nombre lo pone siempre quien lo usa. */
+@Component({
+  selector: 'ts-icon',
+  template: '<svg viewBox="0 0 48 48" aria-hidden="true"><path [attr.d]="path()" /></svg>',
+  styleUrl: './icon.scss',
+})
+export class Icon {
+  readonly name = input.required<IconName>();
+  protected readonly path = computed(() => ICONS[this.name()]);
+}

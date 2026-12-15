@@ -1,0 +1,7 @@
+<span class="label" role="status">{{ label() }}</span>
+@for (row of rows; track row) {
+  <div class="row" aria-hidden="true">
+    <span class="drawing"></span>
+    <span class="line"></span>
+  </div>
+}

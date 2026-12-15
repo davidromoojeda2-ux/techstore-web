@@ -16,7 +16,8 @@
     "resolveJsonModule": true,
     "paths": {
       "@techstore/api-client": ["./libs/api-client/src/index.ts"],
-      "@techstore/i18n": ["./projects/erp-admin/src/i18n/es-PE.json"]
+      "@techstore/i18n": ["./projects/erp-admin/src/i18n/es-PE.json"],
+      "@techstore/ui": ["./libs/ui/src/index.ts"]
     }
   },
   "angularCompilerOptions": {
@@ -31,6 +32,9 @@
     },
     {
       "path": "./projects/erp-admin/tsconfig.spec.json"
+    },
+    {
+      "path": "./libs/ui/tsconfig.spec.json"
     }
   ]
 }

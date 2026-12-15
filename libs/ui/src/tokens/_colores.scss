@@ -1,0 +1,38 @@
+// Colores de docs/04-direccion-visual-v2.md y prototipos-v2/compartido/styles.css.
+:root {
+  --mascara: #1e4d3b;
+  --mascara-profunda: #123328;
+  --mascara-suave: #dcebe2;
+
+  // Solo para lo urgente
+  --etiqueta: #f5c532;
+  --etiqueta-suave: #fcf0c4;
+  --antiestatica: #e9edea;
+  --papel: #fff;
+  --borde: #c9d1cc;
+  --contorno: #77837d;
+  --tinta: #1a2421;
+  --tinta-suave: #55605b;
+  --falla: #b83a2b;
+  --falla-suave: #f5deda;
+  --cobalto: #2d5ba6;
+  --cobalto-suave: #dfe7f4;
+  --anulada: #dde2df;
+
+  // Placas: identifican la categoría principal, nunca un estado
+  --placa-petroleo: #146c78;
+  --placa-cobre: #8a5a33;
+  --placa-violeta: #68478d;
+
+  // Interés del cliente: siempre con el termómetro y la palabra
+  --calor: #b4471f;
+  --tibio: #94661a;
+  --frio: #2d5ba6;
+
+  // Canales: siempre con su dibujo
+  --canal-whatsapp: #1b7f45;
+  --canal-messenger: #2563c9;
+  --canal-instagram: #b32c77;
+  --canal-formulario: #55605b;
+  --canal-tiktok: #1a2421;
+}
