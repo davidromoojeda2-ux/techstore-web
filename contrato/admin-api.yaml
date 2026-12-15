@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: TechStore, API del ERP web
+  version: 0.1.0
+  description: Operaciones de la web por el BFF. Las rutas de ingreso son de Spring Security y quedan fuera (ADR-004).
+servers:
+  - url: /
+tags:
+  - name: Me
+    description: Datos propios
+  - name: Session
+    description: Sesión web; la atiende la cadena de seguridad
+paths:
+  /api/me:
+    get:
+      operationId: getMyProfile
+      tags: [Me]
+      summary: Nombre y sucursales activas del usuario de la sesión (FR-003, FR-004).
+      x-permission: self:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/MyProfile' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/NoAccess' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/logout:
+    post:
+      operationId: logoutWeb
+      tags: [Session]
+      summary: Cierra la sesión web y devuelve la dirección que cierra la de Keycloak (FR-006, H1-E13).
+      description: >
+        session:close es un permiso base de toda sesión autenticada, también la de un usuario
+        desactivado. Exige el token CSRF. La atiende la cadena de seguridad, no un caso de uso.
+      x-permission: session:close
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/WebLogout' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/CsrfInvalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+components:
+  securitySchemes:
+    webSession: { type: apiKey, in: cookie, name: SESSION }
+    csrf: { type: apiKey, in: header, name: X-XSRF-TOKEN }
+  responses:
+    MyProfile:
+      description: Datos del usuario autenticado.
+      headers:
+        Cache-Control: { schema: { type: string, const: no-store } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MyProfile' }
+          examples:
+            ana:
+              value:
+                userId: 01940000-0000-7000-8000-000000000001
+                displayName: Ana Torres
+                branches:
+                  - { id: 01940000-0000-7000-8000-000000000101, name: Miraflores }
+                  - { id: 01940000-0000-7000-8000-000000000102, name: San Isidro }
+            luis:
+              value:
+                userId: 01940000-0000-7000-8000-000000000002
+                displayName: Luis Rojas
+                branches:
+                  - { id: 01940000-0000-7000-8000-000000000101, name: Miraflores }
+            rocio:
+              value:
+                userId: 01940000-0000-7000-8000-000000000003
+                displayName: Rocío Salinas
+                branches: []
+    WebLogout:
+      description: Sesión cerrada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/WebLogout' }
+          examples:
+            logout:
+              value:
+                endSessionUrl: http://localhost:18080/realms/techstore/protocol/openid-connect/logout
+    Unauthenticated:
+      description: code=UNAUTHENTICATED (sin credencial válida) o SESSION_EXPIRED (sesión vencida).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            unauthenticated:
+              value:
+                type: about:blank
+                title: Debes ingresar
+                status: 401
+                code: UNAUTHENTICATED
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+            session-expired:
+              value:
+                type: about:blank
+                title: Tu sesión venció
+                status: 401
+                code: SESSION_EXPIRED
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    NoAccess:
+      description: code=NO_ACCESS. La persona no está en el ERP o está desactivada.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            no-access:
+              value:
+                type: about:blank
+                title: No tienes acceso al ERP
+                status: 403
+                code: NO_ACCESS
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    CsrfInvalid:
+      description: code=CSRF_INVALID.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            csrf-invalid:
+              value:
+                type: about:blank
+                title: No se pudo validar la solicitud
+                status: 403
+                code: CSRF_INVALID
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    InternalError:
+      description: code=INTERNAL_ERROR. Error inesperado; traceId permite ubicarlo (H1-E25).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            internal-error:
+              value:
+                type: about:blank
+                title: Ocurrió un error inesperado
+                status: 500
+                code: INTERNAL_ERROR
+                traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+  schemas:
+    MyProfile:
+      type: object
+      additionalProperties: false
+      required: [userId, displayName, branches]
+      properties:
+        userId: { type: string, format: uuid }
+        displayName: { type: string, minLength: 1, maxLength: 120 }
+        branches:
+          type: array
+          description: Solo sucursales activas, ordenadas por nombre. Puede venir vacía.
+          items: { $ref: '#/components/schemas/BranchRef' }
+    BranchRef:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 80 }
+    WebLogout:
+      type: object
+      additionalProperties: false
+      required: [endSessionUrl]
+      properties:
+        endSessionUrl: { type: string, format: uri }
+    Problem:
+      type: object
+      description: Error según RFC 9457. Los textos para la persona los pone cada cliente a partir de code.
+      required: [type, title, status, code, traceId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        code: { type: string, description: Estable. Cada respuesta indica los suyos. }
+        traceId: { type: string, description: Código que la persona da al equipo (H1-E25). }

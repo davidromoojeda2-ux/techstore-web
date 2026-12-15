@@ -1,0 +1,4 @@
+# Archivos que el generador no debe escribir
+.gitignore
+git_push.sh
+README.md

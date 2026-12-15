@@ -1,8 +1,8 @@
-# Finales de línea normalizados en el repositorio
-* text=auto
-*.sh text eol=lf
+# Finales de línea LF también en Windows: el cliente generado y Prettier no deben dar diferencias
+* text=auto eol=lf
 
 # Binarios
 *.png binary
 *.jpg binary
+*.ico binary
 *.woff2 binary
