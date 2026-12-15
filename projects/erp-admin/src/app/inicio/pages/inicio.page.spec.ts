@@ -19,7 +19,7 @@ describe('Inicio', () => {
   const store = { state, load: vi.fn() };
   const closing = signal(false);
   const closeFailure = signal<Failure | undefined>(undefined);
-  const session = { closing, closeFailure, close: vi.fn() };
+  const session = { closing, closeFailure, close: vi.fn(), keepOpen: vi.fn() };
   let fixture: ComponentFixture<InicioPage>;
   let page: HTMLElement;
 
@@ -34,6 +34,7 @@ describe('Inicio', () => {
     });
     fixture = TestBed.createComponent(InicioPage);
     page = fixture.nativeElement as HTMLElement;
+    document.body.append(page);
     await fixture.whenStable();
   });
 
@@ -77,6 +78,8 @@ describe('Inicio', () => {
 
     button(texts.failures.retry)?.click();
     expect(store.load).toHaveBeenCalledTimes(2);
+    // El botón desaparece: sin esto el teclado volvería al principio de la página
+    expect(document.activeElement).toBe(page.querySelector('h1'));
   });
 
   it('un error inesperado muestra el código de la solicitud (H1-E25)', async () => {
@@ -90,6 +93,7 @@ describe('Inicio', () => {
     await show(ana);
     button(texts.session.close)?.click();
     expect(session.close).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(page.querySelector('h1'));
 
     closing.set(true);
     await fixture.whenStable();
@@ -98,15 +102,19 @@ describe('Inicio', () => {
     expect(status()).toBe(texts.session.closing);
   });
 
-  it('si no se pudo cerrar, dice que sigue abierta y permite repetir', async () => {
+  it('si no se pudo cerrar, dice que sigue abierta y permite repetir o volver', async () => {
     await show(ana);
     closeFailure.set({ reason: 'unreachable' });
     await fixture.whenStable();
     expect(alert()).toContain(texts.session.closeFailed.heading);
+    expect(page.textContent).not.toContain('Ana Torres');
     expect(page.textContent).not.toContain('Miraflores');
 
     button(texts.failures.retry)?.click();
     expect(session.close).toHaveBeenCalledOnce();
+    button(texts.session.keepOpen)?.click();
+    expect(session.keepOpen).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(page.querySelector('h1'));
   });
 
   it('también se puede cerrar la sesión cuando los datos no llegan', async () => {

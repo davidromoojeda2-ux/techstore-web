@@ -1,31 +1,32 @@
-@if (session.closing()) {
-  <section><ts-loading [label]="texts.session.closing" /></section>
-} @else if (session.closeFailure(); as failure) {
-  <section>
+@let state = store.state();
+<header>
+  <h1 #title tabindex="-1">
+    @if (state.status === 'ready' && !leaving()) {
+      {{ texts.home.greeting }} {{ state.name }}
+    } @else {
+      {{ texts.home.title }}
+    }
+  </h1>
+  @if (!leaving()) {
+    <button ts-button variant="secondary" (click)="close()">{{ texts.session.close }}</button>
+  }
+</header>
+<section>
+  @if (session.closing()) {
+    <ts-loading [label]="texts.session.closing" />
+  } @else if (session.closeFailure(); as failure) {
     <ts-error-state
       [heading]="texts.session.closeFailed.heading"
       [message]="texts.session.closeFailed.message"
       [retryLabel]="texts.failures.retry"
       [codeLabel]="texts.failures.code"
       [code]="failure.traceId"
-      (retry)="session.close()"
+      (retry)="close()"
     />
-  </section>
-} @else {
-  @let state = store.state();
-  <header>
-    <h1>
-      @if (state.status === 'ready') {
-        {{ texts.home.greeting }} {{ state.name }}
-      } @else {
-        {{ texts.home.title }}
-      }
-    </h1>
-    <button ts-button variant="secondary" (click)="session.close()">
-      {{ texts.session.close }}
+    <button ts-button class="keep" variant="secondary" (click)="keepOpen()">
+      {{ texts.session.keepOpen }}
     </button>
-  </header>
-  <section>
+  } @else {
     @switch (state.status) {
       @case ('loading') {
         <ts-loading [label]="texts.home.loading" />
@@ -40,9 +41,9 @@
           [retryLabel]="texts.failures.retry"
           [codeLabel]="texts.failures.code"
           [code]="state.failure.traceId"
-          (retry)="store.load()"
+          (retry)="retry()"
         />
       }
     }
-  </section>
-}
+  }
+</section>
