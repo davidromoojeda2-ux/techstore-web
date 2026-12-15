@@ -25,6 +25,7 @@ export class Session {
   readonly closeFailure = this.closeFailureState.asReadonly();
 
   signIn(): void {
+    this.otherTabs.leave();
     this.browser.replace(SIGN_IN);
   }
 
@@ -37,7 +38,7 @@ export class Session {
     // Si la sesión ya no existía, `interrupted` atiende la respuesta y aquí no llega nada
     this.api.logoutWeb().subscribe({
       next: ({ endSessionUrl }) => {
-        this.otherTabs.tellClosed();
+        this.otherTabs.leave();
         this.browser.go(endSessionUrl);
       },
       error: (error: unknown) => {
@@ -47,7 +48,10 @@ export class Session {
     });
   }
 
-  /** Tras un cierre fallido la sesión sigue abierta: la persona puede seguir trabajando. */
+  /**
+   * Quita el aviso de un cierre fallido. La sesión pudo cerrarse aunque la respuesta se perdiera:
+   * la pantalla debe pedir sus datos otra vez, sin mostrar los que tenía.
+   */
   keepOpen(): void {
     this.closeFailureState.set(undefined);
   }
@@ -64,6 +68,7 @@ export class Session {
         return true;
       case 'SESSION_EXPIRED':
       case 'NO_ACCESS':
+        this.otherTabs.leave();
         this.browser.replace(`/ingreso?error=${code}`);
         return true;
       default:

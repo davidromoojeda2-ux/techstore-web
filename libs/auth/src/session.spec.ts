@@ -121,6 +121,14 @@ describe('sesión de la web', () => {
     expect(session.closing()).toBe(false);
   });
 
+  it('la página que el navegador guarda para «Atrás» queda sin datos a la vista', () => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
+    expect(document.body.hidden).toBe(false);
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    expect(document.body.hidden).toBe(true);
+    document.body.hidden = false;
+  });
+
   describe('H1-E13 otras pestañas', () => {
     let other: BroadcastChannel;
     const visibility = (value: DocumentVisibilityState) =>
@@ -145,6 +153,29 @@ describe('sesión de la web', () => {
 
       request.flush({ endSessionUrl: '/x' });
       await vi.waitFor(() => expect(told).toHaveBeenCalledOnce());
+    });
+
+    it.each(['UNAUTHENTICATED', 'SESSION_EXPIRED', 'NO_ACCESS'])(
+      'les avisa una vez cuando el servidor responde %s',
+      async (code) => {
+        const told = vi.fn();
+        other.addEventListener('message', told);
+        // Una pantalla puede hacer varias consultas a la vez
+        for (const { request } of [askProfile(), askProfile()]) {
+          request.flush(problem(code), { status: 401, statusText: 'Error' });
+        }
+        await vi.waitFor(() => expect(told).toHaveBeenCalled());
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(told).toHaveBeenCalledOnce();
+      },
+    );
+
+    it('la que ya está saliendo no se recarga: dos ventanas se interrumpirían sin fin', async () => {
+      visibility('visible');
+      session.signIn();
+      other.postMessage('closed');
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(browser.reload).not.toHaveBeenCalled();
     });
 
     it('la que está a la vista oculta los datos y pregunta al servidor', async () => {

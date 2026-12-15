@@ -38,10 +38,19 @@ function checkAgainWhenStale(): void {
     }
   };
 
-  inject(OtherTabs).onClosed(leaveStale);
+  // La copia que el navegador guarda para «Atrás» queda sin datos a la vista
+  const onHide = (event: PageTransitionEvent) => {
+    if (event.persisted) {
+      document.body.hidden = true;
+    }
+  };
+
+  inject(OtherTabs).onLeft(leaveStale);
+  window?.addEventListener('pagehide', onHide);
   window?.addEventListener('pageshow', onShow);
   document.addEventListener('visibilitychange', checkIfSeen);
   inject(DestroyRef).onDestroy(() => {
+    window?.removeEventListener('pagehide', onHide);
     window?.removeEventListener('pageshow', onShow);
     document.removeEventListener('visibilitychange', checkIfSeen);
   });
