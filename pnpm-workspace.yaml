@@ -1,0 +1,7 @@
+# Ninguna dependencia ejecuta scripts al instalarse: traen sus binarios ya compilados
+allowBuilds:
+  '@openapitools/openapi-generator-cli': false
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

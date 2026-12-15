@@ -11,24 +11,24 @@ ERP web en Angular. Forma parte de TechStore, que tiene tres repositorios: `tech
 
 ## Comandos
 
-Con Node 24, en esta carpeta:
+Con Node 24 y pnpm 12, en esta carpeta (ADR-021). No uses `npm install`: crearía otro archivo de versiones.
 
 ```powershell
-npm ci
-npm start                 # http://localhost:4200; para ingresar, con el backend en el puerto 8080
-npm run lint              # formato, límites, textos, tokens, complejidad y duplicación
-npm test                  # aplicación y ejemplos que cada regla debe rechazar
-npm run build
-npm run format            # corrige el formato
-npm run storybook         # catálogo de libs/ui en http://localhost:6006
-npm run test:storybook    # accesibilidad de cada historia; usa Python con Playwright
+pnpm install --frozen-lockfile
+pnpm start                # http://localhost:4200; para ingresar, con el backend en el puerto 8080
+pnpm lint                  # formato, límites, textos, tokens, complejidad y duplicación
+pnpm test                 # aplicación y ejemplos que cada regla debe rechazar
+pnpm build
+pnpm format                # corrige el formato
+pnpm storybook             # catálogo de libs/ui en http://localhost:6006
+pnpm test:storybook        # accesibilidad de cada historia; usa Python con Playwright
 ```
 
 Cuando cambia el contrato, con Java en el PATH:
 
 ```powershell
-npm run copiar:contrato   # trae admin-api.yaml de la base
-npm run generate:api      # vuelve a generar libs/api-client
+pnpm copiar:contrato       # trae admin-api.yaml de la base
+pnpm generate:api          # vuelve a generar libs/api-client
 ```
 
 El cliente generado se guarda en git y no se edita a mano. Los textos van en `projects/erp-admin/src/i18n/es-PE.json`, importado como `@techstore/i18n`.

@@ -6,7 +6,7 @@ import '../libs/ui/src/styles.scss';
 
 const preview: Preview = {
   parameters: {
-    // WCAG 2.2 AA (RNF-13). `npm run test:storybook` revisa lo mismo en cada historia.
+    // WCAG 2.2 AA (RNF-13). `pnpm test:storybook` revisa lo mismo en cada historia.
     a11y: {
       options: { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
     },
