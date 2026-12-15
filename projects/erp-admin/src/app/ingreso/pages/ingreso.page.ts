@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { ErrorState, Loading } from '@techstore/ui';
@@ -13,8 +14,9 @@ function noticeFor(code: string) {
 }
 
 /**
- * Vuelta del ingreso y del cierre de sesión. Sin un error sigue a la página de ingreso; con uno,
- * lo explica y espera a la persona: si volviera sola, un servicio caído la dejaría dando vueltas.
+ * Vuelta del ingreso y del cierre de sesión. Con un error, lo explica y espera a la persona: si
+ * volviera sola, un servicio caído la dejaría dando vueltas. Sin error va a Inicio, que lleva al
+ * ingreso solo a quien no tiene sesión: empezar aquí un ingreso cerraría la de quien abre un enlace.
  */
 @Component({
   selector: 'erp-ingreso-page',
@@ -26,6 +28,8 @@ export class IngresoPage implements OnInit {
   /** Código que llega en la dirección: `/ingreso?error=LOGIN_UNAVAILABLE` (research R16). */
   readonly error = input<string>();
 
+  private readonly router = inject(Router);
+
   protected readonly session = inject(Session);
   protected readonly texts = texts;
   protected readonly notice = computed(() => {
@@ -35,7 +39,7 @@ export class IngresoPage implements OnInit {
 
   ngOnInit(): void {
     if (!this.notice()) {
-      this.session.signIn();
+      void this.router.navigateByUrl('/', { replaceUrl: true });
     }
   }
 }

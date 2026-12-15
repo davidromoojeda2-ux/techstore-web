@@ -1,14 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { IngresoPage } from './ingreso.page';
 
 describe('/ingreso', () => {
   const session = { signIn: vi.fn() };
+  const router = { navigateByUrl: vi.fn() };
 
   beforeEach(() => {
-    session.signIn.mockReset();
-    TestBed.configureTestingModule({ providers: [{ provide: Session, useValue: session }] });
+    vi.resetAllMocks();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Session, useValue: session },
+        { provide: Router, useValue: router },
+      ],
+    });
   });
 
   async function open(error?: string) {
@@ -18,9 +25,10 @@ describe('/ingreso', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('H1-E13 sin un error abre directamente la página de ingreso', async () => {
+  it('sin un error va a Inicio y no cierra la sesión: un enlace ajeno podría traer aquí', async () => {
     const page = await open();
-    expect(session.signIn).toHaveBeenCalledOnce();
+    expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith('/', { replaceUrl: true });
+    expect(session.signIn).not.toHaveBeenCalled();
     expect(page.querySelector('[role=alert]')).toBeNull();
   });
 
