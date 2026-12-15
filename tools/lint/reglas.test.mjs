@@ -133,12 +133,11 @@ const casosTs = [
     IMPORTS,
   ],
   [
-    'ui compartida tampoco usa Material',
+    'ui compartida sí usa Material',
     'libs/ui/src/a.ts',
     importar('@angular/material/button', 'MatButton'),
-    IMPORTS,
+    null,
   ],
-  ['ui compartida sí usa CDK', 'libs/ui/src/a.ts', importar('@angular/cdk/a11y'), null],
   [
     'ui compartida no usa api-client',
     'libs/ui/src/a.ts',
@@ -304,12 +303,11 @@ const casosScss = [
     null,
   ],
   [
-    'la librería ui tampoco usa Material',
+    'la librería ui sí usa Material',
     'libs/ui/src/a.scss',
     "@use '@angular/material' as mat;\n",
-    'techstore/sin-material',
+    null,
   ],
-  ['la librería ui sí usa CDK', 'libs/ui/src/a.scss', "@use '@angular/cdk' as cdk;\n", null],
   [
     'la librería ui tampoco escribe colores',
     'libs/ui/src/a.scss',

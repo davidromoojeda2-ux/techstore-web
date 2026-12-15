@@ -11,11 +11,7 @@ const techstore = { rules: { 'sin-textos': sinTextos } };
 
 const SIN_MATERIAL = {
   regex: '^@angular/(material|cdk)(/|$)',
-  message: 'Usa los componentes de libs/ui (ADR-020).',
-};
-const SOLO_CDK = {
-  regex: '^@angular/material(/|$)',
-  message: 'Angular Material no se usa: componentes propios y CDK (ADR-020).',
+  message: 'Usa los componentes de libs/ui (ADR-008).',
 };
 const SIN_API = {
   regex: '(^@techstore/|/)api-client(/|$)',
@@ -125,7 +121,7 @@ module.exports = defineConfig([
   {
     files: ['libs/ui/**/*.ts'],
     rules: {
-      ...imports(SOLO_CDK, SIN_HTTP, SIN_API),
+      ...imports(SIN_HTTP, SIN_API),
       '@angular-eslint/component-selector': [
         'error',
         { type: ['element', 'attribute'], prefix: 'ts', style: 'kebab-case' },

@@ -14,7 +14,7 @@ module.exports = {
     'color-no-hex': true,
     'color-named': 'never',
     'function-disallowed-list': [/^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)$/],
-    'property-disallowed-list': [/^--/],
+    'property-disallowed-list': [/^--(?!mat-)/],
     'declaration-property-value-disallowed-list': {
       '/^(margin|padding)/': SOLO_TOKENS,
       '/gap$/': SOLO_TOKENS,
@@ -26,7 +26,7 @@ module.exports = {
     },
   },
   overrides: [
-    { files: ['libs/ui/**/*.scss'], rules: { 'techstore/sin-material': 'con-cdk' } },
+    { files: ['libs/ui/**/*.scss'], rules: { 'techstore/sin-material': null } },
     {
       files: ['libs/ui/src/tokens/**/*.scss'],
       rules: {
