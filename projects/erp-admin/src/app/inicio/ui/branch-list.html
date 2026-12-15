@@ -1,0 +1,17 @@
+@if (branches().length) {
+  <h2 id="branches">{{ texts.branches }}</h2>
+  <ul aria-labelledby="branches">
+    @for (branch of branches(); track branch.id) {
+      <li>
+        <span class="drawing"><ts-icon name="store" /></span>
+        {{ branch.name }}
+      </li>
+    }
+  </ul>
+} @else {
+  <ts-empty-state
+    icon="store"
+    [heading]="texts.noBranches.heading"
+    [message]="texts.noBranches.message"
+  />
+}

@@ -1,0 +1,21 @@
+:host {
+  display: flex;
+  gap: var(--espacio-8);
+  min-height: 100dvh;
+  padding: var(--espacio-5);
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--espacio-4) 0;
+}
+
+// El menú pasa a ser una fila: va arriba del contenido
+@media (width <= 600px) {
+  :host {
+    flex-direction: column;
+    gap: var(--espacio-3);
+    padding: var(--espacio-3);
+  }
+}

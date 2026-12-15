@@ -1,5 +1,62 @@
 {
   "app": {
     "name": "TechStore"
+  },
+  "menu": {
+    "label": "Módulos",
+    "home": "Inicio"
+  },
+  "home": {
+    "title": "Inicio",
+    "greeting": "Hola,",
+    "loading": "Cargando tus datos",
+    "branches": "Tus sucursales",
+    "noBranches": {
+      "heading": "Aún no tienes una sucursal",
+      "message": "Avisa al administrador para que te asigne una."
+    }
+  },
+  "session": {
+    "close": "Cerrar sesión",
+    "closing": "Cerrando tu sesión",
+    "closeFailed": {
+      "heading": "No pudimos cerrar tu sesión",
+      "message": "Sigue abierta en este equipo. Vuelve a intentarlo."
+    },
+    "opening": "Abriendo el ingreso",
+    "notices": {
+      "SESSION_EXPIRED": {
+        "heading": "Cerramos tu sesión",
+        "message": "Pasaron 30 minutos sin uso.",
+        "action": "Volver a entrar"
+      },
+      "NO_ACCESS": {
+        "heading": "Tu cuenta no tiene acceso",
+        "message": "Pide al administrador que la active.",
+        "action": "Entrar con otra cuenta"
+      },
+      "LOGIN_UNAVAILABLE": {
+        "heading": "No se puede entrar ahora",
+        "message": "El servicio de ingreso no responde; espera un momento.",
+        "action": "Reintentar"
+      },
+      "LOGIN_FAILED": {
+        "heading": "No pudiste entrar",
+        "message": "El ingreso no se completó. Vuelve a intentarlo.",
+        "action": "Volver a entrar"
+      }
+    }
+  },
+  "failures": {
+    "retry": "Reintentar",
+    "code": "Código",
+    "unreachable": {
+      "heading": "El sistema no responde",
+      "message": "Espera un momento y vuelve a intentarlo."
+    },
+    "unexpected": {
+      "heading": "No se pudieron cargar tus datos",
+      "message": "Vuelve a intentarlo. Si sigue igual, da este código al equipo."
+    }
   }
 }

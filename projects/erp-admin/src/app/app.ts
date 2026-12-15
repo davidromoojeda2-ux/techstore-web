@@ -1,12 +1,9 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import texts from '@techstore/i18n';
 
 @Component({
   imports: [RouterOutlet],
   selector: 'erp-root',
-  templateUrl: './app.html',
+  template: '<router-outlet />',
 })
-export class App {
-  protected readonly texts = texts;
-}
+export class App {}
