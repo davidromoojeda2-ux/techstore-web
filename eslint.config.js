@@ -15,7 +15,7 @@ const SIN_MATERIAL = {
 };
 const SOLO_CDK = {
   regex: '^@angular/material(/|$)',
-  message: 'Angular Material no se usa: Tailwind y CDK (ADR-020).',
+  message: 'Angular Material no se usa: componentes propios y CDK (ADR-020).',
 };
 const SIN_API = {
   regex: '(^@techstore/|/)api-client(/|$)',
