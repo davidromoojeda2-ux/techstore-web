@@ -2,7 +2,7 @@ dist/
 .angular/
 coverage/
 storybook-static/
-package-lock.json
+pnpm-lock.yaml
 contrato/
 libs/api-client/src/
 *.md
