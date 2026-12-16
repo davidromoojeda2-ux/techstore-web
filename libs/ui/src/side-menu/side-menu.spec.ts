@@ -17,6 +17,8 @@ class Host {
   readonly items: MenuItem[] = [
     { icon: 'home', label: 'Inicio', link: '/inicio' },
     { icon: 'reports', label: 'Reportes', link: '/reportes' },
+    { icon: 'person', label: 'Usuarios', link: '/usuarios', group: 'Administración' },
+    { icon: 'store', label: 'Perfiles', link: '/perfiles', group: 'Administración' },
   ];
   readonly account: MenuItem = { icon: 'person', label: 'Ana Torres', link: '/mi-cuenta' };
 }
@@ -38,13 +40,29 @@ describe('SideMenu', () => {
     expect(links.map((link) => link.textContent?.trim())).toEqual([
       'Inicio',
       'Reportes',
+      'Usuarios',
+      'Perfiles',
       'Ana Torres',
     ]);
   });
 
+  it('separa cada grupo una sola vez, con su nombre', async () => {
+    const { nav } = await render('/inicio');
+    const groups = [...nav.querySelectorAll('[role=separator]')];
+    expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Administración']);
+    const links = [...(groups[0].nextElementSibling?.querySelectorAll('a') ?? [])];
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Usuarios', 'Perfiles']);
+  });
+
   it('marca solo el módulo abierto, también en sus páginas internas', async () => {
     const { links } = await render('/reportes/ventas');
-    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'page', null]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
+      null,
+      'page',
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('Escape oculta el nombre y al volver a entrar aparece otra vez (WCAG 1.4.13)', async () => {

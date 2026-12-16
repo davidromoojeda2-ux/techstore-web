@@ -19,6 +19,7 @@ const meta: Meta<SideMenu> = {
       { icon: 'home', label: 'Inicio', link: '/iframe.html' },
       { icon: 'campaigns', label: 'Campañas', link: '/campanas' },
       { icon: 'reports', label: 'Reportes', link: '/reportes' },
+      { icon: 'person', label: 'Usuarios', link: '/usuarios', group: 'Administración' },
     ],
     account: { icon: 'person', label: 'Ana Torres', link: '/mi-cuenta' },
   },

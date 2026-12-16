@@ -1,4 +1,8 @@
 <span class="drawing"><ts-icon [name]="icon()" /></span>
-<h2>{{ heading() }}</h2>
+@if (page()) {
+  <h1>{{ heading() }}</h1>
+} @else {
+  <h2>{{ heading() }}</h2>
+}
 <p>{{ message() }}</p>
 <ng-content />

@@ -5,11 +5,18 @@
   (mouseenter)="namesHidden.set(false)"
 >
   <span class="brand" role="img" [attr.aria-label]="brand()">{{ brand().charAt(0) }}</span>
-  <ul>
-    @for (item of items(); track item.link) {
-      <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item }" /></li>
+  <div class="groups">
+    @for (group of groups(); track $index) {
+      @if (group.name) {
+        <span class="cut" role="separator" [attr.aria-label]="group.name"></span>
+      }
+      <ul [attr.aria-label]="group.name">
+        @for (item of group.items; track item.link) {
+          <li><ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item }" /></li>
+        }
+      </ul>
     }
-  </ul>
+  </div>
   @if (account(); as item) {
     <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ item }" />
   }

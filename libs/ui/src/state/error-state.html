@@ -4,8 +4,10 @@
   [icon]="icon()"
   [heading]="heading()"
   [message]="message()"
+  [page]="page()"
 >
   <button ts-button (click)="retry.emit()">{{ retryLabel() }}</button>
+  <ng-content />
   @if (code(); as value) {
     <p class="code">{{ codeLabel() }} {{ value }}</p>
   }

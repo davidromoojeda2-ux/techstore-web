@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input, signal } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icon, IconName } from '../icon/icon';
 
@@ -7,6 +7,8 @@ export interface MenuItem {
   readonly icon: IconName;
   readonly label: string;
   readonly link: string;
+  /** Los que comparten grupo van seguidos, separados de los anteriores. */
+  readonly group?: string;
 }
 
 /**
@@ -26,5 +28,17 @@ export class SideMenu {
   readonly items = input.required<readonly MenuItem[]>();
   readonly account = input<MenuItem>();
 
+  protected readonly groups = computed(() => {
+    const groups: { readonly name?: string; readonly items: MenuItem[] }[] = [];
+    for (const item of this.items()) {
+      const last = groups.at(-1);
+      if (last && last.name === item.group) {
+        last.items.push(item);
+      } else {
+        groups.push({ name: item.group, items: [item] });
+      }
+    }
+    return groups;
+  });
   protected readonly namesHidden = signal(false);
 }

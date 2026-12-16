@@ -49,6 +49,20 @@ export const VacioConAccion: StoryObj = {
     `,
   }),
 };
+export const PaginaCompleta: StoryObj = {
+  render: () => ({
+    template: `
+      <ts-empty-state
+        page
+        icon="lock"
+        heading="Sin acceso"
+        message="Si necesitas esta página, pídela al administrador."
+      >
+        <a ts-button href="/">Ir al inicio</a>
+      </ts-empty-state>
+    `,
+  }),
+};
 export const Error: StoryObj = {
   render: () => ({
     template: `

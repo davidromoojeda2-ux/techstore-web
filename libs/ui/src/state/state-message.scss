@@ -24,6 +24,13 @@
   color: var(--falla);
 }
 
+:host(.page) {
+  flex: 1;
+  justify-content: center;
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+}
+
 ts-icon {
   width: 58px;
   height: 58px;
