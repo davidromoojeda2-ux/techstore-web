@@ -1,0 +1,257 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { Access, Browser, HasPermission, Session } from '@techstore/auth';
+import texts from '@techstore/i18n';
+import { appConfig } from './app.config';
+import { ErpModule, MODULES, moduleRoutes } from './modules';
+import { Shell } from './shell';
+
+@Component({ template: 'Datos de Inicio' })
+class Home {}
+
+@Component({
+  imports: [HasPermission],
+  template: `
+    <input />
+    <button *hasPermission="'product:edit'">Editar</button>
+    <button *hasPermission="'product:delete'">Eliminar</button>
+  `,
+})
+class Products {}
+
+@Component({ template: 'Saldo del mes' })
+class Balance {}
+
+const screen = (component: typeof Home) => ({
+  icon: 'reports' as const,
+  load: () => Promise.resolve([{ path: '**', component }]),
+});
+const SAMPLES: readonly ErpModule[] = [
+  { code: 'catalog', path: 'catalogo', view: 'product:view', screen: screen(Products) },
+  { code: 'inventory', path: 'inventario', view: 'stock:view', screen: screen(Home) },
+  { code: 'purchasing', path: 'compras', view: 'purchase:view', screen: screen(Home) },
+  { code: 'finance', path: 'finanzas', view: 'finance:view', screen: screen(Balance) },
+  { code: 'users', path: 'usuarios', view: 'user:view' },
+];
+
+const NAMES: Record<string, string> = {
+  catalog: 'Catálogo',
+  inventory: 'Inventario',
+  purchasing: 'Compras',
+  finance: 'Finanzas',
+  users: 'Usuarios',
+};
+
+const access = (modules: string[], ...permissions: string[]) => ({
+  administrator: false,
+  modules: modules.map((code) => ({ code, name: NAMES[code] })),
+  branches: permissions.length
+    ? [{ id: '01940000-0000-7000-8000-000000000101', name: 'Miraflores', permissions }]
+    : [],
+  delegatedBranches: [],
+});
+const jorge = access(
+  ['catalog', 'inventory', 'purchasing'],
+  ...['product:view', 'product:edit', 'stock:view', 'purchase:view'],
+);
+const nobody = access([]);
+
+describe('marco del ERP', () => {
+  const browser = { go: vi.fn(), replace: vi.fn(), reload: vi.fn() };
+  let http: HttpTestingController;
+  let harness: RouterTestingHarness;
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    TestBed.configureTestingModule({
+      providers: [
+        ...appConfig.providers,
+        provideHttpClientTesting(),
+        { provide: Browser, useValue: browser },
+        { provide: MODULES, useValue: SAMPLES },
+      ],
+    });
+    TestBed.inject(Router).resetConfig([
+      {
+        path: '',
+        component: Shell,
+        children: [{ path: '', pathMatch: 'full', component: Home }, ...moduleRoutes(SAMPLES)],
+      },
+    ]);
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+    document.body.append(harness.fixture.nativeElement as HTMLElement);
+  });
+
+  afterEach(() => http.verify());
+
+  /** `whenStable` esperaría también las consultas que la prueba todavía no responde. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+  async function open(url: string, answer: object = jorge) {
+    const opened = harness.navigateByUrl(url);
+    await settle();
+    http.expectOne('/api/me/authorization').flush(answer);
+    await opened;
+    await settle();
+  }
+  async function change(answer: object) {
+    void TestBed.inject(Access).refresh();
+    http.expectOne('/api/me/authorization').flush(answer);
+    await settle();
+  }
+
+  const root = () => harness.fixture.nativeElement as HTMLElement;
+  const main = () => root().querySelector('main') as HTMLElement;
+  const menu = () => [...root().querySelectorAll('nav a')].map((link) => link.textContent?.trim());
+  const heading = () => main().querySelector('h1')?.textContent;
+  const buttons = () =>
+    [...main().querySelectorAll('button, a')].map((item) => item.textContent?.trim());
+  const press = (label: string) => {
+    const found = [...main().querySelectorAll<HTMLElement>('button, a')].find(
+      (item) => item.textContent?.trim() === label,
+    );
+    found?.click();
+  };
+
+  it('mientras no se conocen los accesos, muestra solo Inicio y que está cargando', async () => {
+    await harness.navigateByUrl('/');
+    expect(menu()).toEqual([texts.menu.home]);
+    expect(main().querySelector('[role=status]')?.textContent).toBe(texts.access.checking);
+    expect(main().textContent).not.toContain('Datos de Inicio');
+    http.expectOne('/api/me/authorization').flush(jorge);
+  });
+
+  it('CU-19-E1 el menú muestra Inicio y los módulos de su perfil, en orden', async () => {
+    await open('/');
+    expect(menu()).toEqual([texts.menu.home, 'Catálogo', 'Inventario', 'Compras']);
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
+
+  it('un módulo que todavía no tiene pantalla no aparece en el menú', async () => {
+    await open('/', access(['catalog', 'users'], 'product:view', 'user:view'));
+    expect(menu()).toEqual([texts.menu.home, 'Catálogo']);
+  });
+
+  it('CU-19-E2 dentro del módulo no ve el botón que no le toca', async () => {
+    await open('/catalogo');
+    expect(buttons()).toEqual(['Editar']);
+  });
+
+  it.each(['/finanzas', '/finanzas/cierres/2026', '/usuarios'])(
+    'CU-19-E3 %s sin permiso: «Sin acceso», ningún dato y el camino a Inicio',
+    async (url) => {
+      await open(url);
+      expect(heading()).toBe(texts.denied.heading);
+      expect(main().textContent).toContain(texts.denied.message);
+      expect(main().textContent).not.toContain('Saldo del mes');
+      expect(TestBed.inject(Router).url).toBe(url);
+      expect(menu()).toContain('Catálogo');
+
+      press(texts.denied.action);
+      await settle();
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(main().textContent).toContain('Datos de Inicio');
+    },
+  );
+
+  it('CU-19-E4 sin perfil lo explica; cuando le asignan uno, «Comprobar de nuevo» abre su menú', async () => {
+    await open('/', nobody);
+    expect(heading()).toBe(texts.session.notices.NO_PROFILE.heading);
+    expect(main().textContent).toContain(texts.session.notices.NO_PROFILE.message);
+    expect(buttons()).toEqual([texts.session.notices.NO_PROFILE.action, texts.session.close]);
+    expect(main().textContent).not.toContain('Datos de Inicio');
+
+    press(texts.session.notices.NO_PROFILE.action);
+    await settle();
+    // El botón desaparece: el teclado queda en el contenido
+    expect(document.activeElement).toBe(main());
+    http.expectOne('/api/me/authorization').flush(jorge);
+    await settle();
+    expect(menu()).toEqual([texts.menu.home, 'Catálogo', 'Inventario', 'Compras']);
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
+
+  it('FR-004 si le quitan el módulo abierto, sus datos salen de la pantalla', async () => {
+    await open('/catalogo');
+    await change(access(['inventory'], 'stock:view'));
+    expect(menu()).toEqual([texts.menu.home, 'Inventario']);
+    await vi.waitFor(() => expect(heading()).toBe(texts.denied.heading));
+    expect(buttons()).not.toContain('Editar');
+
+    await change(jorge);
+    await vi.waitFor(() => expect(buttons()).toEqual(['Editar']));
+  });
+
+  it('si solo le quitan una acción, lo escrito sigue en la pantalla', async () => {
+    await open('/catalogo');
+    const field = main().querySelector('input') as HTMLInputElement;
+    field.value = 'Laptop de 15 pulgadas';
+
+    await change(access(['catalog'], 'product:view'));
+    expect(buttons()).toEqual([]);
+    expect(main().querySelector('input')).toBe(field);
+    expect(field.value).toBe('Laptop de 15 pulgadas');
+  });
+
+  it('si no se pudieron saber los accesos, permite reintentar o cerrar la sesión', async () => {
+    await harness.navigateByUrl('/');
+    http.expectOne('/api/me/authorization').flush('', { status: 502, statusText: 'Error' });
+    await settle();
+    expect(heading()).toBe(texts.failures.unreachable.heading);
+    expect(buttons()).toEqual([texts.failures.retry, texts.session.close]);
+
+    press(texts.failures.retry);
+    http.expectOne('/api/me/authorization').flush(jorge);
+    await settle();
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
+
+  it('un fallo al actualizar no quita lo que ya estaba abierto', async () => {
+    await open('/');
+    void TestBed.inject(Access).refresh();
+    http.expectOne('/api/me/authorization').flush('', { status: 502, statusText: 'Error' });
+    await settle();
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
+
+  it('H1-E13 al cerrar la sesión los datos salen de la pantalla', async () => {
+    await open('/');
+    TestBed.inject(Session).close();
+    await settle();
+    expect(main().textContent).not.toContain('Datos de Inicio');
+    expect(menu()).toEqual([texts.menu.home]);
+    expect(main().querySelector('[role=status]')?.textContent).toBe(texts.session.closing);
+    expect(document.activeElement).toBe(main());
+    http.expectOne('/api/logout').flush({ endSessionUrl: '/x' });
+  });
+
+  it('H1-E13 si el cierre falla lo dice, sin datos; repite o vuelve comprobando otra vez', async () => {
+    await open('/');
+    TestBed.inject(Session).close();
+    http.expectOne('/api/logout').flush('', { status: 502, statusText: 'Error' });
+    await settle();
+    expect(heading()).toBe(texts.session.closeFailed.heading);
+    expect(main().textContent).not.toContain('Datos de Inicio');
+
+    press(texts.failures.retry);
+    http.expectOne('/api/logout').flush('', { status: 502, statusText: 'Error' });
+    await settle();
+    press(texts.session.keepOpen);
+    await settle();
+    http.expectOne('/api/me/authorization').flush(jorge);
+    await settle();
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
+});
+
+/** Las direcciones reservadas no dependen de que la pantalla exista. */
+describe('módulos del ERP', () => {
+  it('cada uno tiene su código, su dirección y su permiso de ver', () => {
+    const modules = TestBed.inject(MODULES);
+    expect(new Set(modules.map((module) => module.path)).size).toBe(modules.length);
+    expect(modules.every((module) => module.view.endsWith(':view'))).toBe(true);
+  });
+});

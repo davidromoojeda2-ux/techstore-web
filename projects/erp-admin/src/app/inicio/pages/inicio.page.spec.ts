@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Failure, Session } from '@techstore/auth';
+import { Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { InicioState, InicioStore } from '../data/inicio.store';
 import { InicioPage } from './inicio.page';
@@ -17,16 +17,12 @@ const ana: InicioState = {
 describe('Inicio', () => {
   const state = signal<InicioState>({ status: 'loading' });
   const store = { state, load: vi.fn() };
-  const closing = signal(false);
-  const closeFailure = signal<Failure | undefined>(undefined);
-  const session = { closing, closeFailure, close: vi.fn(), keepOpen: vi.fn() };
+  const session = { close: vi.fn() };
   let fixture: ComponentFixture<InicioPage>;
   let page: HTMLElement;
 
   beforeEach(async () => {
     state.set({ status: 'loading' });
-    closing.set(false);
-    closeFailure.set(undefined);
     vi.resetAllMocks();
     TestBed.configureTestingModule({ providers: [{ provide: Session, useValue: session }] });
     TestBed.overrideComponent(InicioPage, {
@@ -89,34 +85,10 @@ describe('Inicio', () => {
     expect(alert()).toContain(traceId);
   });
 
-  it('H1-E13 al cerrar la sesión los datos salen de la pantalla', async () => {
+  it('«Cerrar sesión» la cierra; el marco quita los datos (H1-E13)', async () => {
     await show(ana);
     button(texts.session.close)?.click();
     expect(session.close).toHaveBeenCalledOnce();
-    expect(document.activeElement).toBe(page.querySelector('h1'));
-
-    closing.set(true);
-    await fixture.whenStable();
-    expect(page.textContent).not.toContain('Ana Torres');
-    expect(page.textContent).not.toContain('Miraflores');
-    expect(status()).toBe(texts.session.closing);
-  });
-
-  it('si el cierre falla lo dice, sin datos, y permite repetir o volver', async () => {
-    await show(ana);
-    closeFailure.set({ reason: 'unreachable' });
-    await fixture.whenStable();
-    expect(alert()).toContain(texts.session.closeFailed.heading);
-    expect(page.textContent).not.toContain('Ana Torres');
-    expect(page.textContent).not.toContain('Miraflores');
-
-    button(texts.failures.retry)?.click();
-    expect(session.close).toHaveBeenCalledOnce();
-    button(texts.session.keepOpen)?.click();
-    expect(session.keepOpen).toHaveBeenCalledOnce();
-    // La respuesta pudo perderse con la sesión ya cerrada: los datos se piden otra vez
-    expect(store.load).toHaveBeenCalledTimes(2);
-    expect(document.activeElement).toBe(page.querySelector('h1'));
   });
 
   it('también se puede cerrar la sesión cuando los datos no llegan', async () => {

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import texts from '@techstore/i18n';
+import { ERP_MODULES, moduleRoutes } from './modules';
 import { Shell } from './shell';
 
 export const routes: Routes = [
@@ -29,6 +30,7 @@ export const routes: Routes = [
         title: texts.home.tab,
         loadComponent: () => import('./inicio/pages/inicio.page').then((m) => m.InicioPage),
       },
+      ...moduleRoutes(ERP_MODULES),
     ],
   },
   // Cualquier otra dirección pasa por Inicio, que pide la sesión (H1-E1)

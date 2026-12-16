@@ -6,9 +6,29 @@
 }
 
 main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
   padding: var(--espacio-4) 0;
+
+  // Recibe el teclado cuando el botón pulsado desaparece; no es un control
+  &:focus {
+    outline: none;
+  }
+}
+
+section {
+  padding: var(--espacio-5) 0;
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-3);
 }
 
 // El menú pasa a ser una fila: va arriba del contenido

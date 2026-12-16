@@ -23,10 +23,11 @@ describe('direcciones del ERP', () => {
   it.each(['/', '/ventas/123'])('H1-E1 %s sin sesión lleva al ingreso', async (url) => {
     const harness = await RouterTestingHarness.create(url);
     const page = harness.routeNativeElement;
+    // El menú no adelanta módulos: Inicio es de todos
     expect(page?.querySelector('nav')?.getAttribute('aria-label')).toBe(texts.menu.label);
 
     TestBed.inject(HttpTestingController)
-      .expectOne('/api/me')
+      .expectOne('/api/me/authorization')
       .flush({ code: 'UNAUTHENTICATED' }, { status: 401, statusText: 'Unauthorized' });
     expect(browser.replace).toHaveBeenCalledExactlyOnceWith('/oauth2/start');
   });
@@ -50,6 +51,6 @@ describe('direcciones del ERP', () => {
     const page = harness.routeNativeElement;
     expect(page?.textContent).toContain(notice.heading);
     expect(page?.querySelector('nav')).toBeNull();
-    TestBed.inject(HttpTestingController).expectNone('/api/me');
+    TestBed.inject(HttpTestingController).verify();
   });
 });
