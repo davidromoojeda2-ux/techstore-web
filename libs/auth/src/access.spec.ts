@@ -70,6 +70,11 @@ describe('accesos de la persona', () => {
         provideRouter([
           { path: 'catalogo', canMatch: [permissionGuard('product:view')], component: Products },
           { path: 'catalogo', component: Denied },
+          {
+            path: 'usuarios',
+            canMatch: [permissionGuard('user:view', 'product:view')],
+            component: Products,
+          },
         ]),
         { provide: Browser, useValue: browser },
       ],
@@ -125,6 +130,21 @@ describe('accesos de la persona', () => {
     expect(access.can('product:edit')).toBe(true);
   });
 
+  it('si la red deja la consulta sin respuesta, lo dice y permite repetirla', async () => {
+    // `timeout` de RxJS cuenta con `setInterval`
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const asked = access.refresh();
+    http.expectOne(URL);
+    vi.advanceTimersByTime(10_000);
+    await asked;
+    expect(access.failure()).toEqual({ reason: 'unreachable' });
+
+    void access.refresh();
+    http.expectOne(URL).flush(jorge);
+    expect(access.failure()).toBeUndefined();
+  });
+
   it('varias pantallas a la vez hacen una sola consulta', () => {
     void access.refresh();
     void access.refresh();
@@ -145,6 +165,18 @@ describe('accesos de la persona', () => {
       http.expectNone(URL);
       vi.advanceTimersByTime(1_000);
       http.expectOne(URL).flush(jorge);
+    });
+
+    it('cada toque vale por una sola consulta: después deja de preguntar', () => {
+      for (let turn = 0; turn < 2; turn++) {
+        touch();
+        vi.advanceTimersByTime(50_000);
+        http.expectOne(URL).flush(jorge);
+        vi.advanceTimersByTime(40 * 60_000);
+        http.expectNone(URL);
+        touch();
+        http.expectOne(URL).flush(jorge);
+      }
     });
 
     it('sin nadie delante no pregunta: la sesión debe poder vencer (H1)', () => {
@@ -227,8 +259,8 @@ describe('accesos de la persona', () => {
   describe('rutas', () => {
     beforeEach(() => vi.useRealTimers());
 
-    const open = async (answer: () => void) => {
-      const opened = TestBed.inject(Router).navigateByUrl('/catalogo');
+    const open = async (answer: () => void, url = '/catalogo') => {
+      const opened = TestBed.inject(Router).navigateByUrl(url);
       // El enrutador llega al permiso en otra vuelta
       await new Promise((resolve) => setTimeout(resolve));
       answer();
@@ -238,6 +270,11 @@ describe('accesos de la persona', () => {
 
     it('CU-19-E3 abre la dirección con el permiso, y sin él sigue a la siguiente', async () => {
       await open(() => http.expectOne(URL).flush(jorge));
+      expect(shown()).toBe(Products);
+    });
+
+    it('si la abren varios permisos, basta uno', async () => {
+      await open(() => http.expectOne(URL).flush(jorge), '/usuarios');
       expect(shown()).toBe(Products);
     });
 

@@ -102,6 +102,17 @@ describe('sesión de la web', () => {
     expect(session.closing()).toBe(true);
   });
 
+  it('H1-E13 una consulta rechazada después del cierre no cambia la salida', () => {
+    const { request, error } = askProfile();
+    session.close();
+    http.expectOne('/api/logout').flush({ endSessionUrl: 'http://localhost:18080/logout' });
+    request.flush(problem('SESSION_EXPIRED'), { status: 401, statusText: 'Unauthorized' });
+
+    expect(browser.go).toHaveBeenCalledExactlyOnceWith('http://localhost:18080/logout');
+    expect(browser.replace).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
   it('dos toques en «Cerrar sesión» envían una sola solicitud', () => {
     session.close();
     session.close();

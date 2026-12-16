@@ -1,9 +1,12 @@
 import { computed, DestroyRef, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import { AuthorizationService, MyAuthorization } from '@techstore/api-client';
+import { timeout } from 'rxjs';
 import { Failure, failureOf } from './failure';
 
 /** Un cambio de permisos debe regir en 60 segundos como máximo (FR-004). */
 const REFRESH_MS = 50_000;
+/** Sin este límite, una consulta que la red deja colgada retendría a todas las siguientes. */
+const ANSWER_MS = 10_000;
 const ACTIVITY = ['pointerdown', 'keydown'] as const;
 
 /**
@@ -80,13 +83,16 @@ export class Access {
         this.failureState.set(failure);
         resolve();
       };
-      this.api.getMyAuthorization().subscribe({
-        next: (authorization) => {
-          this.current.set(authorization);
-          finish();
-        },
-        error: (error: unknown) => finish(failureOf(error)),
-      });
+      this.api
+        .getMyAuthorization()
+        .pipe(timeout(ANSWER_MS))
+        .subscribe({
+          next: (authorization) => {
+            this.current.set(authorization);
+            finish();
+          },
+          error: (error: unknown) => finish(failureOf(error)),
+        });
     });
     return this.asking;
   }

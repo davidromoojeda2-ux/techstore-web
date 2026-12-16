@@ -46,6 +46,7 @@ export class Session {
     // Si la sesión ya no existía, `interrupted` atiende la respuesta y aquí no llega nada
     this.api.logoutWeb().subscribe({
       next: ({ endSessionUrl }) => {
+        this.leaving = true;
         this.otherTabs.leave();
         this.browser.go(endSessionUrl);
       },
