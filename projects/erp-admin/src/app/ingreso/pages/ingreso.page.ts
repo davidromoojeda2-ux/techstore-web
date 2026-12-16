@@ -2,9 +2,10 @@ import { Component, computed, inject, input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
-import { ErrorState, Loading } from '@techstore/ui';
+import { AccessPanel, Button } from '@techstore/ui';
 
-const NOTICES = texts.session.notices;
+const { LOGIN_UNAVAILABLE, LOGIN_FAILED } = texts.session.notices;
+const NOTICES = { LOGIN_UNAVAILABLE, LOGIN_FAILED };
 
 /** Un código que no conocemos se explica como un ingreso sin completar; nunca se muestra. */
 function noticeFor(code: string) {
@@ -20,9 +21,8 @@ function noticeFor(code: string) {
  */
 @Component({
   selector: 'erp-ingreso-page',
-  imports: [ErrorState, Loading],
+  imports: [AccessPanel, Button],
   templateUrl: './ingreso.page.html',
-  styleUrl: './ingreso.page.scss',
 })
 export class IngresoPage implements OnInit {
   /** Código que llega en la dirección: `/ingreso?error=LOGIN_UNAVAILABLE` (research R16). */

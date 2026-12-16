@@ -1,0 +1,9 @@
+<ts-access-panel
+  [brand]="texts.app.name"
+  [note]="texts.session.care"
+  [heading]="notice.heading"
+  [message]="notice.message"
+>
+  <ts-time-ruler [total]="30" [elapsed]="30" [startLabel]="notice.start" [endLabel]="notice.end" />
+  <button ts-button size="large" (click)="session.signIn()">{{ notice.action }}</button>
+</ts-access-panel>

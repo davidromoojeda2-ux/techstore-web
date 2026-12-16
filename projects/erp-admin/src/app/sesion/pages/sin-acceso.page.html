@@ -1,0 +1,10 @@
+<ts-access-panel
+  [brand]="texts.app.name"
+  [note]="texts.session.care"
+  [heading]="notice.heading"
+  [message]="notice.message"
+>
+  <button ts-button size="large" variant="secondary" (click)="session.signIn()">
+    {{ notice.action }}
+  </button>
+</ts-access-panel>

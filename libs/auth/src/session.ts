@@ -67,12 +67,18 @@ export class Session {
         this.signIn();
         return true;
       case 'SESSION_EXPIRED':
+        this.explain('/sesion/vencida');
+        return true;
       case 'NO_ACCESS':
-        this.otherTabs.leave();
-        this.browser.replace(`/ingreso?error=${code}`);
+        this.explain('/sesion/sin-acceso');
         return true;
       default:
         return false;
     }
+  }
+
+  private explain(page: string): void {
+    this.otherTabs.leave();
+    this.browser.replace(page);
   }
 }

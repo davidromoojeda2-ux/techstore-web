@@ -43,13 +43,13 @@ describe('sesión de la web', () => {
   });
 
   it.each([
-    ['SESSION_EXPIRED', 401],
-    ['NO_ACCESS', 403],
-  ])('%s lo explica en /ingreso con una carga completa', (code, status) => {
+    ['SESSION_EXPIRED', 401, '/sesion/vencida'],
+    ['NO_ACCESS', 403, '/sesion/sin-acceso'],
+  ])('%s (%i) lo explica en %s con una carga completa', (code, status, url) => {
     const { request, error } = askProfile();
     request.flush(problem(code), { status, statusText: 'Error' });
 
-    expect(browser.replace).toHaveBeenCalledExactlyOnceWith(`/ingreso?error=${code}`);
+    expect(browser.replace).toHaveBeenCalledExactlyOnceWith(url);
     expect(error).not.toHaveBeenCalled();
   });
 
@@ -100,7 +100,7 @@ describe('sesión de la web', () => {
   });
 
   it.each([
-    ['SESSION_EXPIRED', '/ingreso?error=SESSION_EXPIRED'],
+    ['SESSION_EXPIRED', '/sesion/vencida'],
     ['UNAUTHENTICATED', '/oauth2/start'],
   ])('H1-E13 cerrar una sesión que ya no existe (%s) no devuelve los datos', (code, url) => {
     session.close();
