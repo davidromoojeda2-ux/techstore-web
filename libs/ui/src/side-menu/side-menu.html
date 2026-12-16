@@ -23,7 +23,12 @@
 </nav>
 
 <ng-template #entry let-item="item">
-  <a [routerLink]="item.link" routerLinkActive="active" ariaCurrentWhenActive="page">
+  <a
+    [routerLink]="item.link"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: item.link === '/' }"
+    ariaCurrentWhenActive="page"
+  >
     <ts-icon [name]="item.icon" />
     <span class="name">{{ item.label }}</span>
   </a>

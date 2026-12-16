@@ -15,7 +15,7 @@ import { MenuItem, SideMenu } from '@techstore/ui';
 })
 class Host {
   readonly items: MenuItem[] = [
-    { icon: 'home', label: 'Inicio', link: '/inicio' },
+    { icon: 'home', label: 'Inicio', link: '/' },
     { icon: 'reports', label: 'Reportes', link: '/reportes' },
     { icon: 'person', label: 'Usuarios', link: '/usuarios', group: 'Administración' },
     { icon: 'store', label: 'Perfiles', link: '/perfiles', group: 'Administración' },
@@ -35,7 +35,7 @@ describe('SideMenu', () => {
   }
 
   it('muestra los módulos recibidos y la cuenta, cada uno con su nombre', async () => {
-    const { nav, links } = await render('/inicio');
+    const { nav, links } = await render('/');
     expect(nav.getAttribute('aria-label')).toBe('Módulos');
     expect(links.map((link) => link.textContent?.trim())).toEqual([
       'Inicio',
@@ -47,7 +47,7 @@ describe('SideMenu', () => {
   });
 
   it('separa cada grupo una sola vez, con su nombre', async () => {
-    const { nav } = await render('/inicio');
+    const { nav } = await render('/');
     const groups = [...nav.querySelectorAll('[role=separator]')];
     expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Administración']);
     const links = [...(groups[0].nextElementSibling?.querySelectorAll('a') ?? [])];
@@ -66,7 +66,7 @@ describe('SideMenu', () => {
   });
 
   it('Escape oculta el nombre y al volver a entrar aparece otra vez (WCAG 1.4.13)', async () => {
-    const { harness, nav, links } = await render('/inicio');
+    const { harness, nav, links } = await render('/');
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await harness.fixture.whenStable();
