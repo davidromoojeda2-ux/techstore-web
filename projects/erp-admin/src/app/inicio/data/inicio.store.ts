@@ -2,6 +2,7 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MeService } from '@techstore/api-client';
 import { Failure, failureOf } from '@techstore/auth';
+import { Subscription } from 'rxjs';
 
 export interface Branch {
   readonly id: string;
@@ -20,11 +21,15 @@ export class InicioStore {
   private readonly destroyRef = inject(DestroyRef);
   private readonly current = signal<InicioState>({ status: 'loading' });
 
+  private asking?: Subscription;
+
   readonly state = this.current.asReadonly();
 
   load(): void {
     this.current.set({ status: 'loading' });
-    this.me
+    // La respuesta de una consulta anterior no debe pisar a la última
+    this.asking?.unsubscribe();
+    this.asking = this.me
       .getMyProfile()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

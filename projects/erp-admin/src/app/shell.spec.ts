@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Access, Browser, HasPermission, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
+import { firstValueFrom, Subject } from 'rxjs';
 import { appConfig } from './app.config';
 import { ErpModule, MODULES, moduleRoutes } from './modules';
 import { Shell } from './shell';
@@ -29,12 +30,19 @@ const screen = (component: typeof Home) => ({
   icon: 'reports' as const,
   load: () => Promise.resolve([{ path: '**', component }]),
 });
+/** Lo que falta para que Inventario termine de descargarse. */
+let download = Promise.resolve();
 const SAMPLES: readonly ErpModule[] = [
-  { code: 'catalog', path: 'catalogo', view: 'product:view', screen: screen(Products) },
-  { code: 'inventory', path: 'inventario', view: 'stock:view', screen: screen(Home) },
-  { code: 'purchasing', path: 'compras', view: 'purchase:view', screen: screen(Home) },
-  { code: 'finance', path: 'finanzas', view: 'finance:view', screen: screen(Balance) },
-  { code: 'users', path: 'usuarios', view: 'user:view' },
+  { code: 'catalog', path: 'catalogo', view: ['product:view'], screen: screen(Products) },
+  {
+    code: 'inventory',
+    path: 'inventario',
+    view: ['stock:view'],
+    screen: { icon: 'reports', load: () => download.then(screen(Home).load) },
+  },
+  { code: 'purchasing', path: 'compras', view: ['purchase:view'], screen: screen(Home) },
+  { code: 'finance', path: 'finanzas', view: ['finance:view'], screen: screen(Balance) },
+  { code: 'users', path: 'usuarios', view: ['user:view'] },
 ];
 
 const NAMES: Record<string, string> = {
@@ -106,6 +114,8 @@ describe('marco del ERP', () => {
   const root = () => harness.fixture.nativeElement as HTMLElement;
   const main = () => root().querySelector('main') as HTMLElement;
   const menu = () => [...root().querySelectorAll('nav a')].map((link) => link.textContent?.trim());
+  const marked = () =>
+    [...root().querySelectorAll('nav [aria-current=page]')].map((link) => link.textContent?.trim());
   const heading = () => main().querySelector('h1')?.textContent;
   const buttons = () =>
     [...main().querySelectorAll('button, a')].map((item) => item.textContent?.trim());
@@ -138,6 +148,7 @@ describe('marco del ERP', () => {
   it('CU-19-E2 dentro del módulo no ve el botón que no le toca', async () => {
     await open('/catalogo');
     expect(buttons()).toEqual(['Editar']);
+    expect(marked()).toEqual(['Catálogo']);
   });
 
   it.each(['/finanzas', '/finanzas/cierres/2026', '/usuarios'])(
@@ -149,6 +160,7 @@ describe('marco del ERP', () => {
       expect(main().textContent).not.toContain('Saldo del mes');
       expect(TestBed.inject(Router).url).toBe(url);
       expect(menu()).toContain('Catálogo');
+      expect(marked()).toEqual([]);
 
       press(texts.denied.action);
       await settle();
@@ -209,6 +221,29 @@ describe('marco del ERP', () => {
     expect(main().textContent).toContain('Datos de Inicio');
   });
 
+  it('si la primera consulta falla y la segunda llega, abre la dirección que pidió', async () => {
+    const opened = harness.navigateByUrl('/catalogo');
+    await settle();
+    http.expectOne('/api/me/authorization').flush('', { status: 502, statusText: 'Error' });
+    await settle();
+    // El marco vuelve a preguntar por su cuenta
+    http.expectOne('/api/me/authorization').flush(jorge);
+    await opened;
+    await vi.waitFor(() => expect(buttons()).toEqual(['Editar']));
+  });
+
+  it('si los permisos cambian mientras abre otra página, llega a la que tocó', async () => {
+    await open('/catalogo');
+    const downloaded = new Subject<void>();
+    download = firstValueFrom(downloaded);
+    void TestBed.inject(Router).navigateByUrl('/inventario');
+    await settle();
+    await change(access(['inventory'], 'stock:view'));
+    downloaded.next();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/inventario'));
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
+
   it('un fallo al actualizar no quita lo que ya estaba abierto', async () => {
     await open('/');
     void TestBed.inject(Access).refresh();
@@ -252,6 +287,11 @@ describe('módulos del ERP', () => {
   it('cada uno tiene su código, su dirección y su permiso de ver', () => {
     const modules = TestBed.inject(MODULES);
     expect(new Set(modules.map((module) => module.path)).size).toBe(modules.length);
-    expect(modules.every((module) => module.view.endsWith(':view'))).toBe(true);
+    expect(modules.every(({ view }) => view.some((item) => item.endsWith(':view')))).toBe(true);
+  });
+
+  it('CU-19-E45 quien solo asigna perfiles también abre Usuarios, como en el servidor', () => {
+    const users = TestBed.inject(MODULES).find((module) => module.code === 'users');
+    expect(users?.view).toEqual(['user:view', 'profile:assign']);
   });
 });

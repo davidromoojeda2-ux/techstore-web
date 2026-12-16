@@ -1,4 +1,13 @@
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { Access, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
@@ -87,14 +96,19 @@ export class Shell {
 
   /**
    * Con otros permisos, la dirección abierta puede dejar de ser suya, o empezar a serlo. Si sigue
-   * igual, el enrutador conserva la pantalla con lo que tenga escrito.
+   * igual, el enrutador conserva la pantalla con lo que tenga escrito. Si estaba abriendo otra
+   * página, revisa esa: no le deshace el toque.
    */
   private reviewAddressOnChange(): void {
     let known = this.access.authorization();
     effect(() => {
       const current = this.access.authorization();
-      if (known && current !== known) {
-        void this.router.navigateByUrl(this.router.url, { onSameUrlNavigation: 'reload' });
+      if (current !== known) {
+        const opening = untracked(this.router.currentNavigation);
+        void this.router.navigateByUrl(opening?.extractedUrl ?? this.router.url, {
+          ...opening?.extras,
+          onSameUrlNavigation: 'reload',
+        });
       }
       known = current;
     });

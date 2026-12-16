@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Session } from '@techstore/auth';
+import { Access, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { InicioState, InicioStore } from '../data/inicio.store';
 import { InicioPage } from './inicio.page';
@@ -18,13 +18,19 @@ describe('Inicio', () => {
   const state = signal<InicioState>({ status: 'loading' });
   const store = { state, load: vi.fn() };
   const session = { close: vi.fn() };
+  const authorization = signal<object>({});
   let fixture: ComponentFixture<InicioPage>;
   let page: HTMLElement;
 
   beforeEach(async () => {
     state.set({ status: 'loading' });
     vi.resetAllMocks();
-    TestBed.configureTestingModule({ providers: [{ provide: Session, useValue: session }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: Session, useValue: session },
+        { provide: Access, useValue: { authorization } },
+      ],
+    });
     TestBed.overrideComponent(InicioPage, {
       set: { providers: [{ provide: InicioStore, useValue: store }] },
     });
@@ -49,6 +55,13 @@ describe('Inicio', () => {
     expect(store.load).toHaveBeenCalledOnce();
     expect(status()).toBe(texts.home.loading);
     expect(page.querySelector('h1')?.textContent?.trim()).toBe(texts.home.title);
+  });
+
+  it('FR-004 si cambian sus accesos, vuelve a pedir sus sucursales', async () => {
+    await show(ana);
+    authorization.set({});
+    await fixture.whenStable();
+    expect(store.load).toHaveBeenCalledTimes(2);
   });
 
   it('H1-E2 muestra el nombre y las sucursales', async () => {

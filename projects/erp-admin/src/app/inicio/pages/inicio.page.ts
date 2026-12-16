@@ -1,5 +1,5 @@
-import { Component, ElementRef, inject, viewChild } from '@angular/core';
-import { Session } from '@techstore/auth';
+import { Component, effect, ElementRef, inject, untracked, viewChild } from '@angular/core';
+import { Access, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { Button, ErrorState, Loading } from '@techstore/ui';
 import { InicioStore } from '../data/inicio.store';
@@ -20,7 +20,12 @@ export class InicioPage {
   protected readonly texts = texts;
 
   constructor() {
-    this.store.load();
+    const { authorization } = inject(Access);
+    // También si cambian sus accesos: una sucursal que ya no es suya sale de la lista (FR-004)
+    effect(() => {
+      authorization();
+      untracked(() => this.store.load());
+    });
   }
 
   protected retry(): void {
