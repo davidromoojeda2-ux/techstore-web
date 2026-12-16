@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Problem } from '@techstore/api-client';
+import { TimeoutError } from 'rxjs';
 
 /** Lo que una pantalla necesita para explicar un error: si el servidor respondió y con qué código. */
 export interface Failure {
@@ -21,5 +22,6 @@ export function failureOf(error: unknown): Failure {
   if (problem) {
     return { reason: 'unexpected', traceId: problem.traceId };
   }
-  return { reason: error instanceof HttpErrorResponse ? 'unreachable' : 'unexpected' };
+  const noAnswer = error instanceof HttpErrorResponse || error instanceof TimeoutError;
+  return { reason: noAnswer ? 'unreachable' : 'unexpected' };
 }

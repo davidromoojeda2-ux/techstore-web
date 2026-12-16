@@ -6,6 +6,15 @@
     "label": "Módulos",
     "home": "Inicio"
   },
+  "access": {
+    "checking": "Comprobando tus accesos"
+  },
+  "denied": {
+    "tab": "Sin acceso | TechStore",
+    "heading": "Sin acceso",
+    "message": "Si necesitas esta página, pídela al administrador.",
+    "action": "Ir al inicio"
+  },
   "home": {
     "tab": "Inicio | TechStore",
     "title": "Inicio",
@@ -44,6 +53,11 @@
         "heading": "Tu cuenta no tiene acceso",
         "message": "Pide al administrador que la active.",
         "action": "Entrar con otra cuenta"
+      },
+      "NO_PROFILE": {
+        "heading": "Aún no tienes perfil",
+        "message": "Pide al administrador que te asigne uno.",
+        "action": "Comprobar de nuevo"
       },
       "LOGIN_UNAVAILABLE": {
         "heading": "No se puede entrar ahora",

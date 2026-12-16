@@ -6,7 +6,12 @@ import { EmptyState, ErrorState, Loading } from '@techstore/ui';
   imports: [EmptyState, ErrorState, Loading],
   template: `
     <ts-loading label="Cargando tus sucursales" />
-    <ts-empty-state icon="store" heading="Aún no tienes sucursal" message="Avisa al administrador">
+    <ts-empty-state
+      icon="store"
+      heading="Aún no tienes sucursal"
+      message="Avisa al administrador"
+      [page]="page()"
+    >
       <a href="/ayuda">Pedir ayuda</a>
     </ts-empty-state>
     <ts-error-state
@@ -14,6 +19,7 @@ import { EmptyState, ErrorState, Loading } from '@techstore/ui';
       message="Vuelve a intentarlo"
       retryLabel="Reintentar"
       codeLabel="Código"
+      [page]="page()"
       [code]="code()"
       (retry)="retries.set(retries() + 1)"
     />
@@ -22,6 +28,7 @@ import { EmptyState, ErrorState, Loading } from '@techstore/ui';
 class Host {
   readonly code = signal<string | undefined>('4bf92f35');
   readonly retries = signal(0);
+  readonly page = signal(false);
 }
 
 describe('estados', () => {
@@ -54,6 +61,17 @@ describe('estados', () => {
 
     find('ts-error-state button')?.click();
     expect(fixture.componentInstance.retries()).toBe(1);
+  });
+
+  it('si ocupa toda la página, su título es el de la página', async () => {
+    const { fixture, find } = await render();
+    expect(find('h1')).toBeNull();
+
+    fixture.componentInstance.page.set(true);
+    await fixture.whenStable();
+    expect(find('ts-empty-state h1')?.textContent).toBe('Aún no tienes sucursal');
+    expect(find('ts-error-state h1')?.textContent).toBe('No se pudo cargar');
+    expect(find('h2')).toBeNull();
   });
 
   it('sin código no deja la etiqueta suelta', async () => {

@@ -1,5 +1,15 @@
+export * from './authorization.service';
+import { AuthorizationService } from './authorization.service';
+export * from './delegations.service';
+import { DelegationsService } from './delegations.service';
+export * from './history.service';
+import { HistoryService } from './history.service';
 export * from './me.service';
 import { MeService } from './me.service';
+export * from './profiles.service';
+import { ProfilesService } from './profiles.service';
 export * from './session.service';
 import { SessionService } from './session.service';
-export const APIS = [MeService, SessionService];
+export * from './users.service';
+import { UsersService } from './users.service';
+export const APIS = [AuthorizationService, DelegationsService, HistoryService, MeService, ProfilesService, SessionService, UsersService];

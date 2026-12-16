@@ -15,11 +15,15 @@ nav {
   color: var(--tinta-suave);
 }
 
+.groups,
 ul {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--espacio-2);
+}
+
+.groups {
+  flex: 1;
 }
 
 .brand,
@@ -41,6 +45,14 @@ a {
   color: var(--mascara);
   font-size: var(--letra-destacada);
   font-weight: var(--peso-fuerte);
+}
+
+.cut {
+  align-self: center;
+  width: var(--espacio-8);
+  height: 1px;
+  margin: var(--espacio-2) 0;
+  background: var(--borde);
 }
 
 a:hover {
@@ -88,11 +100,19 @@ nav:not(.names-hidden) a:is(:hover, :focus-visible) .name {
     display: none;
   }
 
+  .groups,
   ul {
     flex-wrap: wrap;
   }
 
+  .cut {
+    width: 1px;
+    height: var(--espacio-8);
+    margin: 0 var(--espacio-2);
+  }
+
   nav,
+  .groups,
   ul {
     flex-direction: row;
   }

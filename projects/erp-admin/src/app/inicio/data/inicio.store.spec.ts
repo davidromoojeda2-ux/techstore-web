@@ -35,6 +35,14 @@ describe('InicioStore', () => {
     });
   });
 
+  it('si se vuelve a pedir antes de que responda, vale solo la última', () => {
+    store.load();
+    const first = http.expectOne('/api/me');
+    store.load();
+    http.expectOne('/api/me').flush(luis);
+    expect(first.cancelled).toBe(true);
+  });
+
   it('un error no deja los datos anteriores, y volver a pedir empieza de nuevo', () => {
     store.load();
     http.expectOne('/api/me').flush(luis);

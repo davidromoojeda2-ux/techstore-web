@@ -1,49 +1,33 @@
 @let state = store.state();
 <header>
   <h1 #title tabindex="-1">
-    @if (state.status === 'ready' && !leaving()) {
+    @if (state.status === 'ready') {
       {{ texts.home.greeting }} {{ state.name }}
     } @else {
       {{ texts.home.title }}
     }
   </h1>
-  @if (!leaving()) {
-    <button ts-button variant="secondary" (click)="close()">{{ texts.session.close }}</button>
-  }
+  <button ts-button variant="secondary" (click)="session.close()">
+    {{ texts.session.close }}
+  </button>
 </header>
 <section>
-  @if (session.closing()) {
-    <ts-loading [label]="texts.session.closing" />
-  } @else if (session.closeFailure(); as failure) {
-    <ts-error-state
-      [heading]="texts.session.closeFailed.heading"
-      [message]="texts.session.closeFailed.message"
-      [retryLabel]="texts.failures.retry"
-      [codeLabel]="texts.failures.code"
-      [code]="failure.traceId"
-      (retry)="close()"
-    />
-    <button ts-button class="keep" variant="secondary" (click)="keepOpen()">
-      {{ texts.session.keepOpen }}
-    </button>
-  } @else {
-    @switch (state.status) {
-      @case ('loading') {
-        <ts-loading [label]="texts.home.loading" />
-      }
-      @case ('ready') {
-        <erp-branch-list [branches]="state.branches" />
-      }
-      @case ('failed') {
-        <ts-error-state
-          [heading]="texts.failures[state.failure.reason].heading"
-          [message]="texts.failures[state.failure.reason].message"
-          [retryLabel]="texts.failures.retry"
-          [codeLabel]="texts.failures.code"
-          [code]="state.failure.traceId"
-          (retry)="retry()"
-        />
-      }
+  @switch (state.status) {
+    @case ('loading') {
+      <ts-loading [label]="texts.home.loading" />
+    }
+    @case ('ready') {
+      <erp-branch-list [branches]="state.branches" />
+    }
+    @case ('failed') {
+      <ts-error-state
+        [heading]="texts.failures[state.failure.reason].heading"
+        [message]="texts.failures[state.failure.reason].message"
+        [retryLabel]="texts.failures.retry"
+        [codeLabel]="texts.failures.code"
+        [code]="state.failure.traceId"
+        (retry)="retry()"
+      />
     }
   }
 </section>

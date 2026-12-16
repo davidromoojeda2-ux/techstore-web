@@ -1,2 +1,57 @@
-<ts-side-menu [brand]="texts.app.name" [label]="texts.menu.label" [items]="modules" />
-<main><router-outlet /></main>
+<ts-side-menu [brand]="texts.app.name" [label]="texts.menu.label" [items]="menu()" />
+<main #main tabindex="-1">
+  @switch (view()) {
+    @case ('content') {
+      <router-outlet />
+    }
+    @case ('checking') {
+      <section><ts-loading [label]="texts.access.checking" /></section>
+    }
+    @case ('closing') {
+      <section><ts-loading [label]="texts.session.closing" /></section>
+    }
+    @case ('closeFailed') {
+      <ts-error-state
+        page
+        [heading]="texts.session.closeFailed.heading"
+        [message]="texts.session.closeFailed.message"
+        [retryLabel]="texts.failures.retry"
+        [codeLabel]="texts.failures.code"
+        [code]="session.closeFailure()?.traceId"
+        (retry)="session.close()"
+      >
+        <button ts-button variant="secondary" (click)="keepOpen()">
+          {{ texts.session.keepOpen }}
+        </button>
+      </ts-error-state>
+    }
+    @case ('failed') {
+      @let failure = access.failure();
+      @let notice = texts.failures[failure?.reason ?? 'unexpected'];
+      <ts-error-state
+        page
+        [heading]="notice.heading"
+        [message]="notice.message"
+        [retryLabel]="texts.failures.retry"
+        [codeLabel]="texts.failures.code"
+        [code]="failure?.traceId"
+        (retry)="checkAgain()"
+      >
+        <button ts-button variant="secondary" (click)="session.close()">
+          {{ texts.session.close }}
+        </button>
+      </ts-error-state>
+    }
+    @case ('withoutProfile') {
+      @let notice = texts.session.notices.NO_PROFILE;
+      <ts-empty-state page icon="person" [heading]="notice.heading" [message]="notice.message">
+        <div class="actions">
+          <button ts-button (click)="checkAgain()">{{ notice.action }}</button>
+          <button ts-button variant="secondary" (click)="session.close()">
+            {{ texts.session.close }}
+          </button>
+        </div>
+      </ts-empty-state>
+    }
+  }
+</main>

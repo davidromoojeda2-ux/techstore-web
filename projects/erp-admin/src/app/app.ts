@@ -1,9 +1,20 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterOutlet } from '@angular/router';
+import texts from '@techstore/i18n';
+import { Loading } from '@techstore/ui';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [Loading, RouterOutlet],
   selector: 'erp-root',
-  template: '<router-outlet />',
+  template: `
+    @if (!opened()) {
+      <ts-loading [label]="texts.access.checking" />
+    }
+    <router-outlet />
+  `,
 })
-export class App {}
+export class App {
+  protected readonly texts = texts;
+  /** La primera dirección puede esperar a los accesos: hasta entonces no hay ninguna página. */
+  protected readonly opened = inject(Router).lastSuccessfulNavigation;
+}

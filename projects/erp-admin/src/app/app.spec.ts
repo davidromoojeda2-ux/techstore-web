@@ -1,10 +1,45 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Browser } from '@techstore/auth';
 import texts from '@techstore/i18n';
+import { Subject } from 'rxjs';
+import { App } from './app';
 import { appConfig } from './app.config';
+
+@Component({ template: '' })
+class Blank {}
+
+describe('arranque', () => {
+  it('mientras no se sabe qué pantalla abrir, dice que está cargando', async () => {
+    const allowed = new Subject<boolean>();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          {
+            path: '**',
+            canMatch: [() => allowed],
+            component: Blank,
+          },
+        ]),
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    const page = fixture.nativeElement as HTMLElement;
+    const started = TestBed.inject(Router).navigateByUrl('/');
+    await vi.waitFor(() =>
+      expect(page.querySelector('[role=status]')?.textContent).toBe(texts.access.checking),
+    );
+
+    allowed.next(true);
+    await started;
+    fixture.detectChanges();
+    expect(page.querySelector(':scope > ts-loading')).toBeNull();
+  });
+});
 
 describe('direcciones del ERP', () => {
   const browser = { go: vi.fn(), replace: vi.fn(), reload: vi.fn() };
@@ -23,10 +58,11 @@ describe('direcciones del ERP', () => {
   it.each(['/', '/ventas/123'])('H1-E1 %s sin sesión lleva al ingreso', async (url) => {
     const harness = await RouterTestingHarness.create(url);
     const page = harness.routeNativeElement;
+    // El menú no adelanta módulos: Inicio es de todos
     expect(page?.querySelector('nav')?.getAttribute('aria-label')).toBe(texts.menu.label);
 
     TestBed.inject(HttpTestingController)
-      .expectOne('/api/me')
+      .expectOne('/api/me/authorization')
       .flush({ code: 'UNAUTHENTICATED' }, { status: 401, statusText: 'Unauthorized' });
     expect(browser.replace).toHaveBeenCalledExactlyOnceWith('/oauth2/start');
   });
@@ -50,6 +86,6 @@ describe('direcciones del ERP', () => {
     const page = harness.routeNativeElement;
     expect(page?.textContent).toContain(notice.heading);
     expect(page?.querySelector('nav')).toBeNull();
-    TestBed.inject(HttpTestingController).expectNone('/api/me');
+    TestBed.inject(HttpTestingController).verify();
   });
 });

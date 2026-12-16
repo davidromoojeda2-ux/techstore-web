@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: TechStore, API del ERP web
-  version: 0.1.0
+  version: 0.2.0
   description: Operaciones de la web por el BFF. Las rutas de ingreso son de Spring Security y quedan fuera (ADR-004).
 servers:
   - url: /
@@ -10,6 +10,16 @@ tags:
     description: Datos propios
   - name: Session
     description: Sesión web; la atiende la cadena de seguridad
+  - name: Authorization
+    description: Lo que puede hacer quien tiene la sesión
+  - name: Profiles
+    description: Perfiles y catálogo de permisos
+  - name: Users
+    description: Personas y sus cuentas
+  - name: Delegations
+    description: Quién más administra perfiles
+  - name: History
+    description: Historial; lo atiende el módulo audit
 paths:
   /api/me:
     get:
@@ -38,10 +48,502 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/CsrfInvalid' }
         '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/authorization:
+    get:
+      operationId: getMyAuthorization
+      tags: [Authorization]
+      summary: Módulos, acciones y límites de quien tiene la sesión, por sucursal (FR-001, FR-002, CU-19-E1..E7, E35).
+      description: Sin ningún perfil activo, modules y branches vienen vacíos. Los accesos delicados faltan si entró sin código (FR-025).
+      x-permission: self:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/MyAuthorization' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/delegation-notice/dismiss:
+    post:
+      operationId: dismissDelegationNotice
+      tags: [Authorization]
+      summary: La persona ya leyó que ahora administra perfiles (FR-035, CU-19-E45).
+      x-permission: self:view
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '204': { description: No se vuelve a mostrar. Repetirla no cambia nada. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/permission-catalog:
+    get:
+      operationId: getPermissionCatalog
+      tags: [Profiles]
+      summary: Módulos que existen hoy, con sus acciones, límites y pares incompatibles (FR-008..FR-010, FR-012).
+      x-permission: profile:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/PermissionCatalog' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profiles:
+    get:
+      operationId: listProfiles
+      tags: [Profiles]
+      summary: Todos los perfiles con sus módulos y cuántas personas los usan (CU-19-E8).
+      x-permission: ['profile:view', 'profile:assign']
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ProfileList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      operationId: createProfile
+      tags: [Profiles]
+      summary: Crea un perfil vacío o copiado (FR-007, CU-19-E9, E10).
+      description: 409 code=PROFILE_NAME_EXISTS, también al reintentar. Copiar exige tener todo lo que copia (RN-28).
+      x-permission: profile:create
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProfileCreate' } } }
+      responses:
+        '201': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profiles/{profileId}:
+    parameters: [{ $ref: '#/components/parameters/ProfileId' }]
+    get:
+      operationId: getProfile
+      tags: [Profiles]
+      summary: Acciones, límites y personas de un perfil (CU-19-E48, E52).
+      x-permission: profile:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    put:
+      operationId: updateProfile
+      tags: [Profiles]
+      summary: Guarda nombre, acciones y límites (CU-19-E13..E16, E29..E31, E46, E47).
+      description: >
+        409 code=PROFILE_NAME_EXISTS, PROFILE_VERSION_CONFLICT (quién y cuándo) o ADMINISTRATOR_PROFILE_PROTECTED.
+        Reenviar lo ya guardado responde 200 sin cambios.
+      x-permission: profile:edit
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProfileUpdate' } } }
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profiles/{profileId}/preview:
+    parameters: [{ $ref: '#/components/parameters/ProfileId' }]
+    post:
+      operationId: previewProfileChange
+      tags: [Profiles]
+      summary: Qué se gana, qué se pierde y a quién afecta, sin guardar (FR-011, CU-19-E13, E30, E37).
+      x-permission: profile:edit
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProfileContent' } } }
+      responses:
+        '200': { $ref: '#/components/responses/ProfilePreview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profiles/{profileId}/deactivate:
+    parameters: [{ $ref: '#/components/parameters/ProfileId' }]
+    post:
+      operationId: deactivateProfile
+      tags: [Profiles]
+      summary: Desactiva el perfil y conserva sus asignaciones (FR-013, CU-19-E17).
+      description: 409 code=ADMINISTRATOR_PROFILE_PROTECTED o PROFILE_VERSION_CONFLICT.
+      x-permission: profile:deactivate
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profiles/{profileId}/activate:
+    parameters: [{ $ref: '#/components/parameters/ProfileId' }]
+    post:
+      operationId: activateProfile
+      tags: [Profiles]
+      summary: Lo vuelve a activar (CU-19-E17).
+      x-permission: profile:deactivate
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      responses:
+        '200': { $ref: '#/components/responses/Profile' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profiles/{profileId}/history:
+    parameters: [{ $ref: '#/components/parameters/ProfileId' }]
+    get:
+      operationId: listProfileHistory
+      tags: [History]
+      summary: Quién cambió el perfil, cuándo, qué y por qué (CU-19-E54). La atiende el módulo audit.
+      x-permission: profile:view
+      security: [{ webSession: [] }]
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { $ref: '#/components/responses/History' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users:
+    get:
+      operationId: listUsers
+      tags: [Users]
+      summary: Busca y filtra personas; primero quien necesita atención (FR-019, FR-034, CU-19-E26, E49).
+      description: Con profile:assign y sin user:view faltan status, username y lastLoginAt (FR-034).
+      x-permission: ['user:view', 'profile:assign']
+      security: [{ webSession: [] }]
+      parameters:
+        - { name: q, in: query, description: 'Nombre, usuario o perfil, sin distinguir tildes ni mayúsculas. Sin user:view no busca por usuario, porque tampoco lo muestra', schema: { type: string, maxLength: 80, pattern: '^[^\x00-\x1F\x7F]*$' } }
+        - { name: branchId, in: query, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 12 } }
+      responses:
+        '200': { $ref: '#/components/responses/UserList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      operationId: createUser
+      tags: [Users]
+      summary: Crea la cuenta con su perfil y da la contraseña temporal (FR-015, FR-021, CU-19-E18, E21, E22).
+      description: >
+        Exige además profile:assign. 409 code=USERNAME_TAKEN, PROFILE_INACTIVE o IDEMPOTENCY_KEY_REUSED. Si el mismo
+        intento ya creó la cuenta, responde 201 con temporaryPassword en null.
+      x-permission: user:create
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/UserCreate' } } }
+      responses:
+        '201': { $ref: '#/components/responses/UserWithPassword' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/users/{userId}:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    get:
+      operationId: getUser
+      tags: [Users]
+      summary: Ficha con estado, perfiles, módulos y sesiones (FR-019, CU-19-E39, E49).
+      description: Con profile:assign y sin user:view trae solo nombre, perfiles, sucursales y módulos.
+      x-permission: ['user:view', 'profile:assign']
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    put:
+      operationId: updateUserData
+      tags: [Users]
+      summary: Corrige nombre y correo (FR-016, CU-19-E25).
+      x-permission: user:edit
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/UserDataUpdate' } } }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/users/{userId}/profiles:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    put:
+      operationId: replaceUserProfiles
+      tags: [Users]
+      summary: Reemplaza los perfiles de la persona y sus sucursales (FR-017, CU-19-E23, E24, E27, E28, E50).
+      description: >
+        Se comparan con los guardados: quien no es Administrador solo puede cambiar lo de sus sucursales.
+        409 code=LAST_ADMINISTRATOR, PROFILE_INACTIVE o USER_VERSION_CONFLICT.
+      x-permission: profile:assign
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/UserProfilesUpdate' } } }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users/{userId}/profiles/preview:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: previewUserProfiles
+      tags: [Users]
+      summary: A qué módulos nuevos entrará y si necesitará código, sin guardar (FR-017, CU-19-E23).
+      x-permission: profile:assign
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Assignments' } } }
+      responses:
+        '200': { $ref: '#/components/responses/UserProfilesPreview' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users/{userId}/temporary-password:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: giveTemporaryPassword
+      tags: [Users]
+      summary: Da una contraseña temporal, anula la anterior y cierra sus sesiones (FR-021, CU-19-E40).
+      description: 409 code=USER_INACTIVE. La propia se cambia en Mi cuenta (403 code=OWN_ACCOUNT, FR-029).
+      x-permission: user:edit
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/UserWithPassword' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/users/{userId}/remove-phone:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: removeUserPhone
+      tags: [Users]
+      summary: Quita el celular anterior y cierra sus sesiones (FR-026, CU-19-E36).
+      description: 409 code=PHONE_NOT_CONNECTED. El propio se cambia en Mi cuenta (403 code=OWN_ACCOUNT).
+      x-permission: user:edit
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/PhoneRemoval' } } }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/users/{userId}/unlock:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: unlockUser
+      tags: [Users]
+      summary: Desbloquea antes de los 15 minutos (FR-023, CU-19-E39). Repetirla no cambia nada.
+      x-permission: user:edit
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/users/{userId}/close-sessions:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: closeUserSessions
+      tags: [Users]
+      summary: Cierra todas sus sesiones, en la web y en la app (CU-19-E41). Repetirla no cambia nada.
+      x-permission: user:revoke_sessions
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users/{userId}/deactivate:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: deactivateUser
+      tags: [Users]
+      summary: Da de baja, cierra sesiones y conserva el historial (FR-020, CU-19-E27, E42).
+      description: 403 code=OWN_ACCOUNT. 409 code=LAST_ADMINISTRATOR o USER_VERSION_CONFLICT.
+      x-permission: user:deactivate
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '200': { $ref: '#/components/responses/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users/{userId}/reactivate:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: reactivateUser
+      tags: [Users]
+      summary: Reactiva con sus perfiles activos y una contraseña temporal nueva (FR-020, CU-19-E43).
+      x-permission: user:deactivate
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      responses:
+        '200': { $ref: '#/components/responses/UserWithPassword' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '428': { $ref: '#/components/responses/PreconditionRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/users/{userId}/history:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    get:
+      operationId: listUserHistory
+      tags: [History]
+      summary: Quién cambió los accesos de la persona, cuándo y por qué (CU-19-E55). La atiende el módulo audit.
+      x-permission: user:view
+      security: [{ webSession: [] }]
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { $ref: '#/components/responses/History' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/profile-delegations:
+    get:
+      operationId: listProfileDelegations
+      tags: [Delegations]
+      summary: Quiénes administran perfiles y en qué sucursales (FR-031).
+      x-permission: profile:delegate
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/DelegationList' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users/{userId}/profile-delegation:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    put:
+      operationId: saveProfileDelegation
+      tags: [Delegations]
+      summary: Designa a la persona o cambia su designación (FR-031, FR-035, CU-19-E45).
+      description: 409 code=USER_INACTIVE o ALREADY_ADMINISTRATOR. Repetir lo mismo no cambia nada.
+      x-permission: profile:delegate
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DelegationUpdate' } } }
+      responses:
+        '200': { $ref: '#/components/responses/Delegation' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/users/{userId}/profile-delegation/revoke:
+    parameters: [{ $ref: '#/components/parameters/UserId' }]
+    post:
+      operationId: revokeProfileDelegation
+      tags: [Delegations]
+      summary: Quita la designación sin deshacer lo que la persona hizo (FR-035, CU-19-E51).
+      x-permission: profile:delegate
+      security: [{ webSession: [], csrf: [] }]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses:
+        '204': { description: Ya no administra perfiles. Repetirla no cambia nada. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '500': { $ref: '#/components/responses/InternalError' }
 components:
   securitySchemes:
     webSession: { type: apiKey, in: cookie, name: SESSION }
     csrf: { type: apiKey, in: header, name: X-XSRF-TOKEN }
+  headers:
+    ETag: { description: 'Versión, por ejemplo "3"', schema: { type: string } }
+    NoStore: { schema: { type: string, const: no-store } }
+  parameters:
+    ProfileId: { name: profileId, in: path, required: true, schema: { type: string, format: uuid } }
+    UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
+    IfMatch: { name: If-Match, in: header, required: true, description: Versión que vio la persona (ETag), schema: { type: string } }
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, description: Nueva en cada acción de la persona y la misma en los reintentos, schema: { type: string, format: uuid } }
+    Cursor: { name: cursor, in: query, schema: { type: string, maxLength: 40 } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+  requestBodies:
+    Reason:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [reason]
+            properties:
+              reason: { $ref: '#/components/schemas/Reason' }
   responses:
     MyProfile:
       description: Datos del usuario autenticado.
@@ -137,6 +639,287 @@ components:
                 status: 500
                 code: INTERNAL_ERROR
                 traceId: 4bf92f3577b34da6a3ce929d0e0e4736
+    Profile:
+      description: Perfil con su versión.
+      headers: { ETag: { $ref: '#/components/headers/ETag' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ProfileDetail' }
+          examples:
+            supervisor:
+              value:
+                id: '01940000-0000-7000-8000-000000000302'
+                name: Supervisor
+                initial: true
+                administrator: false
+                active: true
+                permissions: ['user:view']
+                limits: { discountPct: 15, voidAmount: 3000, returnAmount: 3000, poApprovalAmount: 0 }
+                users:
+                  - { id: '01940000-0000-7000-8000-000000000012', name: Jorge Ramos }
+                blockedActions: []
+                grantablePermissions: ['user:view', 'user:edit']
+                grantableLimits: { discountPct: 100, voidAmount: 999999, returnAmount: 999999, poApprovalAmount: 999999 }
+                lastChange: { byName: Beatriz Luna, at: '2027-02-03T15:20:00Z' }
+    User:
+      description: Ficha con su versión.
+      headers: { ETag: { $ref: '#/components/headers/ETag' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UserDetail' }
+          examples:
+            jorge:
+              value:
+                id: '01940000-0000-7000-8000-000000000012'
+                displayName: Jorge Ramos
+                username: jramos
+                email: jramos@example.com
+                status: ACTIVE
+                lock: null
+                phoneConnected: true
+                lastLoginAt: '2027-02-04T13:05:00Z'
+                sessions:
+                  - { channel: WEB, client: Chrome en Windows, startedAt: '2027-02-04T13:05:00Z' }
+                profiles:
+                  - { profileId: '01940000-0000-7000-8000-000000000302', name: Supervisor, active: true, allBranches: false, branches: [{ id: '01940000-0000-7000-8000-000000000101', name: Miraflores }] }
+                delegation: null
+                modules:
+                  - { code: users, name: Usuarios, group: Administración }
+                allowedActions: [EDIT_DATA, ASSIGN, GIVE_PASSWORD, REMOVE_PHONE, CLOSE_SESSIONS, DEACTIVATE, VIEW_HISTORY]
+    UserWithPassword:
+      description: Ficha y contraseña temporal, que no se puede volver a pedir.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UserWithPassword' }
+          examples:
+            user-created:
+              value:
+                user: { id: '01940000-0000-7000-8000-000000000012', displayName: Jorge Ramos, username: jramos, email: jramos@example.com, status: PHONE_PENDING, lock: null, phoneConnected: false, lastLoginAt: null, sessions: [], profiles: [{ profileId: '01940000-0000-7000-8000-000000000302', name: Supervisor, active: true, allBranches: false, branches: [{ id: '01940000-0000-7000-8000-000000000101', name: Miraflores }] }], delegation: null, modules: [{ code: users, name: Usuarios, group: Administración }], allowedActions: [EDIT_DATA, ASSIGN, GIVE_PASSWORD, REMOVE_PHONE, CLOSE_SESSIONS, DEACTIVATE, VIEW_HISTORY] }
+                temporaryPassword: cable-mesa-74-lima
+                expiresAt: '2027-02-05T13:05:00Z'
+    History:
+      description: Del más reciente al más antiguo.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/HistoryPage' }
+          examples:
+            history:
+              value:
+                items:
+                  - { at: '2027-02-03T15:20:00Z', byName: Beatriz Luna, client: Chrome en Windows, action: profile.updated, denied: false, changes: [{ field: Anulación, before: 'S/ 3 000.00', after: 'S/ 5 000.00' }], reason: Campaña escolar }
+                nextCursor: null
+    Forbidden:
+      description: >
+        Nada cambió y el intento quedó registrado. code=FORBIDDEN, NO_ACCESS, CSRF_INVALID, OWN_ACCOUNT (no se puede sobre uno mismo),
+        OUTSIDE_BRANCHES, BEYOND_OWN_PERMISSIONS, BEYOND_OWN_LIMIT (con limit), PROFILE_IN_USE_BY_SELF,
+        PROFILE_USED_ELSEWHERE, ADMINISTRATOR_ONLY o SENSITIVE_ACCOUNT.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ForbiddenProblem' }
+          examples:
+            forbidden:
+              value:
+                type: 'about:blank'
+                title: No tienes permiso
+                status: 403
+                code: FORBIDDEN
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+            beyond-own-limit:
+              value:
+                type: 'about:blank'
+                title: No tienes permiso
+                status: 403
+                code: BEYOND_OWN_LIMIT
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+                limit: 3000
+    NotFound:
+      description: code=PROFILE_NOT_FOUND o USER_NOT_FOUND. También si la persona no es de sus sucursales.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            user-not-found:
+              value:
+                type: 'about:blank'
+                title: No se encontró
+                status: 404
+                code: USER_NOT_FOUND
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    Conflict:
+      description: El code de la operación. En los de versión, quién lo cambió y cuándo (FR-030).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ConflictProblem' }
+          examples:
+            profile-version-conflict:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 409
+                code: PROFILE_VERSION_CONFLICT
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+                changedBy: Beatriz Luna
+                changedAt: '2027-02-03T15:20:00Z'
+    BadRequest:
+      description: code=BAD_REQUEST. El cuerpo no se puede leer o falta una cabecera obligatoria. Un valor de otro tipo es un 422 con su campo.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            bad-request:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 400
+                code: BAD_REQUEST
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    Invalid:
+      description: code=VALIDATION_FAILED con errors[] por campo.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ValidationProblem' }
+          examples:
+            validation-failed:
+              value:
+                type: 'about:blank'
+                title: Revisa los datos
+                status: 422
+                code: VALIDATION_FAILED
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+                errors:
+                  - { field: limits.discountPct, code: OUT_OF_RANGE, message: Entre 0 y 100. }
+    PreconditionRequired:
+      description: code=IF_MATCH_REQUIRED.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            if-match-required:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 428
+                code: IF_MATCH_REQUIRED
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    ProviderUnavailable:
+      description: code=IDENTITY_PROVIDER_UNAVAILABLE. El servicio de ingreso no responde; se puede reintentar.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            identity-provider-unavailable:
+              value:
+                type: 'about:blank'
+                title: El servicio de ingreso no responde
+                status: 503
+                code: IDENTITY_PROVIDER_UNAVAILABLE
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    MyAuthorization:
+      description: Lo que puede hacer ahora.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MyAuthorization' }
+          examples:
+            elena:
+              value:
+                administrator: true
+                modules:
+                  - { code: users, name: Usuarios, group: Administración }
+                  - { code: profiles, name: Perfiles y permisos, group: Administración }
+                branches:
+                  - { id: '01940000-0000-7000-8000-000000000101', name: Miraflores, permissions: ['profile:view', 'user:view'], limits: { discountPct: 0, voidAmount: 0, returnAmount: 0, poApprovalAmount: 0 } }
+                delegatedBranches: []
+    PermissionCatalog:
+      description: Catálogo declarado por el sistema.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/PermissionCatalog' }
+          examples:
+            catalog:
+              value:
+                modules:
+                  - { code: users, name: Usuarios, group: Administración, permissions: [{ code: 'user:view', action: VIEW, label: Ver, sensitive: true, administratorOnly: false }, { code: 'user:create', action: CREATE, label: Crear, sensitive: true, administratorOnly: false }], limits: [] }
+                  - { code: profiles, name: Perfiles y permisos, group: Administración, permissions: [{ code: 'profile:view', action: VIEW, label: Ver, sensitive: true, administratorOnly: false }, { code: 'profile:delegate', action: OWN, label: Designar a otros, sensitive: true, administratorOnly: true }], limits: [] }
+                incompatiblePairs: []
+    ProfileList:
+      description: Activos primero y luego por nombre.
+      content:
+        application/json:
+          schema: { type: array, items: { $ref: '#/components/schemas/ProfileRow' } }
+          examples:
+            profiles:
+              value:
+                - { id: '01940000-0000-7000-8000-000000000302', name: Supervisor, initial: true, active: true, modules: [{ code: users, name: Usuarios, group: Administración }], userCount: 1, blockedActions: [{ action: DEACTIVATE, code: PROFILE_USED_ELSEWHERE }] }
+    ProfilePreview:
+      description: Efecto del cambio.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ProfilePreview' }
+          examples:
+            profile-preview:
+              value:
+                gained: ['user:edit']
+                lost: []
+                limits:
+                  - { limit: voidAmount, before: 3000, after: 5000 }
+                modules:
+                  - { code: users, name: Usuarios, group: Administración }
+                affectedUsers:
+                  - { id: '01940000-0000-7000-8000-000000000012', name: Jorge Ramos }
+                usersNeedingCode:
+                  - { id: '01940000-0000-7000-8000-000000000012', name: Jorge Ramos }
+                warnings: []
+    UserList:
+      description: Página de personas.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UserPage' }
+          examples:
+            users:
+              value:
+                items:
+                  - { id: '01940000-0000-7000-8000-000000000012', displayName: Jorge Ramos, username: jramos, status: PHONE_PENDING, lastLoginAt: null, profiles: [{ profileId: '01940000-0000-7000-8000-000000000302', name: Supervisor, active: true, allBranches: false, branches: [{ id: '01940000-0000-7000-8000-000000000101', name: Miraflores }] }] }
+                page: 0
+                size: 12
+                total: 1
+    UserProfilesPreview:
+      description: Efecto del cambio.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UserProfilesPreview' }
+          examples:
+            user-profiles-preview:
+              value:
+                newModules:
+                  - { code: profiles, name: Perfiles y permisos, group: Administración }
+                needsCode: true
+    DelegationList:
+      description: Por nombre de la persona.
+      content:
+        application/json:
+          schema: { type: array, items: { $ref: '#/components/schemas/Delegation' } }
+          examples:
+            delegations:
+              value:
+                - { user: { id: '01940000-0000-7000-8000-000000000012', name: Jorge Ramos }, branches: [{ id: '01940000-0000-7000-8000-000000000101', name: Miraflores }], actions: [VIEW, ASSIGN], delegatedBy: Elena Paredes, delegatedAt: '2027-02-03T15:20:00Z' }
+    Delegation:
+      description: Designación vigente.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Delegation' }
+          examples:
+            delegation:
+              value:
+                user: { id: '01940000-0000-7000-8000-000000000012', name: Jorge Ramos }
+                branches:
+                  - { id: '01940000-0000-7000-8000-000000000101', name: Miraflores }
+                actions: [VIEW, ASSIGN]
+                delegatedBy: Elena Paredes
+                delegatedAt: '2027-02-03T15:20:00Z'
   schemas:
     MyProfile:
       type: object
@@ -173,3 +956,387 @@ components:
         detail: { type: string }
         code: { type: string, description: Estable. Cada respuesta indica los suyos. }
         traceId: { type: string, description: Código que la persona da al equipo (H1-E25). }
+    Reason: { type: string, minLength: 1, maxLength: 300, description: 'Sin caracteres de control, salvo saltos de línea y tabulaciones', pattern: '^(?=[\s\S]*\S)[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+$', example: Cubre las vacaciones de marzo }
+    PermissionCode: { type: string, pattern: '^[a-z][a-z_]*(:[a-z][a-z_]*)+$', example: 'sale:void' }
+    ProfileName: { type: string, minLength: 1, maxLength: 60, pattern: '^(?=.*\S)[^\x00-\x1F\x7F]+$', example: Cajero de campaña }
+    DisplayName: { type: string, minLength: 1, maxLength: 80, pattern: '^(?=.*\S)[^\x00-\x1F\x7F]+$', example: Rocío Salinas }
+    Email: { type: [string, 'null'], format: email, maxLength: 254, example: rsalinas@example.com }
+    Limits:
+      type: object
+      additionalProperties: false
+      description: En enteros; lo que falta vale 0 (FR-010).
+      properties:
+        discountPct: { type: integer, minimum: 0, maximum: 100, default: 0 }
+        voidAmount: { type: integer, minimum: 0, maximum: 999999, default: 0 }
+        returnAmount: { type: integer, minimum: 0, maximum: 999999, default: 0 }
+        poApprovalAmount: { type: integer, minimum: 0, maximum: 999999, default: 0 }
+    LimitName: { type: string, enum: [discountPct, voidAmount, returnAmount, poApprovalAmount] }
+    NamedRef:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Miraflores }
+    Change:
+      type: object
+      additionalProperties: false
+      required: [byName, at]
+      properties:
+        byName: { type: string, example: Beatriz Luna }
+        at: { type: string, format: date-time }
+    MyAuthorization:
+      type: object
+      additionalProperties: false
+      required: [administrator, modules, branches, delegatedBranches]
+      properties:
+        administrator: { type: boolean }
+        modules:
+          type: array
+          description: Los que puede abrir, en el orden del menú.
+          items: { $ref: '#/components/schemas/MenuModule' }
+        branches:
+          type: array
+          description: Sucursales de sus perfiles activos, por nombre.
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, name, permissions, limits]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string, example: Miraflores }
+              permissions: { type: array, uniqueItems: true, items: { $ref: '#/components/schemas/PermissionCode' } }
+              limits: { $ref: '#/components/schemas/Limits' }
+        delegatedBranches:
+          type: array
+          description: Con datos solo mientras no lea el aviso de su designación (FR-035).
+          items: { $ref: '#/components/schemas/NamedRef' }
+    MenuModule:
+      type: object
+      additionalProperties: false
+      required: [code, name]
+      properties:
+        code: { type: string, example: profiles }
+        name: { type: string, example: Perfiles y permisos }
+        group: { type: [string, 'null'], example: Administración }
+    PermissionCatalog:
+      type: object
+      additionalProperties: false
+      required: [modules, incompatiblePairs]
+      properties:
+        modules:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [code, name, permissions, limits]
+            properties:
+              code: { type: string, example: profiles }
+              name: { type: string, example: Perfiles y permisos }
+              group: { type: [string, 'null'], example: Administración }
+              permissions:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [code, action, label, sensitive, administratorOnly]
+                  properties:
+                    code: { $ref: '#/components/schemas/PermissionCode' }
+                    action: { type: string, enum: [VIEW, CREATE, EDIT, DELETE, VOID, APPROVE, EXPORT, PRINT, OWN] }
+                    label: { type: string, example: Asignar perfiles }
+                    sensitive: { type: boolean }
+                    administratorOnly: { type: boolean }
+              limits: { type: array, items: { $ref: '#/components/schemas/LimitName' } }
+        incompatiblePairs:
+          type: array
+          description: Avisos de separación de funciones (FR-012).
+          items:
+            type: object
+            additionalProperties: false
+            required: [first, second, label]
+            properties:
+              first: { $ref: '#/components/schemas/PermissionCode' }
+              second: { $ref: '#/components/schemas/PermissionCode' }
+              label: { type: string, example: crear y aprobar órdenes de compra }
+    BlockedAction:
+      type: object
+      additionalProperties: false
+      required: [action, code]
+      properties:
+        action: { type: string, enum: [EDIT, DEACTIVATE, DUPLICATE, ASSIGN] }
+        code: { type: string, description: El mismo code que daría el 403, example: PROFILE_USED_ELSEWHERE }
+    ProfileRow:
+      type: object
+      additionalProperties: false
+      required: [id, name, initial, active, modules, userCount, blockedActions]
+      properties:
+        id: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/ProfileName' }
+        initial: { type: boolean, description: Uno de los doce de fábrica }
+        active: { type: boolean }
+        modules: { type: array, items: { $ref: '#/components/schemas/MenuModule' } }
+        userCount: { type: integer, minimum: 0 }
+        blockedActions: { type: array, items: { $ref: '#/components/schemas/BlockedAction' } }
+    ProfileContent:
+      type: object
+      additionalProperties: false
+      required: [permissions, limits]
+      properties:
+        permissions: { type: array, maxItems: 500, uniqueItems: true, items: { $ref: '#/components/schemas/PermissionCode' } }
+        limits: { $ref: '#/components/schemas/Limits' }
+    ProfileCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { $ref: '#/components/schemas/ProfileName' }
+        copyFromId: { type: [string, 'null'], format: uuid }
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      required: [name, permissions, limits, reason]
+      properties:
+        name: { $ref: '#/components/schemas/ProfileName' }
+        permissions: { type: array, maxItems: 500, uniqueItems: true, items: { $ref: '#/components/schemas/PermissionCode' } }
+        limits: { $ref: '#/components/schemas/Limits' }
+        reason: { $ref: '#/components/schemas/Reason' }
+    ProfileDetail:
+      type: object
+      additionalProperties: false
+      required: [id, name, initial, administrator, active, permissions, limits, users, blockedActions, grantablePermissions, grantableLimits]
+      properties:
+        id: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/ProfileName' }
+        initial: { type: boolean }
+        administrator: { type: boolean, description: Es el perfil Administrador }
+        active: { type: boolean }
+        permissions: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }
+        limits: { $ref: '#/components/schemas/Limits' }
+        users: { type: array, description: 'Quienes lo tienen. Una persona designada recibe solo a las de sus sucursales (FR-034)', items: { $ref: '#/components/schemas/NamedRef' } }
+        blockedActions: { type: array, items: { $ref: '#/components/schemas/BlockedAction' } }
+        grantablePermissions: { type: array, description: Los que quien mira puede encender o apagar aquí, items: { $ref: '#/components/schemas/PermissionCode' } }
+        grantableLimits: { $ref: '#/components/schemas/Limits' }
+        lastChange: { oneOf: [{ $ref: '#/components/schemas/Change' }, { type: 'null' }] }
+    LimitChange:
+      type: object
+      additionalProperties: false
+      required: [limit, before, after]
+      properties:
+        limit: { $ref: '#/components/schemas/LimitName' }
+        before: { type: integer }
+        after: { type: integer }
+    ProfilePreview:
+      type: object
+      additionalProperties: false
+      required: [gained, lost, limits, modules, affectedUsers, usersNeedingCode, warnings]
+      properties:
+        gained: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }
+        lost: { type: array, items: { $ref: '#/components/schemas/PermissionCode' } }
+        limits: { type: array, items: { $ref: '#/components/schemas/LimitChange' } }
+        modules: { type: array, description: Menú que resulta, items: { $ref: '#/components/schemas/MenuModule' } }
+        affectedUsers: { type: array, description: 'Una persona designada recibe solo a las de sus sucursales (FR-034)', items: { $ref: '#/components/schemas/NamedRef' } }
+        usersNeedingCode: { type: array, description: 'Todavía no conectaron su celular. Una persona designada recibe solo a las de sus sucursales (FR-034)', items: { $ref: '#/components/schemas/NamedRef' } }
+        warnings: { type: array, description: label de cada par incompatible, items: { type: string } }
+    Assignment:
+      type: object
+      additionalProperties: false
+      required: [profileId, allBranches, branchIds]
+      properties:
+        profileId: { type: string, format: uuid }
+        allBranches: { type: boolean, description: Solo con el perfil Administrador (FR-018) }
+        branchIds: { type: array, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
+    Assignments:
+      type: object
+      additionalProperties: false
+      required: [assignments]
+      properties:
+        assignments: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Assignment' } }
+    UserProfilesUpdate:
+      type: object
+      additionalProperties: false
+      required: [assignments, reason]
+      properties:
+        assignments: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Assignment' } }
+        reason: { $ref: '#/components/schemas/Reason' }
+    UserProfilesPreview:
+      type: object
+      additionalProperties: false
+      required: [newModules, needsCode]
+      properties:
+        newModules: { type: array, items: { $ref: '#/components/schemas/MenuModule' } }
+        needsCode: { type: boolean, description: Tendrá accesos delicados y no conectó su celular }
+    AssignedProfile:
+      type: object
+      additionalProperties: false
+      required: [profileId, name, active, allBranches, branches]
+      properties:
+        profileId: { type: string, format: uuid }
+        name: { $ref: '#/components/schemas/ProfileName' }
+        active: { type: boolean }
+        allBranches: { type: boolean }
+        branches: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+    UserStatus: { type: string, enum: [ACTIVE, LOCKED, PHONE_PENDING, INACTIVE], description: 'Activa, bloqueada, falta conectar su celular o de baja' }
+    UserRow:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, profiles]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { $ref: '#/components/schemas/DisplayName' }
+        username: { type: string, example: jramos }
+        status: { $ref: '#/components/schemas/UserStatus' }
+        lastLoginAt: { type: [string, 'null'], format: date-time }
+        profiles: { type: array, items: { $ref: '#/components/schemas/AssignedProfile' } }
+    UserPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/UserRow' } }
+        page: { type: integer }
+        size: { type: integer }
+        total: { type: integer }
+    UserCreate:
+      type: object
+      additionalProperties: false
+      required: [displayName, username, assignment]
+      properties:
+        displayName: { $ref: '#/components/schemas/DisplayName' }
+        username: { type: string, pattern: '^[A-Za-z0-9.-]{3,30}$', description: Se guarda en minúsculas, example: rsalinas }
+        email: { $ref: '#/components/schemas/Email' }
+        assignment: { $ref: '#/components/schemas/Assignment' }
+    UserDataUpdate:
+      type: object
+      additionalProperties: false
+      required: [displayName, email, reason]
+      properties:
+        displayName: { $ref: '#/components/schemas/DisplayName' }
+        email: { $ref: '#/components/schemas/Email' }
+        reason: { $ref: '#/components/schemas/Reason' }
+    UserDetail:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, profiles, modules, allowedActions]
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { $ref: '#/components/schemas/DisplayName' }
+        username: { type: string, example: jramos }
+        email: { $ref: '#/components/schemas/Email' }
+        status: { $ref: '#/components/schemas/UserStatus' }
+        lock:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [since, until]
+          properties:
+            since: { type: string, format: date-time }
+            until: { type: string, format: date-time }
+        phoneConnected: { type: boolean }
+        lastLoginAt: { type: [string, 'null'], format: date-time }
+        sessions:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [channel, client, startedAt]
+            properties:
+              channel: { type: string, enum: [WEB, APP] }
+              client: { type: string, example: Chrome en Windows }
+              startedAt: { type: string, format: date-time }
+        profiles: { type: array, items: { $ref: '#/components/schemas/AssignedProfile' } }
+        delegation: { oneOf: [{ $ref: '#/components/schemas/Delegation' }, { type: 'null' }] }
+        modules: { type: array, items: { $ref: '#/components/schemas/MenuModule' } }
+        allowedActions:
+          type: array
+          description: Lo que quien mira puede hacer con esta persona; lo demás no se muestra.
+          items: { type: string, enum: [EDIT_DATA, ASSIGN, GIVE_PASSWORD, REMOVE_PHONE, UNLOCK, CLOSE_SESSIONS, DEACTIVATE, REACTIVATE, VIEW_HISTORY] }
+    UserWithPassword:
+      type: object
+      additionalProperties: false
+      required: [user, temporaryPassword, expiresAt]
+      properties:
+        user: { $ref: '#/components/schemas/UserDetail' }
+        temporaryPassword: { type: [string, 'null'], description: Nulo si el mismo intento ya había creado la cuenta }
+        expiresAt: { type: [string, 'null'], format: date-time }
+    PhoneRemoval:
+      type: object
+      additionalProperties: false
+      required: [identityChecked, reason]
+      properties:
+        identityChecked: { type: boolean, description: 'Quien lo pide confirmó que es la persona; con false, 422' }
+        reason: { $ref: '#/components/schemas/Reason' }
+    DelegatedAction: { type: string, enum: [VIEW, CREATE, EDIT, DEACTIVATE, ASSIGN] }
+    DelegationUpdate:
+      type: object
+      additionalProperties: false
+      required: [branchIds, actions, reason]
+      properties:
+        branchIds: { type: array, minItems: 1, maxItems: 100, uniqueItems: true, items: { type: string, format: uuid } }
+        actions: { type: array, minItems: 1, uniqueItems: true, description: Ver va siempre, items: { $ref: '#/components/schemas/DelegatedAction' } }
+        reason: { $ref: '#/components/schemas/Reason' }
+    Delegation:
+      type: object
+      additionalProperties: false
+      required: [user, branches, actions, delegatedBy, delegatedAt]
+      properties:
+        user: { $ref: '#/components/schemas/NamedRef' }
+        branches: { type: array, items: { $ref: '#/components/schemas/NamedRef' } }
+        actions: { type: array, items: { $ref: '#/components/schemas/DelegatedAction' } }
+        delegatedBy: { type: string, example: Elena Paredes }
+        delegatedAt: { type: string, format: date-time }
+    HistoryPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        nextCursor: { type: [string, 'null'] }
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [at, byName, action, denied, changes]
+            properties:
+              at: { type: string, format: date-time }
+              byName: { type: string, example: Beatriz Luna }
+              client: { type: [string, 'null'], example: Chrome en Windows }
+              action: { type: string, example: profile.updated }
+              denied: { type: boolean, description: Intento rechazado }
+              changes:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [field]
+                  properties:
+                    field: { type: string, description: Nombre legible en ese momento, example: Anulación }
+                    before: { type: [string, 'null'], example: 'S/ 3 000.00' }
+                    after: { type: [string, 'null'], example: 'S/ 5 000.00' }
+              reason: { type: [string, 'null'], maxLength: 300 }
+    ForbiddenProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            limit: { type: integer, description: 'Con BEYOND_OWN_LIMIT, el máximo de quien lo intentó (CU-19-E47)' }
+    ConflictProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          properties:
+            changedBy: { type: string, example: Beatriz Luna }
+            changedAt: { type: string, format: date-time }
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required: [field, code, message]
+                properties:
+                  field: { type: string, example: limits.discountPct }
+                  code: { type: string, example: OUT_OF_RANGE }
+                  message: { type: string, example: Entre 0 y 100. }
