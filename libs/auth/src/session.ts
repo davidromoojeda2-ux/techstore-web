@@ -9,7 +9,7 @@ import { OtherTabs } from './other-tabs';
 const SIGN_IN = '/oauth2/start';
 
 /**
- * Sesión del BFF. La web no guarda credenciales ni pregunta en segundo plano: una consulta
+ * Sesión del BFF. La web no guarda credenciales ni pregunta sin nadie delante: una consulta
  * periódica alargaría los 30 minutos sin uso (research R6).
  */
 @Injectable({ providedIn: 'root' })
@@ -18,7 +18,13 @@ export class Session {
   private readonly browser = inject(Browser);
   private readonly otherTabs = inject(OtherTabs);
 
-  private accessLost = false;
+  /** La página ya se va: lo que falte por responder no decide otra salida. */
+  private leaving = false;
+  private readonly exits: Record<string, () => void> = {
+    UNAUTHENTICATED: () => this.signIn(),
+    SESSION_EXPIRED: () => this.explain('/sesion/vencida'),
+    NO_ACCESS: () => this.closeWithoutAccess(),
+  };
   private readonly closingState = signal(false);
   private readonly closeFailureState = signal<Failure | undefined>(undefined);
 
@@ -64,22 +70,14 @@ export class Session {
    */
   interrupted(error: unknown): boolean {
     const code = problemOf(error)?.code;
-    if (this.accessLost && code) {
-      return true;
+    if (!code || (!this.leaving && !(code in this.exits))) {
+      return false;
     }
-    switch (code) {
-      case 'UNAUTHENTICATED':
-        this.signIn();
-        return true;
-      case 'SESSION_EXPIRED':
-        this.explain('/sesion/vencida');
-        return true;
-      case 'NO_ACCESS':
-        this.closeWithoutAccess();
-        return true;
-      default:
-        return false;
+    if (!this.leaving) {
+      this.leaving = true;
+      this.exits[code]();
     }
+    return true;
   }
 
   /**
@@ -87,7 +85,6 @@ export class Session {
    * después este equipo entraría como esa persona sin escribir su contraseña.
    */
   private closeWithoutAccess(): void {
-    this.accessLost = true;
     this.api
       .logoutWeb()
       .pipe(

@@ -42,6 +42,17 @@ describe('sesión de la web', () => {
     expect(error).not.toHaveBeenCalled();
   });
 
+  it('varias consultas rechazadas a la vez abren el ingreso una sola vez', () => {
+    const first = askProfile();
+    const second = askProfile();
+    const rejected = { status: 401, statusText: 'Unauthorized' };
+    first.request.flush(problem('SESSION_EXPIRED'), rejected);
+    second.request.flush(problem('UNAUTHENTICATED'), rejected);
+
+    expect(browser.replace).toHaveBeenCalledExactlyOnceWith('/sesion/vencida');
+    expect(second.error).not.toHaveBeenCalled();
+  });
+
   it('H1-E16 la sesión vencida se explica con una carga completa', () => {
     const { request, error } = askProfile();
     request.flush(problem('SESSION_EXPIRED'), { status: 401, statusText: 'Unauthorized' });
