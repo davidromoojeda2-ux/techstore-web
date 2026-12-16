@@ -42,16 +42,32 @@ describe('sesión de la web', () => {
     expect(error).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['SESSION_EXPIRED', 401, '/sesion/vencida'],
-    ['NO_ACCESS', 403, '/sesion/sin-acceso'],
-  ])('%s (%i) lo explica en %s con una carga completa', (code, status, url) => {
+  it('H1-E16 la sesión vencida se explica con una carga completa', () => {
     const { request, error } = askProfile();
-    request.flush(problem(code), { status, statusText: 'Error' });
+    request.flush(problem('SESSION_EXPIRED'), { status: 401, statusText: 'Unauthorized' });
 
-    expect(browser.replace).toHaveBeenCalledExactlyOnceWith(url);
+    expect(browser.replace).toHaveBeenCalledExactlyOnceWith('/sesion/vencida');
     expect(error).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['la cierra', 200, { endSessionUrl: '/x' }],
+    ['ya no existe', 401, problem('UNAUTHENTICATED')],
+    ['no se puede cerrar', 500, ''],
+  ])(
+    'H1-E20 sin acceso cierra la sesión antes de explicarlo: el servidor %s',
+    (_, status, body) => {
+      const { request, error } = askProfile();
+      const other = askProfile();
+      request.flush(problem('NO_ACCESS'), { status: 403, statusText: 'Forbidden' });
+      other.request.flush(problem('NO_ACCESS'), { status: 403, statusText: 'Forbidden' });
+      expect(browser.replace).not.toHaveBeenCalled();
+
+      http.expectOne('/api/logout').flush(body, { status, statusText: 'Respuesta' });
+      expect(browser.replace).toHaveBeenCalledExactlyOnceWith('/sesion/sin-acceso');
+      expect(error).not.toHaveBeenCalled();
+    },
+  );
 
   it('cualquier otro error llega a la pantalla que hizo la consulta', () => {
     const { request, error } = askProfile();
@@ -155,7 +171,7 @@ describe('sesión de la web', () => {
       await vi.waitFor(() => expect(told).toHaveBeenCalledOnce());
     });
 
-    it.each(['UNAUTHENTICATED', 'SESSION_EXPIRED', 'NO_ACCESS'])(
+    it.each(['UNAUTHENTICATED', 'SESSION_EXPIRED'])(
       'les avisa una vez cuando el servidor responde %s',
       async (code) => {
         const told = vi.fn();
