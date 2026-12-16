@@ -11,6 +11,9 @@ export const Principal: Story = {
 export const Secundario: Story = {
   render: () => ({ template: '<button ts-button variant="secondary">Limpiar filtros</button>' }),
 };
+export const Grande: Story = {
+  render: () => ({ template: '<button ts-button size="large">Volver a entrar</button>' }),
+};
 export const Deshabilitado: Story = {
   render: () => ({ template: '<button ts-button disabled>Guardar</button>' }),
 };

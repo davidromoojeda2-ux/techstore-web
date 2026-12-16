@@ -1,15 +1,16 @@
-<main>
-  <h1>{{ texts.app.name }}</h1>
-  @if (notice(); as shown) {
-    <ts-error-state
-      icon="person"
-      [heading]="shown.heading"
-      [message]="shown.message"
-      [retryLabel]="shown.action"
-      [codeLabel]="texts.failures.code"
-      (retry)="session.signIn()"
-    />
-  } @else {
-    <ts-loading [label]="texts.session.opening" />
-  }
-</main>
+@if (notice(); as shown) {
+  <ts-access-panel
+    [brand]="texts.app.name"
+    [note]="texts.session.care"
+    [heading]="shown.heading"
+    [message]="shown.message"
+  >
+    <button ts-button size="large" (click)="session.signIn()">{{ shown.action }}</button>
+  </ts-access-panel>
+} @else {
+  <ts-access-panel
+    [brand]="texts.app.name"
+    [note]="texts.session.care"
+    [heading]="texts.session.opening"
+  />
+}

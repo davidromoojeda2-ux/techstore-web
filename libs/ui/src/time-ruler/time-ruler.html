@@ -1,0 +1,18 @@
+<svg aria-hidden="true">
+  <rect class="track" y="12" width="100%" height="8" rx="4" />
+  <rect class="fill" y="12" [attr.width]="filled() + '%'" height="8" rx="4" />
+  @for (tick of ticks(); track $index) {
+    <line
+      class="tick"
+      [class.long]="tick.long"
+      [attr.x1]="tick.at"
+      [attr.x2]="tick.at"
+      [attr.y1]="tick.long ? 4 : 12"
+      y2="20"
+    />
+  }
+  <line class="needle" [attr.x1]="filled() + '%'" [attr.x2]="filled() + '%'" y1="2" y2="20" />
+</svg>
+<p class="ends">
+  <span>{{ startLabel() }}</span><span>{{ endLabel() }}</span>
+</p>

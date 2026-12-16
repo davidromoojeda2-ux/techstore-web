@@ -33,16 +33,23 @@ describe('direcciones del ERP', () => {
 
   it.each([
     ['/', texts.home.tab],
-    ['/ingreso?error=SESSION_EXPIRED', texts.session.tab],
+    ['/ingreso?error=LOGIN_UNAVAILABLE', texts.session.tab],
+    ['/sesion/vencida', texts.session.tabs.expired],
+    ['/sesion/sin-acceso', texts.session.tabs.noAccess],
   ])('%s tiene su propio nombre en la pestaña', async (url, title) => {
     await RouterTestingHarness.create(url);
     expect(TestBed.inject(Title).getTitle()).toBe(title);
   });
 
-  it('el aviso de sesión vencida no muestra el menú', async () => {
-    const harness = await RouterTestingHarness.create('/ingreso?error=SESSION_EXPIRED');
+  it.each([
+    ['/ingreso?error=LOGIN_UNAVAILABLE', texts.session.notices.LOGIN_UNAVAILABLE],
+    ['/sesion/vencida', texts.session.notices.SESSION_EXPIRED],
+    ['/sesion/sin-acceso', texts.session.notices.NO_ACCESS],
+  ])('%s no muestra el menú ni pide datos', async (url, notice) => {
+    const harness = await RouterTestingHarness.create(url);
     const page = harness.routeNativeElement;
-    expect(page?.textContent).toContain(texts.session.notices.SESSION_EXPIRED.heading);
+    expect(page?.textContent).toContain(notice.heading);
     expect(page?.querySelector('nav')).toBeNull();
+    TestBed.inject(HttpTestingController).expectNone('/api/me');
   });
 });

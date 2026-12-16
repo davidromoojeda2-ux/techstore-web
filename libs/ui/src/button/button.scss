@@ -17,6 +17,11 @@
   cursor: pointer;
 }
 
+:host(.large) {
+  min-height: 56px;
+  font-size: var(--letra-destacada);
+}
+
 :host(:hover) {
   background: var(--mascara-profunda);
 }

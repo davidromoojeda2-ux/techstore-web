@@ -9,6 +9,17 @@ export const routes: Routes = [
     loadComponent: () => import('./ingreso/pages/ingreso.page').then((m) => m.IngresoPage),
   },
   {
+    path: 'sesion/vencida',
+    title: texts.session.tabs.expired,
+    loadComponent: () =>
+      import('./sesion/pages/sesion-vencida.page').then((m) => m.SesionVencidaPage),
+  },
+  {
+    path: 'sesion/sin-acceso',
+    title: texts.session.tabs.noAccess,
+    loadComponent: () => import('./sesion/pages/sin-acceso.page').then((m) => m.SinAccesoPage),
+  },
+  {
     path: '',
     component: Shell,
     children: [

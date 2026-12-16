@@ -1,5 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { SessionService } from '@techstore/api-client';
+import { catchError, EMPTY, finalize } from 'rxjs';
 import { Browser } from './browser';
 import { Failure, failureOf, problemOf } from './failure';
 import { OtherTabs } from './other-tabs';
@@ -17,6 +18,7 @@ export class Session {
   private readonly browser = inject(Browser);
   private readonly otherTabs = inject(OtherTabs);
 
+  private accessLost = false;
   private readonly closingState = signal(false);
   private readonly closeFailureState = signal<Failure | undefined>(undefined);
 
@@ -62,17 +64,41 @@ export class Session {
    */
   interrupted(error: unknown): boolean {
     const code = problemOf(error)?.code;
+    if (this.accessLost && code) {
+      return true;
+    }
     switch (code) {
       case 'UNAUTHENTICATED':
         this.signIn();
         return true;
       case 'SESSION_EXPIRED':
+        this.explain('/sesion/vencida');
+        return true;
       case 'NO_ACCESS':
-        this.otherTabs.leave();
-        this.browser.replace(`/ingreso?error=${code}`);
+        this.closeWithoutAccess();
         return true;
       default:
         return false;
     }
+  }
+
+  /**
+   * Cierra la sesión antes de explicarlo. Si quedara abierta y activaran la cuenta, quien use
+   * después este equipo entraría como esa persona sin escribir su contraseña.
+   */
+  private closeWithoutAccess(): void {
+    this.accessLost = true;
+    this.api
+      .logoutWeb()
+      .pipe(
+        catchError(() => EMPTY),
+        finalize(() => this.explain('/sesion/sin-acceso')),
+      )
+      .subscribe();
+  }
+
+  private explain(page: string): void {
+    this.otherTabs.leave();
+    this.browser.replace(page);
   }
 }
