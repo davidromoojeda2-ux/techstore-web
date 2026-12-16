@@ -1,0 +1,67 @@
+<aside>
+  <strong>{{ brand() }}</strong>
+  <svg width="620" height="900" viewBox="0 0 620 900" aria-hidden="true">
+    <g class="pista">
+      <path
+        d="M172 300H196L208 312V448L220 460H259M172 320H182L194 332V468L206 480H259M172 340L180 348V488L192 500H259"
+      />
+      <path d="M290 571V596L278 608H172L160 620V640M310 571V610L298 622H192L184 630V640" />
+      <path d="M350 571V612L418 680H445M370 571V604L432 666H445" />
+      <path d="M350 429V396L398 348H424M370 429V408L424 354" />
+      <path d="M290 429V380L270 360V250M310 429V372L292 354V300M330 429V250" />
+      <circle cx="270" cy="243" r="7" />
+      <circle cx="292" cy="293" r="7" />
+      <circle cx="330" cy="243" r="7" />
+      <path d="M259 520H150L130 540V582M259 540H172L158 554V574" />
+      <circle cx="130" cy="589" r="7" />
+      <circle cx="158" cy="581" r="7" />
+      <path d="M401 520H532L572 560V640M401 540H520L546 566V612" />
+      <circle cx="572" cy="647" r="7" />
+      <circle cx="546" cy="619" r="7" />
+      <path d="M401 460H470M401 480H492" />
+      <circle cx="477" cy="460" r="7" />
+      <circle cx="499" cy="480" r="7" />
+    </g>
+    <path class="viva" pathLength="1" d="M401 500H530L572 458V302L620.5 253.500" />
+    <g class="equipo">
+      <rect x="66" y="236" width="106" height="200" rx="14" />
+      <rect x="78" y="248" width="42" height="42" rx="10" />
+      <circle cx="91" cy="261" r="5" />
+      <circle cx="107" cy="277" r="5" />
+      <path d="M434 318V306A51 51 0 0 1 536 306V318" fill="none" />
+      <rect x="424" y="318" width="26" height="48" rx="9" />
+      <rect x="520" y="318" width="26" height="48" rx="9" />
+      <rect x="66" y="640" width="196" height="124" rx="8" />
+      <path d="M44 764H284L272 782H56Z" />
+      <path d="M144 773H184" />
+      <path d="M458 652L464 612H496L502 652M458 728L464 768H496L502 728" />
+      <rect x="445" y="650" width="70" height="80" rx="16" />
+      <path d="M480 672V692L494 700" fill="none" />
+      <path
+        d="M259 460H265M259 480H265M259 500H265M259 520H265M259 540H265M395 460H401M395 480H401M395 520H401M395 540H401M290 429V435M310 429V435M330 429V435M350 429V435M370 429V435M290 565V571M310 565V571M330 565V571M350 565V571M370 565V571"
+      />
+      <rect x="265" y="435" width="130" height="130" rx="4" />
+    </g>
+    <g class="memoria">
+      <rect x="283" y="460" width="18" height="80" rx="3" />
+      <rect x="308" y="460" width="18" height="80" rx="3" />
+      <rect x="333" y="460" width="18" height="80" rx="3" />
+      <rect x="358" y="460" width="18" height="80" rx="3" />
+    </g>
+    <g class="dato">
+      <rect x="287" y="464" width="10" height="34" rx="1" />
+      <rect x="312" y="464" width="10" height="34" rx="1" />
+      <rect x="337" y="502" width="10" height="34" rx="1" />
+      <rect x="362" y="464" width="10" height="34" rx="1" />
+    </g>
+  </svg>
+  <p>{{ note() }}</p>
+</aside>
+<main>
+  <p class="brand">{{ brand() }}</p>
+  <h1>{{ heading() }}</h1>
+  @if (message(); as text) {
+    <p class="message">{{ text }}</p>
+  }
+  <ng-content />
+</main>
