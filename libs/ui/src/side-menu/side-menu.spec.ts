@@ -7,7 +7,7 @@ import { MenuItem, SideMenu } from '@techstore/ui';
 @Component({
   imports: [SideMenu],
   template: `<ts-side-menu
-    brand="TechStore"
+    brand="Tech Solutions"
     label="Módulos"
     [items]="items"
     [account]="account"

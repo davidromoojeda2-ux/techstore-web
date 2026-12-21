@@ -1,4 +1,5 @@
 export { AccessPanel } from './access-panel/access-panel';
+export { BrandMark } from './brand-mark/brand-mark';
 export { Button } from './button/button';
 export { Icon } from './icon/icon';
 export type { IconName } from './icon/icon';

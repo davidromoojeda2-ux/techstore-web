@@ -12,7 +12,7 @@ const meta: Meta<SideMenu> = {
     template: `<ts-side-menu style="height: 100vh; padding: 20px" [brand]="brand" [label]="label" [items]="items" [account]="account" />`,
   }),
   args: {
-    brand: 'TechStore',
+    brand: 'Tech Solutions',
     label: 'Módulos',
     items: [
       // Storybook abre cada historia en iframe.html

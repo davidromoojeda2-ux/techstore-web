@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { BrandMark } from '../brand-mark/brand-mark';
 import { Icon, IconName } from '../icon/icon';
 
 export interface MenuItem {
@@ -17,7 +18,7 @@ export interface MenuItem {
  */
 @Component({
   selector: 'ts-side-menu',
-  imports: [Icon, NgTemplateOutlet, RouterLink, RouterLinkActive],
+  imports: [BrandMark, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive],
   templateUrl: './side-menu.html',
   styleUrl: './side-menu.scss',
   host: { '(document:keydown.escape)': 'namesHidden.set(true)' },
