@@ -1,28 +1,30 @@
 // Colores de docs/04-direccion-visual-v2.md y prototipos-v2/compartido/styles.css.
 :root {
-  --mascara: #1e4d3b;
-  --mascara-profunda: #123328;
-  --mascara-suave: #dcebe2;
+  --grafito: #4a4a4c;
+  --grafito-profundo: #2e2e30;
+  --grafito-suave: #e6e6e7;
 
-  // Texto y líneas sobre Máscara
-  --rail-texto: #b9cec4;
+  // Texto y líneas sobre Grafito
+  --rail-texto: #cfcfd2;
 
   // Solo para lo urgente
-  --etiqueta: #f5c532;
-  --etiqueta-suave: #fcf0c4;
-  --antiestatica: #e9edea;
+  --etiqueta: #f4c711;
+  --etiqueta-suave: #fdf3c4;
+  --antiestatica: #ececed;
   --papel: #fff;
-  --borde: #c9d1cc;
-  --contorno: #77837d;
-  --tinta: #1a2421;
-  --tinta-suave: #55605b;
+  --borde: #cfcfd2;
+  --contorno: #7a7a7e;
+  --tinta: #1f1f21;
+  --tinta-suave: #5b5b5f;
   --falla: #b83a2b;
   --falla-suave: #f5deda;
   --cobalto: #2d5ba6;
   --cobalto-suave: #dfe7f4;
-  --anulada: #dde2df;
+  --anulada: #dfdfe1;
 
   // Placas: identifican la categoría principal, nunca un estado
+  --placa-verde: #1e4d3b;
+  --placa-verde-suave: #dcebe2;
   --placa-petroleo: #146c78;
   --placa-cobre: #8a5a33;
   --placa-violeta: #68478d;
@@ -36,6 +38,6 @@
   --canal-whatsapp: #1b7f45;
   --canal-messenger: #2563c9;
   --canal-instagram: #b32c77;
-  --canal-formulario: #55605b;
-  --canal-tiktok: #1a2421;
+  --canal-formulario: #5b5b5f;
+  --canal-tiktok: #1f1f21;
 }
