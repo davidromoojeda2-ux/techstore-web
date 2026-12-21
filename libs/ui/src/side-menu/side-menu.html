@@ -4,7 +4,9 @@
   (focusin)="namesHidden.set(false)"
   (mouseenter)="namesHidden.set(false)"
 >
-  <span class="brand" role="img" [attr.aria-label]="brand()">{{ brand().charAt(0) }}</span>
+  <span class="brand" role="img" [attr.aria-label]="brand()"
+    ><ts-brand-mark background="suave"
+  /></span>
   <div class="groups">
     @for (group of groups(); track $index) {
       @if (group.name) {

@@ -6,7 +6,7 @@ import { AccessPanel } from '@techstore/ui';
   imports: [AccessPanel],
   template: `
     <ts-access-panel
-      brand="TechStore"
+      brand="Tech Solutions"
       note="Cuida tu clave"
       heading="Cerrada"
       [message]="message()"

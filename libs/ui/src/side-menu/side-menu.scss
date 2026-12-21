@@ -41,10 +41,8 @@ a {
 }
 
 .brand {
-  background: var(--mascara-suave);
-  color: var(--mascara);
-  font-size: var(--letra-destacada);
-  font-weight: var(--peso-fuerte);
+  background: var(--grafito-suave);
+  color: var(--grafito);
 }
 
 .cut {
@@ -61,7 +59,7 @@ a:hover {
 }
 
 a.active {
-  background: var(--mascara);
+  background: var(--grafito);
   color: var(--papel);
 }
 

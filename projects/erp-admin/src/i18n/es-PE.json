@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "TechStore"
+    "name": "Tech Solutions"
   },
   "menu": {
     "label": "Módulos",
@@ -10,13 +10,13 @@
     "checking": "Comprobando tus accesos"
   },
   "denied": {
-    "tab": "Sin acceso | TechStore",
+    "tab": "Sin acceso | Tech Solutions",
     "heading": "Sin acceso",
     "message": "Si necesitas esta página, pídela al administrador.",
     "action": "Ir al inicio"
   },
   "home": {
-    "tab": "Inicio | TechStore",
+    "tab": "Inicio | Tech Solutions",
     "title": "Inicio",
     "greeting": "Hola,",
     "loading": "Cargando tus datos",
@@ -27,10 +27,10 @@
     }
   },
   "session": {
-    "tab": "Ingreso | TechStore",
+    "tab": "Ingreso | Tech Solutions",
     "tabs": {
-      "expired": "Sesión vencida | TechStore",
-      "noAccess": "Cuenta sin acceso | TechStore"
+      "expired": "Sesión vencida | Tech Solutions",
+      "noAccess": "Cuenta sin acceso | Tech Solutions"
     },
     "care": "Nunca des tu contraseña ni tu código.",
     "close": "Cerrar sesión",

@@ -14,7 +14,7 @@ export const SesionVencida: StoryObj = {
   render: () => ({
     template: `
       <ts-access-panel
-        brand="TechStore"
+        brand="Tech Solutions"
         note="Nunca des tu contraseña ni tu código."
         heading="Cerramos tu sesión"
         message="Pasaron 30 minutos sin uso."

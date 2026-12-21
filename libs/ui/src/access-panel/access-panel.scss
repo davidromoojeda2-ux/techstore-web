@@ -12,7 +12,7 @@ aside {
   width: min(580px, 40vw);
   overflow: hidden;
   border-radius: var(--radio-riel);
-  background: var(--mascara);
+  background: var(--grafito);
   color: var(--papel);
 }
 
@@ -57,7 +57,7 @@ aside p {
 }
 
 .equipo {
-  fill: var(--mascara);
+  fill: var(--grafito);
   stroke: var(--papel);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -74,7 +74,7 @@ aside p {
 }
 
 .viva {
-  stroke: var(--mascara-suave);
+  stroke: var(--grafito-suave);
   stroke-width: 5;
 }
 
@@ -92,7 +92,7 @@ main {
 
 .brand {
   display: none;
-  color: var(--mascara);
+  color: var(--grafito);
   font-size: var(--letra-subtitulo);
   font-weight: var(--peso-fuerte);
   line-height: 1;
