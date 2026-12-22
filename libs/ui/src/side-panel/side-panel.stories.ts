@@ -11,7 +11,7 @@ export default meta;
 
 export const Ficha: StoryObj = {
   render: () => ({
-    template: `<ts-side-panel label="Usuario elegido" heading="Jorge Ramos" style="width: 400px; height: 480px">
+    template: `<ts-side-panel label="Usuario elegido" heading="Jorge Ramos" style="max-width: 400px; min-height: 480px">
       <ts-badge panelStatus>Activo</ts-badge>
       <p>jramos, entró el 04/02 a las 08:05</p>
       <p><b>Comprador</b><br />Miraflores</p>

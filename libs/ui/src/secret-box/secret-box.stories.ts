@@ -9,7 +9,7 @@ export default meta;
 
 export const ContrasenaTemporal: StoryObj = {
   render: () => ({
-    template: `<div style="width: 492px">
+    template: `<div style="max-width: 492px">
       <ts-secret-box value="cable-mesa-lima-sol-74" copyLabel="Copiar" copiedLabel="Copiada"
         copyFailedLabel="No se pudo copiar: léela en voz alta." />
     </div>`,

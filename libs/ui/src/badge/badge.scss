@@ -17,9 +17,10 @@
   color: var(--grafito-profundo);
 }
 
+// Lleno: el rojo sobre su tono suave no llega a 4,5:1 con letra de nota (WCAG 2.2 AA)
 :host(.failure) {
-  background: var(--falla-suave);
-  color: var(--falla);
+  background: var(--falla);
+  color: var(--papel);
 }
 
 :host(.off) {
