@@ -1,0 +1,10 @@
+<aside [attr.aria-label]="label()">
+  <header>
+    <h2>{{ heading() }}</h2>
+    <ng-content select="[panelStatus]" />
+  </header>
+  <ng-content />
+  <div class="actions">
+    <ng-content select="[panelActions]" />
+  </div>
+</aside>

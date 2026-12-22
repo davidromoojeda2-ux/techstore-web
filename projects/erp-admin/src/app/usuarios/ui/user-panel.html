@@ -1,0 +1,34 @@
+@let current = state();
+@switch (current.status) {
+  @case ('none') {
+    <p class="pick">{{ texts.panel.pick }}</p>
+  }
+  @case ('loading') {
+    <div class="pick"><ts-loading [label]="texts.panel.loading" /></div>
+  }
+  @case ('failed') {
+    <div class="pick">
+      <ts-error-state
+        [heading]="failures[current.failure.reason].heading"
+        [message]="failures[current.failure.reason].message"
+        [retryLabel]="failures.retry"
+        [codeLabel]="failures.code"
+        [code]="current.failure.traceId"
+        (retry)="retry.emit()"
+      />
+    </div>
+  }
+  @case ('ready') {
+    <ts-side-panel [label]="texts.panel.label" [heading]="current.user.displayName">
+      @if (status(); as badge) {
+        <ts-badge panelStatus [tone]="badge.tone">{{ badge.label }}</ts-badge>
+      }
+      <erp-user-card [user]="current.user" (editData)="editData.emit()" />
+      @if (canAssign()) {
+        <button ts-button variant="secondary" panelActions (click)="assign.emit()">
+          {{ texts.panel.assign }}
+        </button>
+      }
+    </ts-side-panel>
+  }
+}

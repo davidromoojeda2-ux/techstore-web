@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  height: 100%;
+  padding: var(--espacio-6);
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+  overflow: auto;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+h2 {
+  font-size: var(--letra-destacada);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin-top: auto;
+
+  &:empty {
+    display: none;
+  }
+}

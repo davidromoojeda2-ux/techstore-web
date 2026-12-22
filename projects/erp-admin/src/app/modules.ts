@@ -17,7 +17,15 @@ export interface ErpModule {
 }
 
 export const ERP_MODULES: readonly ErpModule[] = [
-  { code: 'users', path: 'usuarios', view: ['user:view', 'profile:assign'] },
+  {
+    code: 'users',
+    path: 'usuarios',
+    view: ['user:view', 'profile:assign'],
+    screen: {
+      icon: 'person',
+      load: () => import('./usuarios/usuarios.routes').then((m) => m.routes),
+    },
+  },
   { code: 'profiles', path: 'perfiles', view: ['profile:view'] },
 ];
 

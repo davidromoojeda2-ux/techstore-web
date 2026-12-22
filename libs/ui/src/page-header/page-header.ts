@@ -1,0 +1,19 @@
+import { Component, ElementRef, input, viewChild } from '@angular/core';
+
+/** El título de la pantalla y, a su lado, sus filtros y su acción principal. */
+@Component({
+  selector: 'ts-page-header',
+  template: `<h1 #title tabindex="-1">{{ heading() }}</h1>
+    <ng-content />`,
+  styleUrl: './page-header.scss',
+})
+export class PageHeader {
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+
+  readonly heading = input.required<string>();
+
+  /** Para dejar el teclado en un lugar conocido cuando desaparece lo que tenía el foco. */
+  focus(): void {
+    this.title().nativeElement.focus();
+  }
+}

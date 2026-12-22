@@ -1,0 +1,27 @@
+@if (access(); as text) {
+  <div class="access">
+    <p>{{ text }}</p>
+    @if (canEdit()) {
+      <button ts-button variant="secondary" (click)="editData.emit()">
+        {{ texts.panel.editData }}
+      </button>
+    }
+  </div>
+}
+<ul class="profiles">
+  @for (profile of user().profiles; track profile.profileId) {
+    <li>
+      <b>{{ profile.name }}</b>
+      <span>{{ where(profile) }}</span>
+      @if (!profile.active) {
+        <span class="off">{{ texts.panel.inactiveProfile }}</span>
+      }
+    </li>
+  } @empty {
+    <li class="note">{{ texts.panel.noProfiles }}</li>
+  }
+</ul>
+<div>
+  <h3>{{ texts.panel.modules }}</h3>
+  <p>{{ modules() }}</p>
+</div>

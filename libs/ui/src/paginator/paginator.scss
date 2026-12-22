@@ -1,0 +1,16 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 60px;
+  padding: var(--espacio-3) var(--espacio-3) 0;
+  color: var(--tinta-suave);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-left: auto;
+}

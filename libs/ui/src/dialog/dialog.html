@@ -1,0 +1,11 @@
+<dialog
+  #dialog
+  [class.wide]="wide()"
+  [attr.aria-labelledby]="headingId"
+  (cancel)="onCancel($event)"
+>
+  @if (open()) {
+    <h2 [id]="headingId">{{ heading() }}</h2>
+    <ng-content />
+  }
+</dialog>
