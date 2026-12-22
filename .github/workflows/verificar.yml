@@ -14,6 +14,10 @@ concurrency:
   group: verificar-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  TRIVY: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  GITLEAKS: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
 jobs:
   lint:
     runs-on: ubuntu-24.04
@@ -85,10 +89,51 @@ jobs:
         timeout-minutes: 20
         run: pnpm test:storybook
 
+  seguridad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Igual que en la base. Todos los commits, también las uniones (-m): un secreto borrado después sigue en la historia.
+      # El PR no puede silenciarlo: se ignoran su configuración, sus comentarios gitleaks:allow y sus .gitattributes (--text).
+      # gitleaks termina bien aunque no lea todo el repositorio, así que se exige que haya revisado cada commit con algo que leer:
+      # los del mismo `git log -m --text` con algún tramo de cambios (@@) en un archivo que no se borra.
+      - name: Secretos
+        # bash explícito: activa pipefail, y sin él un secreto encontrado se perdería en el tee
+        shell: bash
+        run: |
+          if [ -e .gitleaksignore ]; then echo "::error::.gitleaksignore no se permite: oculta secretos"; exit 1; fi
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+          docker run --rm -v "$PWD:/repo:ro" -v "$RUNNER_TEMP/gitleaks.toml:/gitleaks.toml:ro" "$GITLEAKS" git \
+            --config /gitleaks.toml --ignore-gitleaks-allow --redact --verbose --no-banner --no-color \
+            --log-opts="-m --text HEAD" /repo 2>&1 | tee "$RUNNER_TEMP/gitleaks.txt"
+          con_cambios=$(git log -m --text -p --format='commit %H' HEAD | awk '
+            /^commit /            { c = $2; next }
+            /^diff /              { borrado = 0; next }
+            /^deleted file mode / { borrado = 1; next }
+            /^@@/ && !borrado && !(c in v) { v[c] = 1; n++ }
+            END                   { print n + 0 }')
+          echo "Commits en la historia: $(git rev-list --count HEAD); con algo que leer: $con_cambios"
+          if [ "$con_cambios" -eq 0 ]; then echo "::error::Ningún commit tiene algo que leer: el repositorio no se leyó"; exit 1; fi
+          grep -qE "(^| )$con_cambios commits scanned" "$RUNNER_TEMP/gitleaks.txt" ||
+            { echo "::error::gitleaks no revisó los $con_cambios commits con algo que leer"; exit 1; }
+      # También exige que haya leído pnpm-lock.yaml: sin archivos que revisar, Trivy termina bien.
+      - name: Vulnerabilidades de las dependencias, también las de desarrollo
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$TRIVY" fs --config /dev/null --scanners vuln --include-dev-deps \
+            --severity HIGH,CRITICAL --ignorefile .github/trivyignore.yaml --show-suppressed --exit-code 1 . |
+            tee "$RUNNER_TEMP/trivy.txt"
+          grep -q 'pnpm-lock.yaml' "$RUNNER_TEMP/trivy.txt"
+
   verificar:
     # Con always(): un trabajo omitido contaría como aprobado
     if: ${{ always() }}
-    needs: [lint, pruebas, construir, accesibilidad]
+    needs: [lint, pruebas, construir, accesibilidad, seguridad]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

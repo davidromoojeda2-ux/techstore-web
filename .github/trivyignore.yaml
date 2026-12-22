@@ -1,0 +1,3 @@
+# Vulnerabilidades altas o críticas aceptadas por una persona (RNF-24), con el formato de la base.
+# Cada una lleva su archivo, su motivo y una fecha: al vencer, la verificación vuelve a fallar.
+vulnerabilities: []
