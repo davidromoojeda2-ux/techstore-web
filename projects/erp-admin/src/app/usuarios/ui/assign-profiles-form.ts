@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import texts from '@techstore/i18n';
 import { ActionButton, Button, FieldControl, FormField } from '@techstore/ui';
 import { AssignmentDraft, ProfileOption, ProfilesPreview, Ref, UserDetail } from '../models';
@@ -51,6 +51,8 @@ export class AssignProfilesForm implements OnInit {
   protected readonly addAll = signal(false);
   protected readonly addBranches = signal<readonly string[]>([]);
   protected readonly reason = new FormControl('', { nonNullable: true, validators: RULES.reason });
+  /** Sin él Angular no toma el formulario y el navegador lo enviaría de verdad. */
+  protected readonly form = new FormGroup({ adding: this.adding, reason: this.reason });
   protected readonly tried = signal(false);
   protected readonly addTried = signal(false);
   private readonly reasonLeft = signal(false);
