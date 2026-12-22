@@ -8,6 +8,7 @@ import {
   output,
   TemplateRef,
   viewChildren,
+  ViewEncapsulation,
 } from '@angular/core';
 
 export interface TableColumn {
@@ -29,6 +30,7 @@ export class TableCells {}
   imports: [NgTemplateOutlet],
   templateUrl: './data-table.html',
   styleUrl: './data-table.scss',
+  encapsulation: ViewEncapsulation.None,
 })
 export class DataTable<T> {
   private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('pick');

@@ -54,6 +54,12 @@
   box-shadow: inset 0 0 0 1px var(--falla);
 }
 
+.ts-form-field .ts-control[readonly] {
+  border-color: transparent;
+  background: var(--antiestatica);
+  color: var(--tinta-suave);
+}
+
 .ts-form-field .ts-control:disabled {
   background: var(--antiestatica);
   color: var(--tinta-suave);
