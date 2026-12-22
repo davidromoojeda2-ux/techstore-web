@@ -3,11 +3,10 @@
   @if (problem(); as text) {
     <p class="problem" role="alert">{{ text }}</p>
   }
-  <ts-form-field
-    [label]="texts.form.displayName"
-    [hint]="keepsUsername()"
-    [error]="errors.displayName"
-  >
+  <ts-form-field [label]="texts.dataDialog.username">
+    <input tsControl [value]="user().username ?? ''" readonly />
+  </ts-form-field>
+  <ts-form-field [label]="texts.form.displayName" [error]="errors.displayName">
     <input
       tsControl
       formControlName="displayName"
@@ -16,7 +15,11 @@
       (blur)="leave('displayName')"
     />
   </ts-form-field>
-  <ts-form-field [label]="texts.form.email" [error]="errors.email">
+  <ts-form-field
+    [label]="texts.dataDialog.email"
+    [hint]="texts.dataDialog.emailHint"
+    [error]="errors.email"
+  >
     <input
       tsControl
       formControlName="email"
@@ -27,16 +30,14 @@
       (blur)="leave('email')"
     />
   </ts-form-field>
-  <ts-form-field [label]="texts.form.reason" [hint]="texts.form.reasonHint" [error]="errors.reason">
-    <textarea
-      tsControl
-      formControlName="reason"
-      rows="2"
-      maxlength="300"
-      [placeholder]="texts.dataDialog.reasonExample"
-      (blur)="leave('reason')"
-    ></textarea>
-  </ts-form-field>
+  <erp-reason-choices
+    [choices]="texts.dataDialog.reasons"
+    [error]="errors.reason"
+    (reasonChange)="setReason($event)"
+  />
+  @if (errors.unchanged; as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
   <div class="actions">
     <button ts-action-button type="submit" [busy]="busy()" [busyLabel]="texts.dataDialog.busy">
       {{ texts.dataDialog.submit }}

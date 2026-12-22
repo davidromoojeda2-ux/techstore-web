@@ -7,7 +7,7 @@ import { AssignedProfile, UserStatus } from '../models';
 export const RULES = {
   displayName: [Validators.required, Validators.maxLength(80), notBlank()],
   username: [Validators.required, Validators.pattern(/^[A-Za-z0-9.-]{3,30}$/)],
-  email: [Validators.maxLength(254), Validators.pattern(/^[^@\s]+@[^@\s]+$/)],
+  email: [Validators.maxLength(254), Validators.pattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)],
   reason: [Validators.required, Validators.maxLength(300), notBlank()],
 } satisfies Record<string, ValidatorFn[]>;
 

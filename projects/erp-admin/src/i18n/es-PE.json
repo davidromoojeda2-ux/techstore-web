@@ -137,7 +137,9 @@
       "allBranches": "Todas las sucursales",
       "reason": "Motivo",
       "reasonHint": "Queda en el historial.",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "reasonOther": "Otro",
+      "reasonWrite": "Escribe el motivo"
     },
     "createDialog": {
       "heading": "Crear usuario",
@@ -156,8 +158,10 @@
     },
     "dataDialog": {
       "heading": "Corregir datos de {name}",
-      "keepsUsername": "Seguirá entrando como {username}.",
-      "reasonExample": "Por ejemplo, el correo estaba mal escrito",
+      "username": "Usuario (no cambia)",
+      "email": "Correo (opcional)",
+      "emailHint": "Sirve para recuperar su contraseña.",
+      "reasons": ["Estaba mal escrito", "Cambió de correo", "Cambió de nombre"],
       "submit": "Guardar datos",
       "busy": "Guardando"
     },
@@ -179,10 +183,10 @@
     },
     "errors": {
       "required": "Completa este dato.",
-      "displayName": "Escribe su nombre y apellido, hasta 80 caracteres.",
+      "displayName": "Escribe su nombre y apellido.",
       "username": "De 3 a 30 letras sin tilde, números, puntos o guiones.",
-      "email": "Revisa el correo.",
-      "reason": "Escribe el motivo, hasta 300 caracteres.",
+      "email": "Escribe el correo completo, como ana@ejemplo.pe.",
+      "reason": "Escribe el motivo.",
       "profile": "Elige un perfil.",
       "branches": "Enciende al menos una sucursal.",
       "ALL_BRANCHES_REQUIRED": "Este perfil vale en todas: enciende «Todas las sucursales».",
@@ -194,7 +198,9 @@
       "ADMINISTRATOR_ONLY": "Por ahora, solo el Administrador cambia cuentas.",
       "IDENTITY_PROVIDER_UNAVAILABLE": "El servicio de ingreso no responde. Inténtalo de nuevo en unos minutos.",
       "unreachable": "El sistema no responde. Inténtalo de nuevo.",
-      "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo: {code}."
+      "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo: {code}.",
+      "reasonPick": "Elige un motivo.",
+      "unchanged": "Cambia el nombre o el correo para guardar."
     },
     "when": "{date} a las {time}"
   }

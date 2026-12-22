@@ -1,0 +1,28 @@
+<span class="label" [id]="id + '-label'">{{ texts.reason }}</span>
+<div
+  class="choices"
+  role="radiogroup"
+  [attr.aria-labelledby]="id + '-label'"
+  [attr.aria-describedby]="error() && !other() ? id + '-error' : null"
+  [attr.aria-invalid]="error() ? 'true' : null"
+>
+  @for (choice of [...choices(), texts.reasonOther]; track choice) {
+    <label [class.on]="picked() === choice">
+      <input
+        type="radio"
+        [name]="id"
+        [value]="choice"
+        [checked]="picked() === choice"
+        (change)="pick(choice)"
+      />
+      {{ choice }}
+    </label>
+  }
+</div>
+@if (other()) {
+  <ts-form-field [label]="texts.reasonWrite" [hideLabel]="true" [error]="error()">
+    <textarea tsControl rows="2" maxlength="300" (input)="write($event)"></textarea>
+  </ts-form-field>
+} @else if (error(); as text) {
+  <p class="error" [id]="id + '-error'">{{ text }}</p>
+}
