@@ -1,0 +1,12 @@
+# Rutas críticas (ADR-026). Un PR que toca alguna necesita la aprobación de su dueño;
+# los demás PR hacia develop se integran solos con `verificar` en verde
+# (.github/workflows/integrar-automatico.yml lee esta lista).
+# Cada ruta empieza con / y, si es carpeta, termina con /.
+
+/.github/                @davidromoojeda2-ux
+/CLAUDE.md               @davidromoojeda2-ux
+/package.json            @davidromoojeda2-ux
+/pnpm-lock.yaml          @davidromoojeda2-ux
+/pnpm-workspace.yaml     @davidromoojeda2-ux
+/contrato/               @davidromoojeda2-ux
+/libs/auth/              @davidromoojeda2-ux

@@ -1,0 +1,59 @@
+# Integración automática de los PR no críticos hacia develop (ADR-026).
+# Si el PR no toca ninguna ruta de .github/CODEOWNERS, activa `gh pr merge --auto`:
+# GitHub lo integra cuando `verificar` y la protección de develop se cumplen.
+# Si toca alguna, quita la integración automática y espera al dueño del código.
+# No reemplaza ni salta ninguna verificación. Copia del workflow de la base; guía: infra/README.md de la base, «Verificación de cada PR».
+name: Integrar automático
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: integrar-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  decidir:
+    # PR de forks: su token no puede escribir; quedan para una persona.
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Leer CODEOWNERS de develop
+        # Se lee de develop y no del PR: un PR no puede quitarse a sí mismo de la lista.
+        run: |
+          gh api "repos/$REPO/contents/.github/CODEOWNERS?ref=develop" -H "Accept: application/vnd.github.raw" > codeowners \
+            || { echo "develop aún no tiene CODEOWNERS; se trata todo como crítico."; echo "/" > codeowners; }
+          grep -oE '^/[^[:space:]]*' codeowners > criticas
+          cat criticas
+      - name: Archivos del PR
+        run: gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' | sort -u > archivos
+      - name: Decidir
+        run: |
+          critico=""
+          while read -r ruta; do
+            p="${ruta#/}"
+            while read -r f; do
+              if [ -z "$p" ] || [ "$f" = "$p" ] || { [ "${p%/}" != "$p" ] && [ "${f#"$p"}" != "$f" ]; }; then
+                critico="$critico $f"
+              fi
+            done < archivos
+          done < criticas
+          if [ -n "$critico" ]; then
+            echo "Toca rutas críticas:$critico"
+            echo "Necesita la aprobación del dueño del código; no se integra solo."
+            gh pr merge "$PR" --repo "$REPO" --disable-auto || true
+          else
+            echo "No toca rutas críticas: se integra solo cuando verificar pase."
+            gh pr merge "$PR" --repo "$REPO" --auto --merge
+          fi
