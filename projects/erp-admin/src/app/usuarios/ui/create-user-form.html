@@ -1,0 +1,63 @@
+@let errors = messages();
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+  <div class="pair">
+    <ts-form-field [label]="texts.form.displayName" [error]="errors.displayName">
+      <input
+        tsControl
+        formControlName="displayName"
+        maxlength="80"
+        autocomplete="off"
+        (blur)="leave('displayName')"
+      />
+    </ts-form-field>
+    <ts-form-field
+      [label]="texts.form.username"
+      [hint]="texts.form.usernameHint"
+      [error]="errors.username"
+    >
+      <input
+        tsControl
+        formControlName="username"
+        maxlength="30"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        (blur)="leave('username')"
+      />
+    </ts-form-field>
+  </div>
+  <ts-form-field [label]="texts.form.email" [error]="errors.email">
+    <input
+      tsControl
+      formControlName="email"
+      type="email"
+      inputmode="email"
+      maxlength="254"
+      autocomplete="off"
+      (blur)="leave('email')"
+    />
+  </ts-form-field>
+  <ts-form-field [label]="texts.form.profile" [error]="errors.profile">
+    <select tsControl formControlName="profileId">
+      <option value="">{{ texts.form.profilePick }}</option>
+      @for (profile of profiles(); track profile.id) {
+        <option [value]="profile.id">{{ profile.name }}</option>
+      }
+    </select>
+  </ts-form-field>
+  <erp-branch-picker [branches]="branches()" [(all)]="allBranches" [(selected)]="branchIds" />
+  @if (errors.branches; as text) {
+    <p class="field-error" role="alert">{{ text }}</p>
+  }
+  <div class="actions">
+    <button ts-action-button type="submit" [busy]="busy()" [busyLabel]="texts.createDialog.busy">
+      {{ texts.createDialog.submit }}
+    </button>
+    <button ts-button variant="secondary" (click)="cancelled.emit()">
+      {{ texts.form.cancel }}
+    </button>
+  </div>
+</form>

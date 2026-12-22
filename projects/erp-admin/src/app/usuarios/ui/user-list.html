@@ -1,0 +1,49 @@
+@let current = state();
+@switch (current.status) {
+  @case ('loading') {
+    <ts-loading [label]="texts.loading" />
+  }
+  @case ('failed') {
+    <ts-error-state
+      [heading]="failures[current.failure.reason].heading"
+      [message]="failures[current.failure.reason].message"
+      [retryLabel]="failures.retry"
+      [codeLabel]="failures.code"
+      [code]="current.failure.traceId"
+      (retry)="retry.emit()"
+    />
+  }
+  @case ('ready') {
+    <ts-data-table
+      [label]="texts.list"
+      [columns]="columns"
+      [rows]="current.page.items"
+      [rowId]="rowId"
+      [primary]="rowName"
+      [muted]="rowMuted"
+      [selectedId]="selectedId()"
+      [emptyText]="texts.none"
+      (choose)="choose.emit($event.id)"
+    >
+      <ng-template tsCells let-row>
+        <td>{{ profilesOf(row) }}</td>
+        <td>{{ branchesOf(row) }}</td>
+        <td>
+          @if (statusOf(row.status); as status) {
+            <ts-badge [tone]="status.tone">{{ status.label }}</ts-badge>
+          }
+        </td>
+      </ng-template>
+    </ts-data-table>
+    <ts-paginator
+      [page]="current.page.page"
+      [size]="size()"
+      [total]="current.page.total"
+      [summary]="summary()"
+      [position]="position()"
+      [previousLabel]="texts.previous"
+      [nextLabel]="texts.next"
+      (pageChange)="pageChange.emit($event)"
+    />
+  }
+}

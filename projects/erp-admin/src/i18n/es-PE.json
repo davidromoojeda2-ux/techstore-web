@@ -82,5 +82,120 @@
       "heading": "No se pudieron cargar tus datos",
       "message": "Vuelve a intentarlo. Si sigue igual, da este código al equipo."
     }
+  },
+  "users": {
+    "tab": "Usuarios | Tech Solutions",
+    "title": "Usuarios",
+    "search": "Buscar usuario",
+    "searchHint": "Busca un nombre o un perfil",
+    "branch": "Sucursal",
+    "allBranchesOption": "Todas las sucursales",
+    "create": "Crear usuario",
+    "list": "Lista de usuarios",
+    "columns": {
+      "name": "Nombre",
+      "profiles": "Perfiles",
+      "branches": "Sucursales",
+      "status": "Estado"
+    },
+    "loading": "Cargando usuarios",
+    "none": "Ningún usuario coincide.",
+    "everyBranch": "Todas",
+    "one": "usuario",
+    "many": "usuarios",
+    "page": "Página {page} de {pages}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "status": {
+      "LOCKED": "Bloqueado",
+      "PHONE_PENDING": "Falta su código",
+      "ACTIVE": "Activo",
+      "INACTIVE": "De baja"
+    },
+    "panel": {
+      "label": "Usuario elegido",
+      "pick": "Elige a alguien de la lista para ver su cuenta.",
+      "loading": "Cargando su cuenta",
+      "lastLogin": "{username}, entró el {date}",
+      "neverLoggedIn": "{username}, todavía no entra",
+      "editData": "Corregir datos",
+      "noProfiles": "Todavía no tiene perfiles.",
+      "inactiveProfile": "Perfil apagado: no le da accesos.",
+      "allBranches": "Todas las sucursales",
+      "modules": "Entra a",
+      "noModules": "Todavía a ningún módulo.",
+      "assign": "Cambiar perfiles"
+    },
+    "form": {
+      "displayName": "Nombre y apellido",
+      "username": "Usuario",
+      "usernameHint": "Con él entra. Letras sin tilde, números, puntos o guiones.",
+      "email": "Correo (opcional, para recuperar su contraseña)",
+      "profile": "Perfil",
+      "profilePick": "Elige un perfil",
+      "branches": "Sucursales donde vale",
+      "allBranches": "Todas las sucursales",
+      "reason": "Motivo",
+      "reasonHint": "Queda en el historial.",
+      "cancel": "Cancelar"
+    },
+    "createDialog": {
+      "heading": "Crear usuario",
+      "submit": "Crear usuario",
+      "busy": "Creando"
+    },
+    "created": {
+      "heading": "Contraseña de {name}",
+      "message": "Entrégala en persona: vence en 24 horas y no la verás otra vez.",
+      "repeated": "La cuenta ya estaba creada con estos datos. Su contraseña se mostró la primera vez.",
+      "copy": "Copiar",
+      "copied": "Copiada.",
+      "copyFailed": "No se pudo copiar: dísela en persona.",
+      "done": "Ya la entregué",
+      "close": "Cerrar"
+    },
+    "dataDialog": {
+      "heading": "Corregir datos de {name}",
+      "keepsUsername": "Seguirá entrando como {username}.",
+      "reasonExample": "Por ejemplo, el correo estaba mal escrito",
+      "submit": "Guardar datos",
+      "busy": "Guardando"
+    },
+    "assignDialog": {
+      "heading": "Perfiles de {name}",
+      "current": "Perfiles que tendrá",
+      "none": "Sin perfiles no entrará a ningún módulo.",
+      "remove": "Quitar {profile}",
+      "removeShort": "Quitar",
+      "add": "Agregar perfil",
+      "addButton": "Agregar",
+      "checking": "Revisando a qué entrará",
+      "newModules": "Entrará también a {modules}.",
+      "noNewModules": "No entrará a módulos nuevos.",
+      "needsCode": "Necesitará un código del celular la próxima vez que entre.",
+      "reasonExample": "Por ejemplo, cubre unas vacaciones",
+      "submit": "Guardar perfiles",
+      "busy": "Guardando"
+    },
+    "errors": {
+      "required": "Completa este dato.",
+      "displayName": "Escribe su nombre y apellido, hasta 80 caracteres.",
+      "username": "De 3 a 30 letras sin tilde, números, puntos o guiones.",
+      "email": "Revisa el correo.",
+      "reason": "Escribe el motivo, hasta 300 caracteres.",
+      "profile": "Elige un perfil.",
+      "branches": "Enciende al menos una sucursal.",
+      "ALL_BRANCHES_REQUIRED": "Este perfil vale en todas: enciende «Todas las sucursales».",
+      "ONLY_ADMINISTRATOR": "Solo el Administrador vale en todas: elige sus sucursales.",
+      "USERNAME_TAKEN": "Ese usuario ya existe, aunque esté de baja. Elige otro.",
+      "PROFILE_INACTIVE": "Ese perfil está apagado: elige otro.",
+      "IDEMPOTENCY_KEY_REUSED": "Cambiaste los datos de un intento anterior. Vuelve a abrir «Crear usuario».",
+      "USER_VERSION_CONFLICT": "{name} cambió esta cuenta a las {time}. Cierra y vuelve a abrirla.",
+      "ADMINISTRATOR_ONLY": "Por ahora, solo el Administrador cambia cuentas.",
+      "IDENTITY_PROVIDER_UNAVAILABLE": "El servicio de ingreso no responde. Inténtalo de nuevo en unos minutos.",
+      "unreachable": "El sistema no responde. Inténtalo de nuevo.",
+      "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo: {code}."
+    },
+    "when": "{date} a las {time}"
   }
 }

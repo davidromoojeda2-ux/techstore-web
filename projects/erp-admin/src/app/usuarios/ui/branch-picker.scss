@@ -1,0 +1,13 @@
+fieldset {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0 0 var(--espacio-1);
+  font-weight: var(--peso-medio);
+  color: var(--tinta-suave);
+}

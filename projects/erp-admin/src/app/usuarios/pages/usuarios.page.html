@@ -1,0 +1,98 @@
+<ts-page-header [heading]="texts.title">
+  <ts-filter-bar
+    [label]="texts.search"
+    [placeholder]="texts.searchHint"
+    [maxLength]="80"
+    [query]="store.criteria().query"
+    (queryChange)="store.search($event)"
+  >
+    <ts-form-field [label]="texts.branch" [hideLabel]="true">
+      <select
+        tsControl
+        [value]="store.criteria().branchId"
+        (change)="store.filterBranch($any($event.target).value)"
+      >
+        <option value="">{{ texts.allBranchesOption }}</option>
+        @for (branch of branches(); track branch.id) {
+          <option [value]="branch.id">{{ branch.name }}</option>
+        }
+      </select>
+    </ts-form-field>
+  </ts-filter-bar>
+  <button ts-button *hasPermission="'user:create'" (click)="openCreate()">
+    {{ texts.create }}
+  </button>
+</ts-page-header>
+
+<div class="layout">
+  <erp-user-list
+    [state]="store.list()"
+    [selectedId]="store.selectedId()"
+    [size]="size"
+    (choose)="store.choose($event)"
+    (pageChange)="store.goTo($event)"
+    (retry)="retry()"
+  />
+  <erp-user-panel
+    [state]="store.detail()"
+    (editData)="openData()"
+    (assign)="openAssign()"
+    (retry)="store.choose(store.selectedId() ?? '')"
+  />
+</div>
+
+<ts-dialog
+  [heading]="texts.createDialog.heading"
+  [open]="open() === 'create'"
+  [wide]="true"
+  (closed)="close()"
+>
+  <erp-create-user-form
+    [profiles]="store.profiles()"
+    [branches]="branches()"
+    [serverErrors]="fieldErrors()"
+    [problem]="problem()"
+    [busy]="busy()"
+    (submitted)="create($event)"
+    (cancelled)="close()"
+  />
+</ts-dialog>
+
+<ts-dialog [heading]="createdHeading()" [open]="open() === 'created'" (closed)="close()">
+  @if (created(); as result) {
+    <erp-created-password [result]="result" (done)="close()" />
+  }
+</ts-dialog>
+
+@if (selected(); as user) {
+  <ts-dialog [heading]="dataHeading()" [open]="open() === 'data'" (closed)="close()">
+    <erp-user-data-form
+      [user]="user"
+      [serverErrors]="fieldErrors()"
+      [problem]="problem()"
+      [busy]="busy()"
+      (submitted)="saveData($event)"
+      (cancelled)="close()"
+    />
+  </ts-dialog>
+
+  <ts-dialog
+    [heading]="assignHeading()"
+    [open]="open() === 'assign'"
+    [wide]="true"
+    (closed)="close()"
+  >
+    <erp-assign-profiles-form
+      [user]="user"
+      [profiles]="store.profiles()"
+      [branches]="branches()"
+      [preview]="preview()"
+      [serverErrors]="fieldErrors()"
+      [problem]="problem()"
+      [busy]="busy()"
+      (changed)="checkProfiles($event)"
+      (submitted)="saveProfiles($event)"
+      (cancelled)="close()"
+    />
+  </ts-dialog>
+}
