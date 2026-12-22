@@ -1,0 +1,118 @@
+# Verificación de cada PR, a cualquier rama, y de cada push a `develop` y `main` (ADR-025).
+# Las ramas protegidas exigen un solo resultado: `verificar`. Misma forma que `verificar.yml` de la base.
+name: Verificar
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Versión de pnpm desde `packageManager` de package.json (ADR-021)
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile
+      - name: Prettier, ESLint, Stylelint y duplicados
+        run: pnpm lint
+
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile
+      - name: Pruebas unitarias y de las reglas de lint
+        run: pnpm test
+
+  construir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile
+      - name: Build de producción de erp-admin
+        run: pnpm build erp-admin
+
+  accesibilidad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright y Chromium
+        run: |
+          python -m pip install --quiet playwright==1.65.3
+          python -m playwright install --with-deps chromium
+      - name: Storybook de ui con WCAG 2.2 AA y sin errores de consola
+        # Menor que el del trabajo: un paso vencido cuenta como falla y avisa; un trabajo vencido, como cancelado
+        timeout-minutes: 20
+        run: pnpm test:storybook
+
+  verificar:
+    # Con always(): un trabajo omitido contaría como aprobado
+    if: ${{ always() }}
+    needs: [lint, pruebas, construir, accesibilidad]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Todo debe haber pasado
+        env:
+          RESULTADOS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$RESULTADOS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTADOS" > /dev/null
+      - name: Avisar la falla en Slack
+        if: ${{ failure() && contains(needs.*.result, 'failure') }}
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RESULTADOS: ${{ toJSON(needs) }}
+          RAMA: ${{ github.head_ref || github.ref_name }}
+          ENLACE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::Falta el secreto SLACK_WEBHOOK_URL: no se avisó en Slack"
+            exit 0
+          fi
+          jq -n --argjson r "$RESULTADOS" '{text: (":x: *\(env.GITHUB_REPOSITORY)*: falló la verificación de `\(env.RAMA | gsub("[`<>&]"; ""))` ("
+            + ([$r | to_entries[] | select(.value.result == "failure") | .key] | join(", "))
+            + "). Máximo dos intentos; después decide una persona.\n\(env.ENLACE)")}' |
+            curl --silent --show-error --fail --max-time 10 -H 'Content-Type: application/json' --data @- "$WEBHOOK"
