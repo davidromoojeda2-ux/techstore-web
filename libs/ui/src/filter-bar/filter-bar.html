@@ -1,0 +1,13 @@
+<label class="search">
+  <ts-icon name="search" />
+  <span class="hidden">{{ label() }}</span>
+  <input
+    type="search"
+    autocomplete="off"
+    [placeholder]="placeholder()"
+    [attr.maxlength]="maxLength()"
+    [value]="query()"
+    (input)="onInput($event)"
+  />
+</label>
+<ng-content />

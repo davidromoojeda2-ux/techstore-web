@@ -1,0 +1,22 @@
+<p role="status">{{ summary() }}</p>
+@if (pages() > 1) {
+  <nav [attr.aria-label]="position()">
+    <span>{{ position() }}</span>
+    <button
+      ts-button
+      variant="secondary"
+      [disabled]="page() === 0"
+      (click)="pageChange.emit(page() - 1)"
+    >
+      {{ previousLabel() }}
+    </button>
+    <button
+      ts-button
+      variant="secondary"
+      [disabled]="page() + 1 >= pages()"
+      (click)="pageChange.emit(page() + 1)"
+    >
+      {{ nextLabel() }}
+    </button>
+  </nav>
+}

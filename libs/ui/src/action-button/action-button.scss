@@ -1,0 +1,13 @@
+:host(.danger) {
+  background: var(--falla);
+  color: var(--papel);
+}
+
+:host(.danger:hover) {
+  background: var(--falla);
+  box-shadow: inset 0 0 0 2px var(--tinta);
+}
+
+:host([aria-busy='true']) {
+  cursor: progress;
+}

@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--espacio-2) var(--espacio-3) var(--espacio-3);
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.narrow {
+  width: 160px;
+}
+
+.wide {
+  width: 30%;
+}
+
+th,
+td {
+  padding: var(--espacio-3);
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  font-size: var(--letra-texto);
+  font-weight: var(--peso-medio);
+  color: var(--tinta-suave);
+}
+
+tbody tr {
+  cursor: pointer;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+tbody th {
+  font-weight: var(--peso-fuerte);
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chosen > * {
+  border-color: transparent;
+  background: var(--antiestatica);
+}
+
+.chosen > :first-child {
+  border-radius: var(--radio-dibujo) 0 0 var(--radio-dibujo);
+}
+
+.chosen > :last-child {
+  border-radius: 0 var(--radio-dibujo) var(--radio-dibujo) 0;
+}
+
+.muted {
+  color: var(--tinta-suave);
+}
+
+.empty {
+  color: var(--tinta-suave);
+  cursor: default;
+}

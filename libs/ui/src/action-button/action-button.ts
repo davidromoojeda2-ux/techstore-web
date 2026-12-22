@@ -1,0 +1,28 @@
+import { booleanAttribute, Component, input } from '@angular/core';
+
+/**
+ * El botón de una acción que va al servidor: mientras espera la respuesta dice qué hace y no se
+ * puede pulsar otra vez. Quién lo ve lo decide `*hasPermission`.
+ */
+@Component({
+  selector: 'button[ts-action-button]',
+  template: `<span [hidden]="busy()"><ng-content /></span>
+    @if (busy()) {
+      <span>{{ busyLabel() }}</span>
+    }`,
+  styleUrls: ['../button/button.scss', './action-button.scss'],
+  host: {
+    '[attr.type]': 'type()',
+    '[disabled]': 'busy() || disabled()',
+    '[attr.aria-busy]': 'busy() || null',
+    '[class.secondary]': "variant() === 'secondary'",
+    '[class.danger]': "variant() === 'danger'",
+  },
+})
+export class ActionButton {
+  readonly variant = input<'primary' | 'secondary' | 'danger'>('primary');
+  readonly type = input<'button' | 'submit'>('button');
+  readonly busy = input(false, { transform: booleanAttribute });
+  readonly busyLabel = input.required<string>();
+  readonly disabled = input(false, { transform: booleanAttribute });
+}

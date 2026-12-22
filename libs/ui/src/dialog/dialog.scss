@@ -1,0 +1,30 @@
+dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: var(--espacio-8);
+  border: 0;
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+  color: var(--tinta);
+  overflow: auto;
+
+  &.wide {
+    width: min(760px, calc(100vw - 32px));
+  }
+
+  &::backdrop {
+    background: var(--grafito-profundo);
+    opacity: 0.55;
+  }
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-5);
+  }
+}
+
+h2 {
+  font-size: var(--letra-subtitulo);
+  overflow-wrap: anywhere;
+}
