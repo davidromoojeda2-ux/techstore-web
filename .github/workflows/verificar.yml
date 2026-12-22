@@ -65,6 +65,32 @@ jobs:
       - name: Build de producción de erp-admin
         run: pnpm build erp-admin
 
+  cliente:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      # El generador es un .jar
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: pnpm install --frozen-lockfile
+      # Se borra antes de generar: así también aparece un archivo que el contrato ya no produce
+      - name: El cliente de la API sale de contrato/ y nadie lo cambió a mano
+        run: |
+          find libs/api-client/src -type f ! -name .openapi-generator-ignore -delete
+          pnpm generate:api
+          git add --all libs/api-client
+          git diff --cached --stat --exit-code ||
+            { echo "::error::El cliente no coincide con contrato/. Corre pnpm generate:api y confirma los cambios"; exit 1; }
+
   accesibilidad:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -133,7 +159,7 @@ jobs:
   verificar:
     # Con always(): un trabajo omitido contaría como aprobado
     if: ${{ always() }}
-    needs: [lint, pruebas, construir, accesibilidad, seguridad]
+    needs: [lint, pruebas, construir, cliente, accesibilidad, seguridad]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
