@@ -20,12 +20,25 @@ export const permissionGuard =
  */
 export const moduleGuard =
   (moduleCode: string): CanMatchFn =>
+  async () =>
+    (await lastKnown()).has(moduleCode);
+
+/** Lo contrario de `permissionGuard`: la ruta de «Sin acceso», para quien no tiene ninguno de esos permisos. */
+export const deniedGuard =
+  (...permissions: readonly string[]): CanMatchFn =>
   async () => {
-    const access = inject(Access);
-    // Si acaba de fallar no repite: la pantalla ya se descartó por no saber los permisos, y conocerlos
-    // aquí dejaría «Sin acceso» a quien sí los tiene. El marco pregunta otra vez y revisa la dirección.
-    if (!access.failure()) {
-      await access.ready();
-    }
-    return access.has(moduleCode);
+    const access = await lastKnown();
+    return !permissions.some((permission) => access.can(permission));
   };
+
+/**
+ * Si la consulta acaba de fallar no la repite: la pantalla ya se descartó por no saber los permisos, y
+ * conocerlos aquí dejaría sin ella a quien sí los tiene. El marco pregunta otra vez y revisa la dirección.
+ */
+async function lastKnown(): Promise<Access> {
+  const access = inject(Access);
+  if (!access.failure()) {
+    await access.ready();
+  }
+  return access;
+}

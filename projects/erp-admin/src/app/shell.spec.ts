@@ -26,9 +26,9 @@ class Products {}
 @Component({ template: 'Saldo del mes' })
 class Balance {}
 
-const screen = (component: typeof Home) => ({
+const screen = (component: typeof Home, path = '**') => ({
   icon: 'reports' as const,
-  load: () => Promise.resolve([{ path: '**', component }]),
+  load: () => Promise.resolve([{ path, component }]),
 });
 /** Lo que falta para que Inventario termine de descargarse. */
 let download = Promise.resolve();
@@ -40,7 +40,7 @@ const SAMPLES: readonly ErpModule[] = [
     view: ['stock:view'],
     screen: { icon: 'reports', load: () => download.then(screen(Home).load) },
   },
-  { code: 'purchasing', path: 'compras', view: ['purchase:view'], screen: screen(Home) },
+  { code: 'purchasing', path: 'compras', view: ['purchase:view'], screen: screen(Home, '') },
   { code: 'finance', path: 'finanzas', view: ['finance:view'], screen: screen(Balance) },
   { code: 'users', path: 'usuarios', view: ['user:view'] },
 ];
@@ -203,6 +203,22 @@ describe('marco del ERP', () => {
     expect(buttons()).not.toContain('Editar');
     expect(menu()).toEqual([texts.menu.home, 'Inventario', 'Compras']);
   });
+
+  it('RF-LIC-01 tener el permiso no abre la pantalla de un módulo sin contratar', async () => {
+    const availableModules = jorge.availableModules.filter((code) => code !== 'catalog');
+    await open('/catalogo', { ...jorge, availableModules });
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(buttons()).not.toContain('Editar');
+  });
+
+  it.each(['/compras/no-existe', '/usuarios'])(
+    'RF-LIC-01 %s: con el permiso, una dirección sin pantalla lleva a Inicio y no a «Sin acceso»',
+    async (url) => {
+      await open(url, access(['purchasing', 'users'], 'purchase:view', 'user:view'));
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(heading()).not.toBe(texts.denied.heading);
+    },
+  );
 
   it('RF-LIC-01 un perfil con solo módulos sin contratar ve únicamente Inicio', async () => {
     await open('/compras', without(access(['purchasing'], 'purchase:view'), 'purchasing'));
