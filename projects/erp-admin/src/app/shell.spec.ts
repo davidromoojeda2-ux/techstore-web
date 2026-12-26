@@ -56,6 +56,7 @@ const NAMES: Record<string, string> = {
 const access = (modules: string[], ...permissions: string[]) => ({
   administrator: false,
   modules: modules.map((code) => ({ code, name: NAMES[code] })),
+  availableModules: Object.keys(NAMES),
   branches: permissions.length
     ? [{ id: '01940000-0000-7000-8000-000000000101', name: 'Miraflores', permissions }]
     : [],
@@ -66,6 +67,19 @@ const jorge = access(
   ...['product:view', 'product:edit', 'stock:view', 'purchase:view'],
 );
 const nobody = access([]);
+/** La misma persona en una tienda que no contrató esos módulos: el servidor no los da en ninguna parte. */
+const without = (answer: typeof jorge, ...codes: string[]) => {
+  const lost = SAMPLES.filter(({ code }) => codes.includes(code)).flatMap(({ view }) => view);
+  return {
+    ...answer,
+    modules: answer.modules.filter(({ code }) => !codes.includes(code)),
+    availableModules: answer.availableModules.filter((code) => !codes.includes(code)),
+    branches: answer.branches.map((branch) => ({
+      ...branch,
+      permissions: branch.permissions.filter((permission) => !lost.includes(permission)),
+    })),
+  };
+};
 
 describe('marco del ERP', () => {
   const browser = { go: vi.fn(), replace: vi.fn(), reload: vi.fn() };
@@ -88,6 +102,7 @@ describe('marco del ERP', () => {
         component: Shell,
         children: [{ path: '', pathMatch: 'full', component: Home }, ...moduleRoutes(SAMPLES)],
       },
+      { path: '**', redirectTo: '' },
     ]);
     http = TestBed.inject(HttpTestingController);
     harness = await RouterTestingHarness.create();
@@ -168,6 +183,33 @@ describe('marco del ERP', () => {
       expect(main().textContent).toContain('Datos de Inicio');
     },
   );
+
+  it.each(['/finanzas', '/finanzas/cierres/2026', '/compras', '/no-existe'])(
+    'RF-LIC-01-E3 %s sin contratar: llega a Inicio, igual que una dirección que no existe',
+    async (url) => {
+      await open(url, without(jorge, 'finance', 'purchasing'));
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(main().textContent).toContain('Datos de Inicio');
+      expect(heading()).not.toBe(texts.denied.heading);
+      expect(root().textContent).not.toMatch(/Finanzas|Compras/);
+    },
+  );
+
+  it('RF-LIC-01 si quitan el paquete con la pantalla abierta, vuelve a Inicio sin sus datos', async () => {
+    await open('/catalogo');
+    await change(without(jorge, 'catalog'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
+    expect(main().textContent).toContain('Datos de Inicio');
+    expect(buttons()).not.toContain('Editar');
+    expect(menu()).toEqual([texts.menu.home, 'Inventario', 'Compras']);
+  });
+
+  it('RF-LIC-01 un perfil con solo módulos sin contratar ve únicamente Inicio', async () => {
+    await open('/compras', without(access(['purchasing'], 'purchase:view'), 'purchasing'));
+    expect(menu()).toEqual([texts.menu.home]);
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(main().textContent).toContain('Datos de Inicio');
+  });
 
   it('CU-19-E4 sin perfil lo explica; cuando le asignan uno, «Comprobar de nuevo» abre su menú', async () => {
     await open('/', nobody);
