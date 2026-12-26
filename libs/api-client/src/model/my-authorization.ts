@@ -19,6 +19,10 @@ export interface MyAuthorization {
      */
     modules: Array<MenuModule>;
     /**
+     * Códigos de los módulos que tiene la instalación, aunque la persona no pueda abrirlos. Nunca nombra los que faltan (RF-LIC-03).
+     */
+    availableModules: Array<string>;
+    /**
      * Sucursales de sus perfiles activos, por nombre.
      */
     branches: Array<MyAuthorizationBranchesInner>;
