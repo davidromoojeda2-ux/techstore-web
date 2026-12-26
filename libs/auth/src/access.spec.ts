@@ -8,6 +8,7 @@ import {
   Browser,
   failureOf,
   HasPermission,
+  moduleGuard,
   permissionGuard,
   provideSession,
 } from '@techstore/auth';
@@ -26,6 +27,7 @@ const branch = (id: string, name: string, ...permissions: string[]) => ({
 const sent = (...branches: ReturnType<typeof branch>[]) => ({
   administrator: false,
   modules: [],
+  availableModules: ['catalog', 'users'],
   branches,
   delegatedBranches: [],
 });
@@ -70,6 +72,8 @@ describe('accesos de la persona', () => {
         provideRouter([
           { path: 'catalogo', canMatch: [permissionGuard('product:view')], component: Products },
           { path: 'catalogo', component: Denied },
+          { path: 'compras', canMatch: [moduleGuard('purchasing')], component: Denied },
+          { path: 'usuarios/ayuda', canMatch: [moduleGuard('users')], component: Denied },
           {
             path: 'usuarios',
             canMatch: [permissionGuard('user:view', 'product:view')],
@@ -104,6 +108,22 @@ describe('accesos de la persona', () => {
     expect(access.can('product:edit', MIRAFLORES)).toBe(true);
     expect(access.can('product:edit', SAN_ISIDRO)).toBe(false);
     expect(access.can('product:delete')).toBe(false);
+  });
+
+  it('RF-LIC-01 un módulo contratado existe aunque la persona no pueda abrirlo; los demás, no', async () => {
+    const router = TestBed.inject(Router);
+    void access.refresh();
+    http.expectOne(URL).flush(jorge);
+
+    expect(await router.navigateByUrl('/usuarios/ayuda')).toBe(true);
+    await expect(router.navigateByUrl('/compras')).rejects.toThrow();
+  });
+
+  it('RF-LIC-01 sin saber qué hay contratado, la dirección pedida se conserva', async () => {
+    const opened = TestBed.inject(Router).navigateByUrl('/compras');
+    await vi.waitFor(() => http.expectOne(URL).flush('', { status: 502, statusText: 'Error' }));
+    expect(await opened).toBe(true);
+    expect(TestBed.inject(Router).url).toBe('/compras');
   });
 
   it('CU-19-E4 sin perfil activo lo dice; el Administrador siempre tiene', () => {

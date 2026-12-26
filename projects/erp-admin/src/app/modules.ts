@@ -1,6 +1,6 @@
 import { InjectionToken } from '@angular/core';
 import { Route, Routes } from '@angular/router';
-import { permissionGuard } from '@techstore/auth';
+import { deniedGuard, moduleGuard, permissionGuard } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { IconName } from '@techstore/ui';
 import { SinPermisoPage } from './sin-acceso/pages/sin-permiso.page';
@@ -36,12 +36,24 @@ export const MODULES = new InjectionToken<readonly ErpModule[]>('MODULES', {
 /**
  * La pantalla para quien puede verla y, en la misma dirección, «Sin acceso» para los demás. Esa
  * página va incluida: si hubiera que descargarla y fallara, los datos retirados seguirían a la vista.
+ *
+ * Si la tienda no contrató el módulo, o la persona puede verlo y ninguna pantalla responde a esa
+ * dirección, no queda ninguna de las dos y termina en Inicio (specs/008, FR-011).
  */
 export function moduleRoutes(modules: readonly ErpModule[]): Routes {
-  return modules.flatMap(({ path, view, screen }): Route[] => [
-    ...(screen ? [{ path, canMatch: [permissionGuard(...view)], loadChildren: screen.load }] : []),
+  return modules.flatMap(({ code, path, view, screen }): Route[] => [
+    ...(screen
+      ? [
+          {
+            path,
+            canMatch: [permissionGuard(...view), moduleGuard(code)],
+            loadChildren: screen.load,
+          },
+        ]
+      : []),
     {
       path,
+      canMatch: [moduleGuard(code), deniedGuard(...view)],
       children: [
         {
           path: '**',

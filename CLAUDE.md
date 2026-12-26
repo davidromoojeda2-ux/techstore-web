@@ -14,7 +14,7 @@ web/
 └── libs/
     ├── ui/               componentes compartidos `ts-*` con SCSS propio, Angular CDK y los tokens v2 (ADR-020)
     ├── api-client/       cliente generado desde contrato/admin-api.yaml
-    └── auth/             sesión del BFF, errores de la API y accesos de la persona: permissionGuard y *hasPermission
+    └── auth/             sesión del BFF, errores de la API y accesos de la persona: permissionGuard, moduleGuard, deniedGuard y *hasPermission
 ```
 
 ## Reglas

@@ -67,6 +67,14 @@ export class Access {
     );
   }
 
+  /**
+   * Si la instalación tiene el módulo, aunque la persona no pueda abrirlo (RF-LIC-03). Mientras no se
+   * sepa, dice que sí: la dirección pedida se conserva y el marco explica qué pasó.
+   */
+  has(moduleCode: string): boolean {
+    return this.current()?.availableModules.includes(moduleCode) ?? true;
+  }
+
   /** Espera a conocer los accesos, sin pedirlos otra vez si ya los tiene. */
   ready(): Promise<void> {
     return this.current() ? Promise.resolve() : this.refresh();
