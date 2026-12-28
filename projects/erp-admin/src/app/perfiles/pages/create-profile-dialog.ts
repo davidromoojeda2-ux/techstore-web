@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   output,
@@ -22,20 +23,23 @@ import { problemOf } from '../ui/rules';
   imports: [Dialog, CreateProfileForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ts-dialog [heading]="texts.heading" [open]="open()" (closed)="close()">
-    <erp-create-profile-form
-      [profiles]="profiles()"
-      [source]="source()"
-      [serverErrors]="saving.rejection()?.fields ?? {}"
-      [problem]="problem()"
-      [busy]="saving.busy()"
-      (submitted)="create($event)"
-      (cancelled)="close()"
-    />
+    @if (open()) {
+      <erp-create-profile-form
+        [profiles]="profiles()"
+        [source]="source()"
+        [serverErrors]="saving.rejection()?.fields ?? {}"
+        [problem]="problem()"
+        [busy]="saving.busy()"
+        (submitted)="create($event)"
+        (cancelled)="close()"
+      />
+    }
   </ts-dialog>`,
 })
 export class CreateProfileDialog {
   private readonly store = inject(PerfilesStore);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly open = input(false, { transform: booleanAttribute });
   /** El perfil que se duplica. */
@@ -52,14 +56,19 @@ export class CreateProfileDialog {
     problemOf(this.saving.rejection(), 'name', 'copyFromId'),
   );
 
+  /** Mientras guarda no se cierra: la respuesta caería en otra ventana. */
   protected close(): void {
+    if (this.saving.busy()) {
+      return;
+    }
     this.saving.clear();
     this.closed.emit();
   }
 
   protected async create(profile: NewProfile): Promise<void> {
     const id = await this.saving.run(() => this.store.create(profile));
-    if (id) {
+    // Si salió de la página mientras llegaba la respuesta, no se le trae de vuelta
+    if (id && !this.destroyRef.destroyed) {
       this.close();
       await this.router.navigate(['/perfiles', id]);
     }

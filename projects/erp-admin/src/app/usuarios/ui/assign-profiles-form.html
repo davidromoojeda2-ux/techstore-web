@@ -42,6 +42,9 @@
       </button>
     </div>
   </fieldset>
+  @if (blocked(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+  }
   @if (effect(); as text) {
     <p class="effect" role="status">{{ text }}</p>
   }
@@ -56,10 +59,16 @@
     ></textarea>
   </ts-form-field>
   <div class="actions">
-    <button ts-action-button type="submit" [busy]="busy()" [busyLabel]="texts.assignDialog.busy">
+    <button
+      ts-action-button
+      type="submit"
+      [busy]="busy()"
+      [busyLabel]="texts.assignDialog.busy"
+      [incomplete]="blocked() !== null"
+    >
       {{ texts.assignDialog.submit }}
     </button>
-    <button ts-button variant="secondary" (click)="cancelled.emit()">
+    <button ts-button variant="secondary" [disabled]="busy()" (click)="cancelled.emit()">
       {{ texts.form.cancel }}
     </button>
   </div>

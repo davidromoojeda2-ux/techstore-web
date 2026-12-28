@@ -1,4 +1,5 @@
 {
+  "pair": "crear y aprobar órdenes de compra",
   "actions": {
     "VIEW": "Ver",
     "CREATE": "Crear",

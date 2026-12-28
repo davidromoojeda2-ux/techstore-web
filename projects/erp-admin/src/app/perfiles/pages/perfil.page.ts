@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -17,7 +18,6 @@ import { Access, Saving } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import {
   ActionButton,
-  Banner,
   Button,
   Dialog,
   ErrorState,
@@ -32,9 +32,10 @@ import { ProfileDraft, viewOf } from '../draft';
 import { EditorState, LimitName, OpenProfile, ProfilePreview } from '../models';
 import { ModuleEditor } from '../ui/module-editor';
 import { ModuleList } from '../ui/module-list';
+import { ProfileNotices } from '../ui/profile-notices';
 import { ReasonForm } from '../ui/reason-form';
 import { ReviewChanges } from '../ui/review-changes';
-import { problemOf, usersOf } from '../ui/rules';
+import { careOf, changedSince, outdatedBy, problemOf, usersOf } from '../ui/rules';
 import { CreateProfileDialog } from './create-profile-dialog';
 import { DeactivateProfileDialog } from './deactivate-profile-dialog';
 import { focusOnArrival } from './focus-on-arrival';
@@ -48,7 +49,6 @@ import { focusOnArrival } from './focus-on-arrival';
   imports: [
     RouterLink,
     ActionButton,
-    Banner,
     Button,
     Dialog,
     ErrorState,
@@ -58,6 +58,7 @@ import { focusOnArrival } from './focus-on-arrival';
     Switch,
     ModuleEditor,
     ModuleList,
+    ProfileNotices,
     ReasonForm,
     ReviewChanges,
     CreateProfileDialog,
@@ -76,6 +77,7 @@ export class PerfilPage {
   });
   private readonly access = inject(Access);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** De la dirección. */
   readonly profileId = input.required<string>();
@@ -106,7 +108,15 @@ export class PerfilPage {
   protected readonly preview = signal<ProfilePreview | null>(null);
   protected readonly duplicating = signal(false);
   protected readonly target = signal<OpenProfile | null>(null);
-  private readonly saved = signal(false);
+  private readonly saved = linkedSignal<string, boolean>({
+    source: this.profileId,
+    computation: () => false,
+  });
+  /** Quién lo cambió antes: hasta cargar su versión no se guarda nada encima (CU-19-E31). */
+  protected readonly outdated = linkedSignal<string, string | null>({
+    source: this.profileId,
+    computation: () => null,
+  });
 
   protected readonly heading = computed(() => this.current()?.profile.name ?? this.texts.title);
   protected readonly canEdit = computed(() => this.allowed('profile:edit', 'EDIT'));
@@ -132,14 +142,21 @@ export class PerfilPage {
   protected readonly reviewHeading = computed(() =>
     fill(this.texts.reviewDialog.heading, { name: this.heading() }),
   );
+  protected readonly care = computed(() => careOf(this.draft()?.risks() ?? []));
   protected readonly problem = computed(() => problemOf(this.saving.rejection(), 'reason'));
 
   constructor() {
-    effect(() => this.store.open(this.profileId()));
+    // Al duplicar, la misma pantalla pasa a otro perfil: no hereda nada del anterior
+    effect(() => {
+      this.saving.clear();
+      this.store.open(this.profileId());
+    });
     focusOnArrival(this.header);
   }
 
-  protected retry(): void {
+  protected reload(): void {
+    this.outdated.set(null);
+    this.saved.set(false);
     this.store.open(this.profileId());
     this.header().focus();
   }
@@ -166,8 +183,20 @@ export class PerfilPage {
 
   /** Mientras revisaba, el botón estuvo apagado y perdió el foco: la ventana no puede devolvérselo. */
   protected cancelReview(): void {
+    if (this.saving.busy()) {
+      return;
+    }
     this.closeReview();
     afterNextRender(() => this.reviewButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  /** Mientras la ventana se ve, nada de fuera puede recibir el foco: el título espera a que se cierre. */
+  private leaveReview(): void {
+    this.closeReview();
+    // Pudo salir de la página mientras llegaba la respuesta
+    if (!this.destroyRef.destroyed) {
+      afterNextRender(() => this.header().focus(), { injector: this.injector });
+    }
   }
 
   private closeReview(): void {
@@ -180,8 +209,18 @@ export class PerfilPage {
     if (open && (await this.saving.run(() => this.store.save(open, draft.content(), reason)))) {
       void this.access.refresh();
       this.saved.set(true);
-      this.closeReview();
-      this.header().focus();
+      this.leaveReview();
+      return;
+    }
+    this.checkVersion();
+  }
+
+  /** Lo dice la pantalla y no la ventana: detrás sigue a la vista lo que había cambiado. */
+  private checkVersion(): void {
+    const outdated = outdatedBy(this.saving.rejection());
+    if (outdated) {
+      this.outdated.set(outdated);
+      this.leaveReview();
     }
   }
 
@@ -197,10 +236,23 @@ export class PerfilPage {
       return;
     }
     const changed = await this.saving.run(() => this.store.activate(open));
-    if (changed) {
-      this.current.set(changed);
-      void this.access.refresh();
+    if (open.profile.id !== this.profileId()) {
+      this.saving.clear();
+      return;
     }
+    if (changed) {
+      this.adopt(changed);
+      void this.access.refresh();
+      return;
+    }
+    this.checkVersion();
+  }
+
+  /** Con su versión nueva se guarda después el borrador: solo vale si parte del mismo contenido. */
+  protected adopt(changed: OpenProfile): void {
+    const seen = this.draft()?.profile;
+    this.outdated.set(seen ? changedSince(seen, changed.profile) : null);
+    this.current.set(changed);
   }
 
   private correct(draft: ProfileDraft, wrong: LimitName): void {

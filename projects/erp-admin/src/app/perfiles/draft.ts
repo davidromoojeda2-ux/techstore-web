@@ -42,6 +42,12 @@ export class ProfileDraft {
       return text !== undefined && this.parse(limit, text) === null;
     }),
   );
+  /** Las parejas de permisos que no conviene juntar y hoy están juntas (FR-012). */
+  readonly risks = computed(() =>
+    this.catalog.incompatiblePairs
+      .filter(({ first, second }) => this.chosen().has(first) && this.chosen().has(second))
+      .map(({ label }) => label),
+  );
   /** Cuántos cambios hay sin guardar: cada acción y cada límite, también mal escrito, cuenta uno. */
   readonly changes = computed(() => {
     const now = this.chosen();

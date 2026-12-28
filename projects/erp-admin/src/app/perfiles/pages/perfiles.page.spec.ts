@@ -21,6 +21,11 @@ const EVERYTHING = ['profile:view', 'profile:create', 'profile:edit', 'profile:d
 /** Adonde apunta el cliente generado si nadie lo configura. */
 const API = 'http://localhost/api';
 const URL = `${API}/profiles/${JEFE.id}`;
+const CONFLICT = {
+  code: 'PROFILE_VERSION_CONFLICT',
+  changedBy: 'Beatriz Luna',
+  changedAt: '2027-01-20T15:18:00Z',
+};
 const ROW = {
   id: JEFE.id,
   name: JEFE.name,
@@ -65,10 +70,12 @@ async function openScreen(path: string, permissions: readonly string[] = EVERYTH
         input.closest('label')?.textContent?.trim() === name,
     ) as HTMLInputElement;
   const dialog = () => host().querySelector('dialog[open]') as HTMLElement;
+  const alert = () => host().querySelector('ts-banner[role=alert]')?.textContent?.trim();
   return {
     http,
     settle,
     host,
+    alert,
     button,
     toggle,
     dialog,
@@ -91,6 +98,10 @@ async function openScreen(path: string, permissions: readonly string[] = EVERYTH
     },
     flip: async (name: string) => {
       toggle(name).click();
+      await settle();
+    },
+    escape: async () => {
+      dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
       await settle();
     },
     write: async (selector: string, text: string) => {
@@ -155,6 +166,80 @@ describe('Perfiles y permisos, la lista', () => {
     const back = await screen.reply('POST', `${URL}/activate`, JEFE, '"9"');
     expect(back.headers.get('If-Match')).toBe('"8"');
     expect(screen.toggle('Jefe de tienda activo').checked).toBe(true);
+  });
+
+  it('CU-19-E31 si otra persona lo cambió mientras escribía el motivo, lo dice', async () => {
+    const screen = await render();
+    await screen.flip('Jefe de tienda activo');
+    await screen.reply('GET', URL, JEFE);
+    await screen.reply('POST', `${URL}/preview`, { affectedUsers: JEFE.users });
+    await screen.write('textarea', 'Ya no se usa');
+    await screen.press('Desactivar perfil');
+    await screen.fail('POST', `${URL}/deactivate`, 409, CONFLICT);
+    expect(screen.dialog()).toBeNull();
+    expect(screen.alert()).toContain('Beatriz Luna cambió este perfil a las 10:18.');
+
+    await screen.press('Cargar su versión');
+    await screen.reply('GET', `${API}/profiles`, [{ ...ROW, active: false }]);
+    expect(screen.alert()).toBeUndefined();
+    expect(screen.toggle('Jefe de tienda activo').checked).toBe(false);
+  });
+
+  it('mientras guarda, la ventana no se cierra: la respuesta no puede caer en otro perfil', async () => {
+    const screen = await render();
+    await screen.flip('Jefe de tienda activo');
+    await screen.reply('GET', URL, JEFE);
+    await screen.reply('POST', `${URL}/preview`, { affectedUsers: JEFE.users });
+    await screen.write('textarea', 'Ya no se usa');
+    await screen.press('Desactivar perfil');
+    expect(screen.button('Cancelar').disabled).toBe(true);
+    await screen.escape();
+    expect(screen.dialog()).not.toBeNull();
+    await screen.reply('POST', `${URL}/deactivate`, { ...JEFE, active: false });
+    expect(screen.dialog()).toBeNull();
+  });
+
+  it('salir mientras crea no trae de vuelta', async () => {
+    const screen = await render();
+    await screen.press('Crear perfil');
+    await screen.write('input', 'Cajero de campaña');
+    (screen.dialog().querySelector('[type=submit]') as HTMLElement).click();
+    await TestBed.inject(Router).navigateByUrl(`/perfiles/${JEFE.id}`);
+    await screen.reply('POST', `${API}/profiles`, { ...JEFE, id: 'nuevo' });
+    expect(TestBed.inject(Router).url).toBe(`/perfiles/${JEFE.id}`);
+  });
+
+  it('salir mientras apaga no rompe nada', async () => {
+    const screen = await render();
+    await screen.flip('Jefe de tienda activo');
+    await screen.reply('GET', URL, JEFE);
+    await screen.reply('POST', `${URL}/preview`, { affectedUsers: JEFE.users });
+    await screen.write('textarea', 'Ya no se usa');
+    await screen.press('Desactivar perfil');
+    await TestBed.inject(Router).navigateByUrl(`/perfiles/${JEFE.id}`);
+    await screen.reply('POST', `${URL}/deactivate`, { ...JEFE, active: false });
+    expect(screen.refreshes()).toBe(1);
+  });
+
+  it('cancelar no deja el motivo ni el nombre para la siguiente vez', async () => {
+    const screen = await render();
+    const ask = async () => {
+      await screen.flip('Jefe de tienda activo');
+      await screen.reply('GET', URL, JEFE);
+      await screen.reply('POST', `${URL}/preview`, { affectedUsers: JEFE.users });
+    };
+    await ask();
+    await screen.write('textarea', 'Terminó la campaña');
+    await screen.press('Cancelar');
+    await ask();
+    expect(screen.dialog().querySelector('textarea')?.value).toBe('');
+    await screen.press('Cancelar');
+
+    await screen.press('Crear perfil');
+    await screen.write('input', 'Cajero de campaña');
+    await screen.press('Cancelar');
+    await screen.press('Crear perfil');
+    expect(screen.dialog().querySelector('input')?.value).toBe('');
   });
 
   it('el perfil que administra no se apaga y dice por qué', async () => {
@@ -288,20 +373,126 @@ describe('Perfiles y permisos, un perfil', () => {
     screen.http.verify();
   });
 
-  it('si otra persona lo cambió antes, dice quién y no pierde lo escrito', async () => {
+  it('CU-19-E31 si otra persona guardó antes, dice quién y deja cargar su versión', async () => {
+    const screen = await render();
+    document.body.append(screen.host());
+    await screen.flip('Editar');
+    await screen.press('Revisar cambios');
+    await screen.reply('POST', `${URL}/preview`, PREVIEW);
+    await screen.write('textarea', 'Registran sus ajustes');
+    await screen.press('Guardar perfil');
+    await screen.fail('PUT', URL, 409, CONFLICT);
+    expect(screen.dialog()).toBeNull();
+    expect(screen.alert()).toContain('Beatriz Luna cambió este perfil a las 10:18.');
+    expect(document.activeElement?.tagName).toBe('H1');
+    // Lo que había cambiado sigue a la vista, pero ya no se puede guardar encima
+    expect(screen.toggle('Editar').checked).toBe(true);
+    expect(screen.button('Revisar cambios').disabled).toBe(true);
+    await screen.press('Descartar');
+    expect(screen.alert()).toContain('Beatriz Luna');
+
+    await screen.press('Cargar su versión');
+    await screen.reply('GET', `${API}/permission-catalog`, CATALOG);
+    await screen.reply('GET', URL, { ...JEFE, permissions: ['inventory:view'] }, '"8"');
+    expect(screen.alert()).toBeUndefined();
+    expect(screen.toggle('Crear').checked).toBe(false);
+    expect(screen.host().textContent).toContain('Sin cambios');
+
+    await screen.flip('Editar');
+    await screen.press('Revisar cambios');
+    await screen.reply('POST', `${URL}/preview`, PREVIEW);
+    await screen.write('textarea', 'Registran sus ajustes');
+    await screen.press('Guardar perfil');
+    const sent = await screen.reply('PUT', URL, JEFE, '"9"');
+    expect(sent.headers.get('If-Match')).toBe('"8"');
+  });
+
+  it('CU-19-E31 lo mismo al apagarlo o encenderlo', async () => {
+    const screen = await render();
+    await screen.flip('Activo, 2 usuarios');
+    await screen.reply('POST', `${URL}/preview`, { affectedUsers: JEFE.users });
+    await screen.write('textarea', 'Ya no se usa');
+    await screen.press('Desactivar perfil');
+    await screen.fail('POST', `${URL}/deactivate`, 409, CONFLICT);
+    expect(screen.dialog()).toBeNull();
+    expect(screen.alert()).toContain('Beatriz Luna cambió este perfil a las 10:18.');
+
+    await screen.press('Cargar su versión');
+    await screen.reply('GET', `${API}/permission-catalog`, CATALOG);
+    await screen.reply('GET', URL, { ...JEFE, active: false }, '"8"');
+    await screen.flip('Apagado, 2 usuarios');
+    await screen.fail('POST', `${URL}/activate`, 409, CONFLICT);
+    expect(screen.alert()).toContain('Beatriz Luna cambió este perfil a las 10:18.');
+  });
+
+  it('CU-19-E31 si ya estaba apagado y con otros permisos, tampoco se guarda encima', async () => {
+    const screen = await render();
+    await screen.flip('Editar');
+    await screen.flip('Activo, 2 usuarios');
+    await screen.reply('POST', `${URL}/preview`, { affectedUsers: JEFE.users });
+    await screen.write('textarea', 'Ya no se usa');
+    await screen.press('Desactivar perfil');
+    // El servidor no tiene nada que apagar: responde con la ficha de ahora, no con un choque
+    await screen.reply(
+      'POST',
+      `${URL}/deactivate`,
+      {
+        ...JEFE,
+        active: false,
+        permissions: ['inventory:view'],
+        lastChange: { byName: CONFLICT.changedBy, at: CONFLICT.changedAt },
+      },
+      '"9"',
+    );
+    expect(screen.alert()).toContain('Beatriz Luna cambió este perfil a las 10:18.');
+    expect(screen.button('Revisar cambios').disabled).toBe(true);
+  });
+
+  it('salir mientras guarda no rompe nada', async () => {
     const screen = await render();
     await screen.flip('Editar');
     await screen.press('Revisar cambios');
     await screen.reply('POST', `${URL}/preview`, PREVIEW);
     await screen.write('textarea', 'Registran sus ajustes');
     await screen.press('Guardar perfil');
-    await screen.fail('PUT', URL, 409, {
-      code: 'PROFILE_VERSION_CONFLICT',
-      changedBy: 'Beatriz Luna',
-      changedAt: '2027-01-20T15:18:00Z',
-    });
-    expect(screen.dialog().textContent).toContain('Beatriz Luna cambió este perfil a las 10:18.');
-    expect(screen.dialog().querySelector('textarea')?.value).toBe('Registran sus ajustes');
+    await TestBed.inject(Router).navigateByUrl('/perfiles');
+    await screen.reply('PUT', URL, JEFE, '"8"');
+    expect(screen.host().querySelector('h1')?.textContent).toBe('Perfiles y permisos');
+  });
+
+  it('el perfil recién duplicado no dice que ya se guardó algo', async () => {
+    const screen = await render();
+    await screen.flip('Editar');
+    await screen.press('Revisar cambios');
+    await screen.reply('POST', `${URL}/preview`, PREVIEW);
+    await screen.write('textarea', 'Registran sus ajustes');
+    await screen.press('Guardar perfil');
+    await screen.reply('PUT', URL, JEFE, '"8"');
+    await screen.press('Duplicar');
+    await screen.reply('GET', `${API}/profiles`, [ROW]);
+    (screen.dialog().querySelector('[type=submit]') as HTMLElement).click();
+    await screen.reply('POST', `${API}/profiles`, { ...JEFE, id: 'copia' });
+    await screen.reply('GET', `${API}/permission-catalog`, CATALOG);
+    await screen.reply('GET', `${API}/profiles/copia`, { ...JEFE, id: 'copia' });
+    expect(screen.host().textContent).toContain('Sin cambios');
+  });
+
+  it('CU-19-E30 al encender la acción que choca, avisa y deja seguir', async () => {
+    const screen = await render({ permissions: ['purchasing:view', 'purchasing:create'] });
+    const care = () => screen.host().querySelector('ts-banner.attention')?.textContent?.trim();
+    expect(care()).toBeUndefined();
+    await screen.flip('Aprobar');
+    expect(care()).toBe('Cuidado: la misma persona podrá crear y aprobar órdenes de compra.');
+    await screen.press('Revisar cambios');
+    const warnings = ['crear y aprobar órdenes de compra'];
+    await screen.reply('POST', `${URL}/preview`, { ...PREVIEW, warnings });
+    await screen.write('textarea', 'Tienda chica');
+    await screen.press('Guardar perfil');
+    const permissions = ['purchasing:view', 'purchasing:create', 'purchasing:approve'];
+    const sent = await screen.reply('PUT', URL, { ...JEFE, permissions }, '"8"');
+    expect(sent.body.permissions).toEqual(permissions);
+    await screen.flip('Aprobar');
+    expect(care()).toBeUndefined();
   });
 
   it('CU-19-E17 apagarlo desde aquí conserva los cambios sin guardar y su versión nueva', async () => {

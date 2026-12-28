@@ -135,8 +135,8 @@ describe('UsuariosStore', () => {
       .expectOne(`/api/users/${ROCIO}/profiles/preview`)
       .flush({ newModules: [{ code: 'sales', name: 'Ventas' }], needsCode: true });
     expect(await previewing).toEqual({
-      newModules: [{ code: 'sales', name: 'Ventas' }],
-      needsCode: true,
+      ok: true,
+      value: { newModules: [{ code: 'sales', name: 'Ventas' }], needsCode: true },
     });
   });
 

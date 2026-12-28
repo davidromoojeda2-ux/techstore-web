@@ -33,6 +33,7 @@ describe('ModuleList', () => {
 
   it('RF-LIC-01-E14 lo que la tienda no contrató no aparece', async () => {
     const { all } = await render({
+      ...CATALOG,
       modules: CATALOG.modules.filter((module) => module.code !== 'purchasing'),
     });
     expect(all().map(([name]) => name)).not.toContain('Compras');

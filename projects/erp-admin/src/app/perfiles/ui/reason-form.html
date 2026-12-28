@@ -25,6 +25,8 @@
     >
       {{ submitLabel() }}
     </button>
-    <button ts-button variant="secondary" (click)="cancelled.emit()">{{ texts.cancel }}</button>
+    <button ts-button variant="secondary" [disabled]="busy()" (click)="cancelled.emit()">
+      {{ texts.cancel }}
+    </button>
   </div>
 </form>
