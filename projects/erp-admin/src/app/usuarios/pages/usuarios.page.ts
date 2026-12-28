@@ -21,6 +21,7 @@ import {
   FilterBar,
   FormField,
   PageHeader,
+  Toasts,
   fill,
 } from '@techstore/ui';
 import { PAGE_SIZE, UsuariosStore } from '../data/usuarios.store';
@@ -70,6 +71,7 @@ export class UsuariosPage {
     read: ElementRef,
   });
   private readonly access = inject(Access);
+  private readonly toasts = inject(Toasts);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -182,8 +184,10 @@ export class UsuariosPage {
   }
 
   protected async saveData(data: UserData): Promise<void> {
-    if (await this.saving.run(() => this.store.updateData(data))) {
+    const user = await this.saving.run(() => this.store.updateData(data));
+    if (user) {
       this.close();
+      this.toasts.show(fill(this.texts.dataDialog.saved, { name: user.displayName }));
     } else {
       this.showConflict();
     }
@@ -209,10 +213,12 @@ export class UsuariosPage {
     assignments: readonly AssignmentDraft[];
     reason: string;
   }): Promise<void> {
-    if (
-      await this.saving.run(() => this.store.replaceProfiles(change.assignments, change.reason))
-    ) {
+    const user = await this.saving.run(() =>
+      this.store.replaceProfiles(change.assignments, change.reason),
+    );
+    if (user) {
       this.close();
+      this.toasts.show(fill(this.texts.assignDialog.saved, { name: user.displayName }));
     } else {
       this.showConflict();
     }

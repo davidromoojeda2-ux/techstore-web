@@ -9,7 +9,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Perfiles y permisos (CU-19, historia 2, T060 y T061): lista con los módulos de cada perfil y cuántos lo usan, crear uno vacío o copiado, y cambiar un módulo a la vez con su nivel, sus acciones y sus límites. Antes de guardar se ve qué se gana, qué se pierde y a quién afecta, y se pide el motivo. Apagar un perfil nombra a quienes lo usan.
 - Selector de nivel, aviso y secciones en `libs/ui`, con su catálogo en Storybook.
 - Choques al guardar (CU-19, historia 4, T067): si otra persona cambió antes el perfil o la cuenta, se dice quién y a qué hora, con «Cargar su versión». Perfiles avisa cuando una misma persona podría crear y aprobar lo mismo, y Usuarios avisa antes de guardar si nadie quedaría para administrar o si alguien se quita su propio perfil Administrador.
-- Aviso de resultado (RNF-30): `Toasts.show` cuenta desde cualquier pantalla lo que ya se hizo, abajo y al centro, uno a la vez y con «Deshacer» donde se pueda. Se va solo, espera al mouse y al teclado, y sale al cerrar la sesión. Todavía ninguna pantalla lo usa.
+- Aviso de resultado (RNF-30): `Toasts.show` cuenta desde cualquier pantalla lo que ya se hizo, abajo y al centro, uno a la vez y con «Deshacer» donde se pueda. Se va solo, espera al mouse y al teclado, y sale al cerrar la sesión. Ya avisa al guardar los datos o los perfiles de una persona y al guardar un perfil.
 
 ### Cambiado
 

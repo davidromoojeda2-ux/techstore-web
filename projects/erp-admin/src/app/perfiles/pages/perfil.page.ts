@@ -26,6 +26,7 @@ import {
   Loading,
   PageHeader,
   Switch,
+  Toasts,
 } from '@techstore/ui';
 import { PerfilesStore } from '../data/perfiles.store';
 import { ProfileDraft, viewOf } from '../draft';
@@ -76,6 +77,7 @@ export class PerfilPage {
     read: ElementRef,
   });
   private readonly access = inject(Access);
+  private readonly toasts = inject(Toasts);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -108,10 +110,6 @@ export class PerfilPage {
   protected readonly preview = signal<ProfilePreview | null>(null);
   protected readonly duplicating = signal(false);
   protected readonly target = signal<OpenProfile | null>(null);
-  private readonly saved = linkedSignal<string, boolean>({
-    source: this.profileId,
-    computation: () => false,
-  });
   /** Quién lo cambió antes: hasta cargar su versión no se guarda nada encima (CU-19-E31). */
   protected readonly outdated = linkedSignal<string, string | null>({
     source: this.profileId,
@@ -133,11 +131,11 @@ export class PerfilPage {
   });
   protected readonly status = computed(() => {
     const count = this.draft()?.changes() ?? 0;
-    const { change, changes, saved, unchanged } = this.texts.editor;
+    const { change, changes, unchanged } = this.texts.editor;
     if (count > 0) {
       return fill(count === 1 ? change : changes, { count });
     }
-    return this.saved() ? saved : unchanged;
+    return unchanged;
   });
   protected readonly reviewHeading = computed(() =>
     fill(this.texts.reviewDialog.heading, { name: this.heading() }),
@@ -156,14 +154,12 @@ export class PerfilPage {
 
   protected reload(): void {
     this.outdated.set(null);
-    this.saved.set(false);
     this.store.open(this.profileId());
     this.header().focus();
   }
 
   protected discard(draft: ProfileDraft): void {
     draft.reset();
-    this.saved.set(false);
     this.saving.clear();
     // «Descartar» se apaga: el teclado no puede quedarse en él
     this.header().focus();
@@ -208,8 +204,8 @@ export class PerfilPage {
     const open = this.current();
     if (open && (await this.saving.run(() => this.store.save(open, draft.content(), reason)))) {
       void this.access.refresh();
-      this.saved.set(true);
       this.leaveReview();
+      this.toasts.show(fill(this.texts.editor.saved, { name: open.profile.name }));
       return;
     }
     this.checkVersion();

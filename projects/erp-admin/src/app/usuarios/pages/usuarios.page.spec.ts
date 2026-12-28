@@ -2,6 +2,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Access } from '@techstore/auth';
 import texts from '@techstore/i18n';
+import { Toasts } from '@techstore/ui';
 import { UserDetail } from '../models';
 import { UsuariosPage } from './usuarios.page';
 
@@ -193,6 +194,29 @@ describe('Usuarios, cambios que chocan', () => {
     expect(screen.dialog()).toBeNull();
   });
 
+  it('RNF-30 al guardar sus perfiles lo avisa, y no antes', async () => {
+    const screen = await openAssign();
+    await screen.write('textarea', 'Cubre la caja');
+    await screen.press(assignDialog.submit);
+    expect(TestBed.inject(Toasts).current()).toBeNull();
+    await screen.reply('PUT', `${URL}/profiles`, ELENA, '"8"');
+    expect(TestBed.inject(Toasts).current()?.text).toBe('Perfiles de Elena Paredes guardados.');
+    // Un cambio de permisos se corrige desde la pantalla, nunca con «Deshacer»
+    expect(TestBed.inject(Toasts).current()?.action).toBeUndefined();
+  });
+
+  it('RNF-30 al corregir sus datos avisa con el nombre nuevo', async () => {
+    const screen = await render();
+    await screen.press(panel.editData);
+    await screen.write('input[type=email]', 'elena@example.com');
+    (screen.dialog().querySelector('input[type=radio]') as HTMLElement).click();
+    await screen.settle();
+    await screen.press(dataDialog.submit);
+    await screen.reply('PUT', URL, { ...ELENA, displayName: 'Elena Paredes Ríos' }, '"8"');
+    expect(screen.dialog()).toBeNull();
+    expect(TestBed.inject(Toasts).current()?.text).toBe('Datos de Elena Paredes Ríos guardados.');
+  });
+
   it('CU-19-E31 al cambiar perfiles dice quién guardó antes y deja cargar su versión', async () => {
     const screen = await openAssign();
     await screen.write('textarea', 'Cubre la caja');
@@ -232,6 +256,7 @@ describe('Usuarios, cambios que chocan', () => {
     expect(screen.dialog().querySelector('ts-banner')?.textContent).toContain(
       'El sistema cambió esta cuenta a las 10:18.',
     );
+    expect(TestBed.inject(Toasts).current()).toBeNull();
     expect(screen.button('Cargar su versión')).toBeDefined();
   });
 });
