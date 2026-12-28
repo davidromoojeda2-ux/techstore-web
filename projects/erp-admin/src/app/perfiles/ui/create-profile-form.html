@@ -1,0 +1,40 @@
+@let dialog = texts.createDialog;
+<form (submit)="submit($event)" novalidate>
+  @if (problem(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+  }
+  <ts-form-field [label]="dialog.name" [error]="nameError()">
+    <input
+      #field
+      tsControl
+      type="text"
+      autocomplete="off"
+      [attr.maxlength]="max"
+      [value]="name()"
+      (input)="name.set(field.value)"
+      (blur)="left.set(true)"
+    />
+  </ts-form-field>
+  <ts-form-field [label]="dialog.copyFrom" [error]="copyError()">
+    <select #copy tsControl (change)="copyFromId.set(copy.value)">
+      <option value="" [selected]="!copyFromId()">{{ dialog.empty }}</option>
+      @for (profile of options(); track profile.id) {
+        <option [value]="profile.id" [selected]="profile.id === copyFromId()">
+          {{ profile.name }}
+        </option>
+      }
+    </select>
+  </ts-form-field>
+  <div class="actions">
+    <button
+      ts-action-button
+      type="submit"
+      [busy]="busy()"
+      [busyLabel]="dialog.busy"
+      [incomplete]="incomplete()"
+    >
+      {{ dialog.submit }}
+    </button>
+    <button ts-button variant="secondary" (click)="cancelled.emit()">{{ texts.cancel }}</button>
+  </div>
+</form>

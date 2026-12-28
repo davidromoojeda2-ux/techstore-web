@@ -1,6 +1,6 @@
-import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, ValidatorFn, Validators } from '@angular/forms';
 import texts from '@techstore/i18n';
-import { BadgeTone } from '@techstore/ui';
+import { BadgeTone, dayOf, fill, listOf, notBlank, timeOf } from '@techstore/ui';
 import { AssignedProfile, UserStatus } from '../models';
 
 /** Las reglas de forma de admin-api.yaml: avisan al instante; el servidor revalida todo (RNF-29). */
@@ -10,13 +10,6 @@ export const RULES = {
   email: [Validators.maxLength(254), Validators.pattern(/^[^@\s]+@[^@\s]+\.[^@\s]+$/)],
   reason: [Validators.required, Validators.maxLength(300), notBlank()],
 } satisfies Record<string, ValidatorFn[]>;
-
-function notBlank(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null =>
-    typeof control.value === 'string' && control.value.length > 0 && !control.value.trim()
-      ? { required: true }
-      : null;
-}
 
 const errors = texts.users.errors;
 
@@ -50,14 +43,6 @@ function serverCode(field: string, server: Readonly<Record<string, string>>): st
   return key === undefined ? undefined : server[key];
 }
 
-export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
-}
-
-export function listOf(names: readonly string[]): string {
-  return new Intl.ListFormat('es-PE', { type: 'conjunction' }).format(names);
-}
-
 export function statusOf(
   status: UserStatus | undefined,
 ): { tone: BadgeTone; label: string } | null {
@@ -82,32 +67,7 @@ export function branchesOf(profiles: readonly AssignedProfile[]): string {
   return listOf(names.sort((a, b) => a.localeCompare(b, 'es')));
 }
 
-const DATE = new Intl.DateTimeFormat('es-PE', {
-  day: '2-digit',
-  month: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-  timeZone: 'America/Lima',
-});
-
 /** «04/02 a las 08:05», en hora de Lima. */
 export function whenOf(instant: string): string {
-  const parts = partsOf(instant);
-  return fill(texts.users.when, {
-    date: `${parts['day']}/${parts['month']}`,
-    time: timeOf(instant),
-  });
-}
-
-export function timeOf(instant: string): string {
-  const parts = partsOf(instant);
-  return `${parts['hour']}:${parts['minute']}`;
-}
-
-function partsOf(instant: string): Record<string, string> {
-  // Con dos cifras también donde el navegador no las da para es-PE
-  return Object.fromEntries(
-    DATE.formatToParts(new Date(instant)).map((part) => [part.type, part.value.padStart(2, '0')]),
-  );
+  return fill(texts.users.when, { date: dayOf(instant), time: timeOf(instant) });
 }

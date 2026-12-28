@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+ts-switch {
+  width: fit-content;
+}
+
+// Con la tabla ancha ya lo dice el título de la columna; en fichas (ts-data-table) no se ve
+.unit {
+  display: none;
+
+  @container (width < 560px) {
+    display: inline;
+  }
+}

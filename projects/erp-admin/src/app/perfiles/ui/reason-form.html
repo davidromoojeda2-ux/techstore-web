@@ -1,0 +1,30 @@
+<form (submit)="submit($event)" novalidate>
+  @if (problem(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+  }
+  <ng-content />
+  <ts-form-field [label]="texts.reason" [error]="error()">
+    <textarea
+      #field
+      tsControl
+      rows="2"
+      maxlength="300"
+      [placeholder]="example()"
+      (input)="reason.set(field.value)"
+      (blur)="left.set(true)"
+    ></textarea>
+  </ts-form-field>
+  <div class="actions">
+    <button
+      ts-action-button
+      type="submit"
+      [variant]="variant()"
+      [busy]="busy()"
+      [busyLabel]="busyLabel()"
+      [incomplete]="missing()"
+    >
+      {{ submitLabel() }}
+    </button>
+    <button ts-button variant="secondary" (click)="cancelled.emit()">{{ texts.cancel }}</button>
+  </div>
+</form>

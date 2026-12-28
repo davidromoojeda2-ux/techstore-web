@@ -1,0 +1,9 @@
+// Falta un dato: hueco y con borde a trazos, pero se puede tocar (docs/04, regla 8)
+:host([aria-disabled='true']),
+:host([aria-disabled='true']:hover) {
+  border: 1.5px dashed var(--contorno);
+  background: transparent;
+  box-shadow: none;
+  color: var(--tinta-suave);
+  cursor: not-allowed;
+}

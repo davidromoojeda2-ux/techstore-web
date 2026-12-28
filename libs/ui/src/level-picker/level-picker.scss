@@ -1,0 +1,52 @@
+// Medidas de `.niveles` en prototipos-v2/compartido/admin.css
+:host {
+  display: block;
+}
+
+div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  padding: var(--espacio-1);
+  border-radius: var(--radio-caja);
+  background: var(--antiestatica);
+}
+
+label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  font-weight: var(--peso-medio);
+  text-align: center;
+  cursor: pointer;
+
+  &:has(:disabled) {
+    color: var(--tinta-suave);
+    cursor: not-allowed;
+  }
+
+  &:has(:checked) {
+    background: var(--papel);
+    box-shadow: inset 0 0 0 2px var(--grafito);
+    color: var(--grafito);
+    font-weight: var(--peso-fuerte);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--tinta);
+    outline-offset: 2px;
+  }
+}
+
+input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}

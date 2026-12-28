@@ -10,10 +10,11 @@ import { booleanAttribute, Component, input } from '@angular/core';
     @if (busy()) {
       <span>{{ busyLabel() }}</span>
     }`,
-  styleUrls: ['../button/button.scss', './action-button.scss'],
+  styleUrls: ['../button/button.scss', './action-button.scss', './incomplete.scss'],
   host: {
     '[attr.type]': 'type()',
     '[disabled]': 'busy() || disabled()',
+    '[attr.aria-disabled]': 'incomplete() || null',
     '[attr.aria-busy]': 'busy() || null',
     '[class.secondary]': "variant() === 'secondary'",
     '[class.pay]': "variant() === 'pay'",
@@ -27,4 +28,6 @@ export class ActionButton {
   readonly busy = input(false, { transform: booleanAttribute });
   readonly busyLabel = input.required<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Falta completar algo: se ve apagado, y al tocarlo quien lo usa marca qué falta (docs/04, regla 8). */
+  readonly incomplete = input(false, { transform: booleanAttribute });
 }

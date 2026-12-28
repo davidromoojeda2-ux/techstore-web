@@ -1,0 +1,48 @@
+<div class="columns">
+  @for (side of sides(); track side.kind) {
+    <section [class]="side.kind">
+      <h3>{{ side.heading }}</h3>
+      <ul>
+        @for (action of side.actions; track action.code) {
+          <li>
+            {{ action.label }} <span>{{ action.module }}</span>
+          </li>
+        } @empty {
+          <li>
+            <span>{{ texts.nothing }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (limits().length > 0) {
+    <section class="limits">
+      <h3>{{ texts.limits }}</h3>
+      <ul>
+        @for (change of limits(); track change.limit) {
+          <li>
+            {{ change.text }} <span>{{ change.before }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <section class="menu">
+    <h3>{{ texts.menu }}</h3>
+    <ul>
+      <li>{{ texts.home }}</li>
+      @for (module of menu(); track module.code) {
+        <li [class.added]="module.added">
+          {{ module.name }}
+          @if (module.added) {
+            <span>{{ texts.new }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+<p>{{ affects() }}</p>
+@if (needsCode(); as text) {
+  <ts-banner>{{ text }}</ts-banner>
+}

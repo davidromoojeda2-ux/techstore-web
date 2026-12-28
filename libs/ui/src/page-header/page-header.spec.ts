@@ -5,6 +5,7 @@ import { FilterBar, PageHeader } from '@techstore/ui';
 @Component({
   imports: [PageHeader, FilterBar],
   template: `<ts-page-header heading="Usuarios">
+    <a headerBack href="/">Volver</a>
     <ts-filter-bar label="Buscar usuario" [(query)]="query" />
   </ts-page-header>`,
 })
@@ -35,5 +36,10 @@ describe('PageHeader y FilterBar', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.query).toBe('ramos');
     expect(input.maxLength).toBe(80);
+  });
+
+  it('el enlace para volver va antes del título', async () => {
+    const { host } = await render();
+    expect(host.querySelector('h1')?.previousElementSibling?.textContent).toBe('Volver');
   });
 });

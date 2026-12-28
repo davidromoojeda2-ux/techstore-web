@@ -1,0 +1,23 @@
+// En pantallas angostas el nombre ocupa el ancho del riel, debajo de él: el del último módulo ya no
+// se sale de la pantalla
+@media (width <= 600px) {
+  nav {
+    position: relative;
+  }
+
+  nav a {
+    position: static;
+  }
+
+  nav a .name {
+    top: calc(100% + var(--espacio-1));
+    right: 0;
+    left: 0;
+    text-align: center;
+    white-space: normal;
+
+    &::before {
+      inset: calc(-1 * var(--espacio-3)) 0 100%;
+    }
+  }
+}

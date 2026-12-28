@@ -88,18 +88,6 @@ export interface UserData {
   readonly reason: string;
 }
 
-/** Por qué no se guardó: el código de cada campo, el de la operación o la falla. */
-export interface Rejection {
-  readonly fields: Readonly<Record<string, string>>;
-  readonly code?: string;
-  readonly changedBy?: string;
-  readonly changedAt?: string;
-  readonly failure: Failure;
-}
-
-export type Outcome<T> =
-  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly rejection: Rejection };
-
 export type ListState =
   | { readonly status: 'loading' }
   | { readonly status: 'ready'; readonly page: UserPage }

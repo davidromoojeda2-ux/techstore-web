@@ -26,7 +26,15 @@ export const ERP_MODULES: readonly ErpModule[] = [
       load: () => import('./usuarios/usuarios.routes').then((m) => m.routes),
     },
   },
-  { code: 'profiles', path: 'perfiles', view: ['profile:view'] },
+  {
+    code: 'profiles',
+    path: 'perfiles',
+    view: ['profile:view'],
+    screen: {
+      icon: 'key',
+      load: () => import('./perfiles/perfiles.routes').then((m) => m.routes),
+    },
+  },
 ];
 
 export const MODULES = new InjectionToken<readonly ErpModule[]>('MODULES', {

@@ -1,0 +1,104 @@
+// Medidas de `.det` en prototipos-v2/web/perfiles.css y compartido/admin.css
+:host {
+  display: block;
+  min-width: 0;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  padding: var(--espacio-6) var(--espacio-8);
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+
+  @media (width < 700px) {
+    padding: var(--espacio-5);
+  }
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  column-gap: var(--espacio-8);
+  margin: 0 calc(var(--espacio-3) * -1);
+
+  > div {
+    padding: 0 var(--espacio-3);
+    border-bottom: 1px solid var(--borde);
+  }
+
+  > .gained {
+    background: var(--grafito-suave);
+    color: var(--grafito);
+    font-weight: var(--peso-fuerte);
+  }
+
+  > .lost {
+    background: var(--falla-suave);
+    color: var(--falla);
+    font-weight: var(--peso-fuerte);
+  }
+}
+
+.note {
+  color: var(--tinta-suave);
+}
+
+.limits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-5);
+  align-items: start;
+
+  @media (width < 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.amount {
+  position: relative;
+  display: block;
+
+  input {
+    padding-left: var(--espacio-12);
+    font-size: var(--letra-destacada);
+    font-weight: var(--peso-fuerte);
+  }
+
+  &.percent input {
+    padding-right: var(--espacio-12);
+    padding-left: var(--espacio-4);
+  }
+
+  &.changed input {
+    border-color: var(--grafito);
+    background: var(--grafito-suave);
+  }
+}
+
+.unit {
+  position: absolute;
+  top: 50%;
+  left: var(--espacio-4);
+  color: var(--tinta-suave);
+  font-weight: var(--peso-medio);
+  transform: translateY(-50%);
+
+  .percent & {
+    right: var(--espacio-4);
+    left: auto;
+  }
+}

@@ -20,7 +20,7 @@ export interface MenuItem {
   selector: 'ts-side-menu',
   imports: [BrandMark, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive],
   templateUrl: './side-menu.html',
-  styleUrl: './side-menu.scss',
+  styleUrls: ['./side-menu.scss', './narrow.scss'],
   host: { '(document:keydown.escape)': 'namesHidden.set(true)' },
 })
 export class SideMenu {

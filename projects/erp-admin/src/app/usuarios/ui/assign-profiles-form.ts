@@ -11,10 +11,10 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import texts from '@techstore/i18n';
-import { ActionButton, Button, FieldControl, FormField } from '@techstore/ui';
+import { ActionButton, Button, FieldControl, FormField, fill, listOf } from '@techstore/ui';
 import { AssignmentDraft, ProfileOption, ProfilesPreview, Ref, UserDetail } from '../models';
 import { BranchPicker } from './branch-picker';
-import { fill, listOf, messageFor, RULES } from './rules';
+import { messageFor, RULES } from './rules';
 
 interface Row extends AssignmentDraft {
   readonly name: string;

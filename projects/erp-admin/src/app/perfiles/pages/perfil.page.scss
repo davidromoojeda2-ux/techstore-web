@@ -1,0 +1,63 @@
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-left: calc(var(--espacio-5) * -1);
+  border-radius: var(--radio-circulo);
+  background: var(--grafito-profundo);
+  color: var(--papel);
+
+  @media (width < 1100px) {
+    margin-left: 0;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 384px) minmax(0, 1fr);
+  flex: 1;
+  gap: var(--espacio-5);
+  align-items: stretch;
+
+  @media (width < 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Siempre a la vista: los módulos no entran en una pantalla baja
+footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) 0 var(--espacio-2) var(--espacio-4);
+  background: var(--antiestatica);
+
+  p {
+    margin-right: auto;
+  }
+
+  // En el celular taparía media pantalla
+  @media (width < 700px) or (height < 600px) {
+    position: static;
+  }
+}
+
+// Cerradas no ocupan sitio: si no, cada una suma una separación al final
+ts-dialog,
+erp-create-profile-dialog,
+erp-deactivate-profile-dialog {
+  position: absolute;
+}

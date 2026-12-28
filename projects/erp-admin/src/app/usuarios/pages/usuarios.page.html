@@ -52,7 +52,7 @@
     [branches]="branches()"
     [serverErrors]="fieldErrors()"
     [problem]="problem()"
-    [busy]="busy()"
+    [busy]="saving.busy()"
     (submitted)="create($event)"
     (cancelled)="close()"
   />
@@ -70,7 +70,7 @@
       [user]="user"
       [serverErrors]="fieldErrors()"
       [problem]="problem()"
-      [busy]="busy()"
+      [busy]="saving.busy()"
       (submitted)="saveData($event)"
       (cancelled)="close()"
     />
@@ -89,7 +89,7 @@
       [preview]="preview()"
       [serverErrors]="fieldErrors()"
       [problem]="problem()"
-      [busy]="busy()"
+      [busy]="saving.busy()"
       (changed)="checkProfiles($event)"
       (submitted)="saveProfiles($event)"
       (cancelled)="close()"

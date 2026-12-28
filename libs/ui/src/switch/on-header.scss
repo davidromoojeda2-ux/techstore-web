@@ -1,0 +1,14 @@
+// En el encabezado grafito, encendido va en amarillo y el nombre a su derecha
+:host-context(ts-page-header) label {
+  flex-direction: row-reverse;
+  gap: var(--espacio-3);
+}
+
+:host-context(ts-page-header) input:checked {
+  border-color: var(--etiqueta);
+  background: var(--etiqueta);
+}
+
+:host-context(ts-page-header) input:checked::before {
+  background: var(--grafito-profundo);
+}

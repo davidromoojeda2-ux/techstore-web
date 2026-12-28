@@ -30,3 +30,9 @@ export const Peligro: StoryObj = {
       '<button ts-action-button variant="danger" busyLabel="Quitando">Quitar celular</button>',
   }),
 };
+export const FaltaUnDato: StoryObj = {
+  render: () => ({
+    template:
+      '<button ts-action-button busyLabel="Guardando" [incomplete]="true">Guardar perfil</button>',
+  }),
+};
