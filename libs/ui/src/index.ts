@@ -28,5 +28,8 @@ export { Loading } from './state/loading';
 export { Switch } from './switch/switch';
 export { Tabs } from './tabs/tabs';
 export type { TabItem } from './tabs/tabs';
+export { Toaster } from './toast/toaster';
+export { Toasts } from './toast/toasts';
+export type { Toast, ToastAction } from './toast/toasts';
 export { dayOf, fill, listOf, notBlank, timeOf } from './text/text';
 export { TimeRuler } from './time-ruler/time-ruler';

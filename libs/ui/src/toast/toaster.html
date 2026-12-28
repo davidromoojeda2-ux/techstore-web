@@ -1,0 +1,11 @@
+<div role="status">
+  @for (toast of shown(); track toast) {
+    <div class="toast" [class.with-action]="toast.action">
+      <ts-icon name="done" />
+      <p>{{ toast.text }}</p>
+      @if (toast.action; as action) {
+        <button type="button" (click)="run(toast)">{{ action.label }}</button>
+      }
+    </div>
+  }
+</div>
