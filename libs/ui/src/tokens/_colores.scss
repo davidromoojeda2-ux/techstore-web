@@ -7,7 +7,8 @@
   // Texto y líneas sobre Grafito
   --rail-texto: #cfcfd2;
 
-  // Solo para lo urgente
+  // El amarillo de la marca: el menú, el monto principal, la acción principal del encabezado y sin
+  // internet; en suave, la fila elegida. No dice cómo está un dato
   --etiqueta: #f4c711;
   --etiqueta-suave: #fdf3c4;
   --antiestatica: #ececed;
@@ -16,8 +17,13 @@
   --contorno: #7a7a7e;
   --tinta: #1f1f21;
   --tinta-suave: #5b5b5f;
-  --falla: #b83a2b;
-  --falla-suave: #f5deda;
+
+  // Cómo está un dato, siempre con su palabra o su dibujo (docs/04, «Jerarquía del color»)
+  --rojo: #d92d20; // ya pasó o falta; con letra blanca
+  --ambar: #f57c00; // está por pasar; con letra Tinta
+  --verde: #00805a; // cobrar, pagar o terminado; con letra blanca
+  --falla: #b42318; // el rojo de las letras y de los contornos
+  --falla-suave: #fbe4e1;
   --cobalto: #2d5ba6;
   --cobalto-suave: #dfe7f4;
   --anulada: #dfdfe1;

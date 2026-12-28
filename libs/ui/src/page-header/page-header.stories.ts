@@ -17,6 +17,13 @@ export const ConFiltrosYAccion: StoryObj = {
     </ts-page-header>`,
   }),
 };
+export const ConAccionSecundaria: StoryObj = {
+  render: () => ({
+    template: `<ts-page-header heading="Hola, Ana Torres">
+      <button ts-button variant="secondary">Cerrar sesión</button>
+    </ts-page-header>`,
+  }),
+};
 export const SoloTitulo: StoryObj = {
   render: () => ({ template: '<ts-page-header heading="Perfiles y permisos" />' }),
 };

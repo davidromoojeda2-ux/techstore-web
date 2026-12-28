@@ -5,9 +5,17 @@
   gap: var(--espacio-3);
 }
 
+// En el encabezado, la búsqueda y sus filtros quedan juntos a la derecha
+:host-context(ts-page-header) {
+  flex: 1 1 500px;
+  min-width: 0;
+  max-width: 580px;
+}
+
 .search {
   display: flex;
   flex: 1 1 280px;
+  min-width: 0;
   align-items: center;
   gap: var(--espacio-3);
   min-height: 52px;
@@ -20,6 +28,10 @@
     outline: 2px solid var(--tinta);
     outline-offset: 2px;
   }
+}
+
+:host-context(ts-page-header) .search:focus-within {
+  outline-color: var(--papel);
 }
 
 input {

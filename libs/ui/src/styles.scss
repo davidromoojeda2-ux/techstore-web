@@ -54,3 +54,8 @@ h3 {
   outline: 2px solid var(--tinta);
   outline-offset: 2px;
 }
+
+// Sobre el encabezado grafito, el contorno oscuro no se ve
+ts-page-header :focus-visible {
+  outline-color: var(--papel);
+}

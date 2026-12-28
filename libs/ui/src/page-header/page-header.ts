@@ -1,6 +1,9 @@
 import { Component, ElementRef, input, viewChild } from '@angular/core';
 
-/** El título de la pantalla y, a su lado, sus filtros y su acción principal. */
+/**
+ * El título de la pantalla y, a su lado, sus filtros y su acción principal. Es grafito: dentro, el
+ * botón principal va en amarillo y el secundario en oscuro (docs/04, «Jerarquía del color»).
+ */
 @Component({
   selector: 'ts-page-header',
   template: `<h1 #title tabindex="-1">{{ heading() }}</h1>

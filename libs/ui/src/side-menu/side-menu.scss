@@ -1,3 +1,4 @@
+// Medidas de `.riel` en prototipos-v2/compartido/base.css.
 :host {
   display: flex;
   flex: none;
@@ -11,8 +12,8 @@ nav {
   width: 96px;
   padding: var(--espacio-5) 0;
   border-radius: var(--radio-riel);
-  background: var(--papel);
-  color: var(--tinta-suave);
+  background: var(--etiqueta);
+  color: var(--grafito-profundo);
 }
 
 .groups,
@@ -35,32 +36,37 @@ a {
   justify-content: center;
   width: 56px;
   height: 56px;
-  border-radius: var(--radio-dibujo);
+  border-radius: var(--radio-fila);
   color: inherit;
   text-decoration: none;
 }
 
 .brand {
-  background: var(--grafito-suave);
-  color: var(--grafito);
+  background: var(--papel);
+}
+
+ts-brand-mark {
+  width: 27px;
+  height: 27px;
 }
 
 .cut {
   align-self: center;
   width: var(--espacio-8);
-  height: 1px;
+  height: 1.5px;
   margin: var(--espacio-2) 0;
-  background: var(--borde);
+  background: currentcolor;
+  opacity: 0.35;
 }
 
 a:hover {
-  background: var(--antiestatica);
-  color: var(--tinta);
+  box-shadow: inset 0 0 0 2px currentcolor;
 }
 
 a.active {
-  background: var(--grafito);
-  color: var(--papel);
+  background: var(--grafito-profundo);
+  box-shadow: none;
+  color: var(--etiqueta);
 }
 
 .name {
@@ -104,7 +110,7 @@ nav:not(.names-hidden) a:is(:hover, :focus-visible) .name {
   }
 
   .cut {
-    width: 1px;
+    width: 1.5px;
     height: var(--espacio-8);
     margin: 0 var(--espacio-2);
   }

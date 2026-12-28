@@ -36,6 +36,26 @@
   box-shadow: inset 0 0 0 2px currentcolor;
 }
 
+// En el encabezado grafito: la acción principal en amarillo y la secundaria en oscuro
+:host-context(ts-page-header) {
+  background: var(--etiqueta);
+  color: var(--grafito-profundo);
+}
+
+:host-context(ts-page-header):hover {
+  background: var(--etiqueta);
+  box-shadow: inset 0 0 0 2px currentcolor;
+}
+
+:host-context(ts-page-header).secondary {
+  background: var(--grafito-profundo);
+  color: var(--papel);
+}
+
+:host-context(ts-page-header).secondary:hover {
+  color: var(--papel);
+}
+
 :host(:disabled) {
   opacity: 0.45;
   cursor: not-allowed;

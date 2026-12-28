@@ -13,6 +13,7 @@ export { Icon } from './icon/icon';
 export type { IconName } from './icon/icon';
 export { PageHeader } from './page-header/page-header';
 export { Paginator } from './paginator/paginator';
+export { RowIcon } from './row-icon/row-icon';
 export { SecretBox } from './secret-box/secret-box';
 export { SideMenu } from './side-menu/side-menu';
 export type { MenuItem } from './side-menu/side-menu';

@@ -17,20 +17,3 @@ li {
   font-weight: var(--peso-medio);
   overflow-wrap: anywhere;
 }
-
-.drawing {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radio-dibujo);
-  background: var(--grafito-suave);
-  color: var(--grafito);
-}
-
-ts-icon {
-  width: 30px;
-  height: 30px;
-}
