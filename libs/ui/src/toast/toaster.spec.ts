@@ -84,6 +84,17 @@ describe('Toaster', () => {
     expect(screen.text()).toBe('Perfil guardado.');
   });
 
+  it('repetir la misma frase la vuelve a leer, sin quejas de Angular', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const screen = render();
+    screen.show('Datos guardados.');
+    const first = screen.host.querySelector('.toast');
+    screen.show('Datos guardados.');
+    expect(screen.host.querySelector('.toast')).not.toBe(first);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('espera mientras tenga el mouse encima', () => {
     const screen = render();
     screen.show('Perfil guardado.');

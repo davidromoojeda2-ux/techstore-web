@@ -1,5 +1,5 @@
 <div role="status">
-  @for (toast of shown(); track toast) {
+  @for (toast of shown(); track toast.id) {
     <div class="toast" [class.with-action]="toast.action">
       <ts-icon name="done" />
       <p>{{ toast.text }}</p>

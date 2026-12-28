@@ -6,6 +6,8 @@ export interface ToastAction {
 }
 
 export interface Toast {
+  /** Distinto en cada aviso, aunque la frase se repita. */
+  readonly id: number;
   readonly text: string;
   readonly action?: ToastAction;
 }
@@ -17,13 +19,14 @@ export interface Toast {
 @Injectable({ providedIn: 'root' })
 export class Toasts {
   private readonly shown = signal<Toast | null>(null);
+  private last = 0;
 
   /** Uno a la vez: el nuevo reemplaza al anterior. */
   readonly current = this.shown.asReadonly();
 
   /** @param action un solo botón: «Deshacer», si el servidor puede, o el paso que sigue */
   show(text: string, action?: ToastAction): void {
-    this.shown.set({ text, action });
+    this.shown.set({ id: ++this.last, text, action });
   }
 
   dismiss(): void {
