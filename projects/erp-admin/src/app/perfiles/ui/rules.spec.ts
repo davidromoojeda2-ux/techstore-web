@@ -1,5 +1,5 @@
 import texts from '@techstore/i18n';
-import { limitText, problemOf, searchKey, usersOf } from './rules';
+import { limitText, outdatedBy, problemOf, searchKey, usersOf } from './rules';
 
 describe('reglas de la pantalla Perfiles y permisos', () => {
   it('CU-19-E16 un límite en 0 se lee «No puede»', () => {
@@ -16,7 +16,7 @@ describe('reglas de la pantalla Perfiles y permisos', () => {
     expect(searchKey('  Jefe   de TIENDA ')).toBe(searchKey('jéfe de tienda'));
   });
 
-  it('dice quién cambió el perfil y a qué hora', () => {
+  it('CU-19-E31 dice quién cambió el perfil y a qué hora', () => {
     const rejection = {
       fields: {},
       code: 'PROFILE_VERSION_CONFLICT',
@@ -24,8 +24,21 @@ describe('reglas de la pantalla Perfiles y permisos', () => {
       changedAt: '2027-01-20T15:18:00Z',
       failure: { reason: 'unexpected' as const },
     };
-    expect(problemOf(rejection)).toBe(
-      'Beatriz Luna cambió este perfil a las 10:18. Cierra y vuelve a abrirlo.',
+    expect(outdatedBy(rejection)).toBe('Beatriz Luna cambió este perfil a las 10:18.');
+    expect(outdatedBy({ ...rejection, changedBy: undefined })).toBe(
+      'El sistema cambió este perfil a las 10:18.',
+    );
+    expect(outdatedBy({ ...rejection, code: 'PROFILE_NOT_FOUND' })).toBeNull();
+    expect(outdatedBy(null)).toBeNull();
+  });
+
+  it('CU-19-E29 dice por qué el perfil Administrador no puede perder esas acciones', () => {
+    const rejection = {
+      fields: { permissions: 'ADMINISTRATOR_PROFILE_PROTECTED' },
+      failure: { reason: 'unexpected' as const },
+    };
+    expect(problemOf(rejection, 'reason')).toBe(
+      'No se guardó: nadie podría administrar los perfiles.',
     );
   });
 

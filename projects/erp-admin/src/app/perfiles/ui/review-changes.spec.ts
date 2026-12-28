@@ -16,6 +16,7 @@ const PREVIEW: ProfilePreview = {
   ],
   affectedUsers: JEFE.users,
   usersNeedingCode: [],
+  warnings: [],
 };
 
 describe('ReviewChanges', () => {
@@ -49,6 +50,14 @@ describe('ReviewChanges', () => {
     expect(text('.gained li')).toEqual(['Nada']);
     expect(host.querySelector('.limits')).toBeNull();
     expect(host.textContent).toContain('Nadie usa este perfil todavía.');
+  });
+
+  it('CU-19-E30 repite el cuidado antes de guardar', async () => {
+    const { host } = await render({ warnings: ['crear y aprobar órdenes de compra'] });
+    const banner = host.querySelector('ts-banner.attention');
+    expect(banner?.textContent?.trim()).toBe(
+      'Cuidado: la misma persona podrá crear y aprobar órdenes de compra.',
+    );
   });
 
   it('avisa quién necesitará un código del celular (FR-011)', async () => {

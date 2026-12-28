@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -14,7 +15,7 @@ import { Dialog, fill } from '@techstore/ui';
 import { PerfilesStore } from '../data/perfiles.store';
 import { OpenProfile, Ref } from '../models';
 import { ReasonForm } from '../ui/reason-form';
-import { namesOf, problemOf } from '../ui/rules';
+import { namesOf, outdatedBy, problemOf } from '../ui/rules';
 
 /** Antes de apagar un perfil, dice quiénes pierden sus permisos y pide el motivo (FR-013). */
 @Component({
@@ -22,28 +23,33 @@ import { namesOf, problemOf } from '../ui/rules';
   imports: [Dialog, ReasonForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ts-dialog [heading]="heading()" [open]="people() !== null" (closed)="close()">
-    <erp-reason-form
-      variant="danger"
-      [example]="texts.example"
-      [submitLabel]="texts.submit"
-      [busyLabel]="texts.busy"
-      [busy]="saving.busy()"
-      [problem]="problem()"
-      (submitted)="save($event)"
-      (cancelled)="close()"
-    >
-      <p>{{ affects() }}</p>
-    </erp-reason-form>
+    @if (people() !== null) {
+      <erp-reason-form
+        variant="danger"
+        [example]="texts.example"
+        [submitLabel]="texts.submit"
+        [busyLabel]="texts.busy"
+        [busy]="saving.busy()"
+        [problem]="problem()"
+        (submitted)="save($event)"
+        (cancelled)="close()"
+      >
+        <p>{{ affects() }}</p>
+      </erp-reason-form>
+    }
   </ts-dialog>`,
 })
 export class DeactivateProfileDialog {
   private readonly store = inject(PerfilesStore);
   private readonly access = inject(Access);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** El perfil por apagar, con la versión que se vio. */
   readonly target = input<OpenProfile | null>(null);
   readonly closed = output();
   readonly done = output<OpenProfile>();
+  /** Otra persona lo cambió antes: quién y a qué hora. */
+  readonly outdated = output<string>();
 
   protected readonly texts = texts.profiles.deactivateDialog;
   protected readonly saving = new Saving();
@@ -64,7 +70,11 @@ export class DeactivateProfileDialog {
     effect(() => void this.ask(this.target()));
   }
 
+  /** Mientras guarda no se cierra: la respuesta caería en otra ventana. */
   protected close(): void {
+    if (this.saving.busy()) {
+      return;
+    }
     this.saving.clear();
     this.closed.emit();
   }
@@ -74,7 +84,19 @@ export class DeactivateProfileDialog {
     const changed = target && (await this.saving.run(() => this.store.deactivate(target, reason)));
     if (changed) {
       void this.access.refresh();
+    }
+    // Pudo salir de la página mientras llegaba la respuesta
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+    if (changed) {
       this.done.emit(changed);
+      this.close();
+      return;
+    }
+    const outdated = outdatedBy(this.saving.rejection());
+    if (outdated) {
+      this.outdated.emit(outdated);
       this.close();
     }
   }

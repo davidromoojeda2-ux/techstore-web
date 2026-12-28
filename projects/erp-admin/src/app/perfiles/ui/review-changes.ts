@@ -3,7 +3,7 @@ import texts from '@techstore/i18n';
 import { Banner, fill } from '@techstore/ui';
 import { viewOf } from '../draft';
 import { Catalog, ProfilePreview } from '../models';
-import { limitText, namesOf, usersOf } from './rules';
+import { careOf, limitText, namesOf, usersOf } from './rules';
 
 /** Lo que cambiaría al guardar, según el servidor (FR-011). */
 @Component({
@@ -64,6 +64,7 @@ export class ReviewChanges {
       ? this.texts.nobody
       : fill(this.texts.affects, { users: usersOf(people.length), names: namesOf(people) });
   });
+  protected readonly care = computed(() => careOf(this.preview().warnings));
   protected readonly needsCode = computed(() => {
     const people = this.preview().usersNeedingCode;
     return people.length === 0

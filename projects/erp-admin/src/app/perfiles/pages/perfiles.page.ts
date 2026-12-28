@@ -13,7 +13,8 @@ import { Banner, Button, fill, FilterBar, PageHeader } from '@techstore/ui';
 import { PerfilesStore } from '../data/perfiles.store';
 import { OpenProfile, ProfileRow } from '../models';
 import { ProfileList } from '../ui/profile-list';
-import { problemOf } from '../ui/rules';
+import { ProfileNotices } from '../ui/profile-notices';
+import { outdatedBy, problemOf } from '../ui/rules';
 import { CreateProfileDialog } from './create-profile-dialog';
 import { DeactivateProfileDialog } from './deactivate-profile-dialog';
 import { focusOnArrival } from './focus-on-arrival';
@@ -31,6 +32,7 @@ import { focusOnArrival } from './focus-on-arrival';
     FilterBar,
     PageHeader,
     ProfileList,
+    ProfileNotices,
     CreateProfileDialog,
     DeactivateProfileDialog,
   ],
@@ -58,6 +60,8 @@ export class PerfilesPage {
     const name = this.always();
     return name === null ? null : fill(this.texts.alwaysActive, { name });
   });
+  /** Quién cambió antes el perfil que se quiso apagar o encender (CU-19-E31). */
+  protected readonly outdated = signal<string | null>(null);
   protected readonly problem = computed(() => problemOf(this.saving.rejection()));
 
   constructor() {
@@ -65,7 +69,8 @@ export class PerfilesPage {
     focusOnArrival(this.header);
   }
 
-  protected retry(): void {
+  protected reload(): void {
+    this.outdated.set(null);
     this.store.load();
     this.header().focus();
   }
@@ -80,6 +85,7 @@ export class PerfilesPage {
       return;
     }
     this.always.set(null);
+    this.outdated.set(null);
     const current = await this.saving.run(() => this.store.read(profile.id));
     if (!current) {
       return;
@@ -87,6 +93,12 @@ export class PerfilesPage {
     if (on) {
       if (await this.saving.run(() => this.store.activate(current))) {
         void this.access.refresh();
+        return;
+      }
+      const outdated = outdatedBy(this.saving.rejection());
+      if (outdated) {
+        this.saving.clear();
+        this.outdated.set(outdated);
       }
     } else if (current.profile.administrator) {
       this.always.set(current.profile.name);

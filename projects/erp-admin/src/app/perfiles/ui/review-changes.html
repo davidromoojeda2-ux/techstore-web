@@ -43,6 +43,9 @@
   </section>
 </div>
 <p>{{ affects() }}</p>
+@for (text of care(); track text) {
+  <ts-banner tone="attention">{{ text }}</ts-banner>
+}
 @if (needsCode(); as text) {
   <ts-banner>{{ text }}</ts-banner>
 }

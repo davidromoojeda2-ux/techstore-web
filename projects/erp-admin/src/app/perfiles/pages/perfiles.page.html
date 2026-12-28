@@ -13,9 +13,7 @@
 @if (notice(); as text) {
   <ts-banner>{{ text }}</ts-banner>
 }
-@if (problem(); as text) {
-  <ts-banner tone="failure">{{ text }}</ts-banner>
-}
+<erp-profile-notices [outdated]="outdated()" [problem]="problem()" (reload)="reload()" />
 
 <erp-profile-list
   [state]="store.list()"
@@ -23,8 +21,12 @@
   [canSwitch]="canSwitch()"
   (choose)="open($event)"
   (switched)="switch($event)"
-  (retry)="retry()"
+  (retry)="reload()"
 />
 
 <erp-create-profile-dialog [open]="creating()" (closed)="creating.set(false)" />
-<erp-deactivate-profile-dialog [target]="target()" (closed)="target.set(null)" />
+<erp-deactivate-profile-dialog
+  [target]="target()"
+  (outdated)="outdated.set($event)"
+  (closed)="target.set(null)"
+/>
