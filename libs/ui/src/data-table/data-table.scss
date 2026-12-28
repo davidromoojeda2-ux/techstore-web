@@ -2,6 +2,7 @@
 // Todo va bajo ts-data-table para no salir de ella.
 ts-data-table {
   display: block;
+  container-type: inline-size;
   min-width: 0;
   overflow: auto;
   padding: var(--espacio-2) var(--espacio-3) var(--espacio-3);
@@ -80,5 +81,68 @@ ts-data-table {
   .empty {
     color: var(--tinta-suave);
     cursor: default;
+  }
+
+  // Las columnas ya no caben: cada fila es una ficha
+  @container (width < 560px) {
+    table,
+    tbody {
+      display: block;
+    }
+
+    colgroup {
+      display: none;
+    }
+
+    // Los títulos solo se escuchan
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--espacio-1) var(--espacio-3);
+      align-items: center;
+      padding: var(--espacio-3);
+      border-bottom: 1px solid var(--borde);
+    }
+
+    tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    tbody tr > * {
+      grid-column: 1 / -1;
+      padding: 0;
+      border: 0;
+    }
+
+    tbody th {
+      grid-area: 1 / 1;
+    }
+
+    tbody td:last-child:not(.empty) {
+      grid-area: 1 / 2;
+    }
+
+    tbody td:empty {
+      display: none;
+    }
+
+    tbody .chosen {
+      border-color: transparent;
+      border-radius: var(--radio-fila);
+      background: var(--etiqueta-suave);
+    }
+
+    .chosen > * {
+      background: none;
+    }
   }
 }

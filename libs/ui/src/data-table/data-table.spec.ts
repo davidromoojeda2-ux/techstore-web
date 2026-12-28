@@ -21,7 +21,7 @@ interface Person {
     (choose)="selected.set($event.id)"
   >
     <ng-template tsCells let-person
-      ><td>{{ person.profile }}</td></ng-template
+      ><td role="cell">{{ person.profile }}</td></ng-template
     >
   </ts-data-table>`,
 })
@@ -66,6 +66,15 @@ describe('DataTable', () => {
     expect(document.activeElement).toBe(buttons[1]);
     buttons[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     expect(document.activeElement).toBe(buttons[1]);
+  });
+
+  it('dice que es una tabla aunque los estilos la muestren como fichas', async () => {
+    const { host } = await render();
+    const roles = [...host.querySelectorAll('table, thead, tbody, tr, th, td')].map((element) =>
+      element.getAttribute('role'),
+    );
+    expect(roles).not.toContain(null);
+    expect(host.querySelector('tbody th')?.getAttribute('role')).toBe('rowheader');
   });
 
   it('sin filas lo dice', async () => {

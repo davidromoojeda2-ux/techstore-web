@@ -33,12 +33,19 @@ export const ConUnaElegida: StoryObj = {
       [columns]="[{ label: 'Nombre', size: 'wide' }, { label: 'Perfiles' }, { label: 'Sucursales' }, { label: 'Estado', size: 'narrow' }]"
       [rows]="people" [rowId]="id" [primary]="name" selectedId="2">
       <ng-template tsCells let-p>
-        <td>{{ p.profile }}</td>
-        <td>{{ p.branches }}</td>
-        <td><ts-badge [tone]="p.state === 'Bloqueado' ? 'failure' : 'normal'">{{ p.state }}</ts-badge></td>
+        <td role="cell">{{ p.profile }}</td>
+        <td role="cell">{{ p.branches }}</td>
+        <td role="cell"><ts-badge [tone]="p.state === 'Bloqueado' ? 'failure' : 'normal'">{{ p.state }}</ts-badge></td>
       </ng-template>
     </ts-data-table>`,
   }),
+};
+/** En una pantalla angosta, cada fila es una ficha. */
+export const Angosta: StoryObj = {
+  render: (args, context) => {
+    const story = ConUnaElegida.render?.(args, context) as { props: object; template: string };
+    return { ...story, template: `<div style="max-width: 296px">${story.template}</div>` };
+  },
 };
 export const Vacia: StoryObj = {
   render: () => ({

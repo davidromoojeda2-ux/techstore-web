@@ -1,26 +1,27 @@
-<table [attr.aria-label]="label()">
+<table role="table" [attr.aria-label]="label()">
   <colgroup>
     @for (column of columns(); track column.label) {
       <col [class]="column.size ?? 'normal'" />
     }
   </colgroup>
-  <thead>
-    <tr>
+  <thead role="rowgroup">
+    <tr role="row">
       @for (column of columns(); track column.label) {
-        <th scope="col">{{ column.label }}</th>
+        <th scope="col" role="columnheader">{{ column.label }}</th>
       }
     </tr>
   </thead>
-  <tbody>
+  <tbody role="rowgroup">
     @for (row of rows(); track rowId()(row); let index = $index) {
       @let chosen = rowId()(row) === selectedId();
       <tr
+        role="row"
         [class.chosen]="chosen"
         [class.muted]="muted()(row)"
         [attr.aria-current]="chosen ? 'true' : null"
         (click)="choose.emit(row)"
       >
-        <th scope="row">
+        <th scope="row" role="rowheader">
           <button #pick type="button" (keydown)="onKey($event, index)">
             {{ primary()(row) }}
           </button>
@@ -30,8 +31,8 @@
         }
       </tr>
     } @empty {
-      <tr>
-        <td class="empty" [attr.colspan]="columns().length">{{ emptyText() }}</td>
+      <tr role="row">
+        <td class="empty" role="cell" [attr.colspan]="columns().length">{{ emptyText() }}</td>
       </tr>
     }
   </tbody>
