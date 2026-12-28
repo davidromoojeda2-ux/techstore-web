@@ -1,0 +1,88 @@
+// Abajo y al centro, sobre todo menos las ventanas. Solo el aviso recibe el mouse.
+:host {
+  position: fixed;
+  z-index: 2;
+  inset: auto 0 var(--espacio-5);
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--espacio-4);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  max-width: 560px;
+  min-height: 56px;
+  padding: var(--espacio-2) var(--espacio-5);
+  border-radius: var(--radio-caja);
+  background: var(--grafito-profundo);
+  color: var(--papel);
+  font-weight: var(--peso-medio);
+  pointer-events: auto;
+}
+
+.with-action {
+  padding-right: var(--espacio-2);
+}
+
+ts-icon {
+  flex: none;
+  color: var(--etiqueta);
+}
+
+p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button {
+  flex: none;
+  min-height: 44px;
+  padding: var(--espacio-2) var(--espacio-5);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  background: var(--etiqueta);
+  color: var(--grafito-profundo);
+  font: inherit;
+  font-weight: var(--peso-fuerte);
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: inset 0 0 0 2px currentcolor;
+  }
+
+  &:focus-visible {
+    outline-color: var(--papel);
+  }
+}
+
+// Sin lugar al costado, el botón baja y la frase usa todo el ancho
+@media (width <= 600px) {
+  .with-action {
+    flex-wrap: wrap;
+    padding-top: var(--espacio-3);
+
+    p {
+      flex: 1 1 160px;
+    }
+  }
+
+  button {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: rise 0.2s ease-out;
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}

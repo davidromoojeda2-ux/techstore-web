@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Access } from '@techstore/auth';
+import { Toasts } from '@techstore/ui';
 import { Profile } from '../models';
 import { routes } from '../perfiles.routes';
 import { CATALOG, JEFE } from '../testing/prototipo';
@@ -305,7 +306,9 @@ describe('Perfiles y permisos, un perfil', () => {
     expect(sent.headers.get('If-Match')).toBe('"7"');
     expect(sent.body.reason).toBe('Registran sus ajustes');
     expect(screen.dialog()).toBeNull();
-    expect(screen.host().textContent).toContain('Cambios guardados');
+    // El aviso lo cuenta una vez (RNF-30); el pie vuelve a su estado normal
+    expect(TestBed.inject(Toasts).current()?.text).toBe('Perfil Jefe de tienda guardado.');
+    expect(screen.host().querySelector('footer')?.textContent).toContain('Sin cambios');
     expect(screen.toggle('Editar').checked).toBe(true);
     expect(screen.refreshes()).toBe(1);
   });
