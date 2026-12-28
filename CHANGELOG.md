@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 - Perfiles y permisos (CU-19, historia 2, T060 y T061): lista con los módulos de cada perfil y cuántos lo usan, crear uno vacío o copiado, y cambiar un módulo a la vez con su nivel, sus acciones y sus límites. Antes de guardar se ve qué se gana, qué se pierde y a quién afecta, y se pide el motivo. Apagar un perfil nombra a quienes lo usan.
 - Selector de nivel, aviso y secciones en `libs/ui`, con su catálogo en Storybook.
+- Aviso de resultado (RNF-30): `Toasts.show` cuenta desde cualquier pantalla lo que ya se hizo, abajo y al centro, uno a la vez y con «Deshacer» donde se pueda. Se va solo, espera al mouse y al teclado, y sale al cerrar la sesión. Todavía ninguna pantalla lo usa.
 
 ### Cambiado
 
