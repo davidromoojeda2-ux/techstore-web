@@ -1,0 +1,153 @@
+{
+  "actions": {
+    "VIEW": "Ver",
+    "CREATE": "Crear",
+    "EDIT": "Editar",
+    "DELETE": "Eliminar",
+    "VOID": "Anular",
+    "APPROVE": "Aprobar",
+    "EXPORT": "Exportar",
+    "PRINT": "Imprimir"
+  },
+  "modules": [
+    {
+      "code": "catalog",
+      "name": "Catálogo",
+      "actions": "VIEW CREATE EDIT DELETE EXPORT",
+      "own": {
+        "price": "Cambiar precios"
+      }
+    },
+    {
+      "code": "inventory",
+      "name": "Inventario",
+      "actions": "VIEW CREATE EDIT APPROVE EXPORT PRINT",
+      "own": {
+        "transfer": "Transferir entre almacenes"
+      }
+    },
+    {
+      "code": "purchasing",
+      "name": "Compras",
+      "actions": "VIEW CREATE EDIT VOID APPROVE EXPORT PRINT",
+      "own": {
+        "receive": "Recibir mercadería"
+      },
+      "limits": ["poApprovalAmount"]
+    },
+    {
+      "code": "sales",
+      "name": "Ventas",
+      "actions": "VIEW CREATE VOID EXPORT PRINT",
+      "own": {
+        "discount": "Dar descuentos",
+        "authorize": "Autorizar descuentos"
+      },
+      "limits": ["discountPct", "voidAmount", "returnAmount"]
+    },
+    {
+      "code": "cash",
+      "name": "Cajas",
+      "actions": "VIEW EXPORT PRINT",
+      "own": {
+        "open": "Abrir caja",
+        "close": "Cerrar caja"
+      }
+    },
+    {
+      "code": "customers",
+      "name": "Clientes",
+      "actions": "VIEW CREATE EDIT DELETE EXPORT"
+    },
+    {
+      "code": "warranty",
+      "name": "Garantías",
+      "actions": "VIEW PRINT",
+      "own": {
+        "claim": "Registrar reclamo"
+      }
+    },
+    {
+      "code": "service",
+      "name": "Servicio técnico",
+      "actions": "VIEW CREATE EDIT VOID PRINT"
+    },
+    {
+      "code": "marketing",
+      "name": "Marketing",
+      "actions": "VIEW CREATE EDIT DELETE EXPORT",
+      "own": {
+        "attend": "Atender leads",
+        "bot": "Configurar el bot"
+      },
+      "sensitive": ["EXPORT", "bot"]
+    },
+    {
+      "code": "reports",
+      "name": "Reportes",
+      "actions": "VIEW EXPORT PRINT",
+      "own": {
+        "forecast": "Ver proyecciones"
+      }
+    },
+    {
+      "code": "finance",
+      "name": "Finanzas",
+      "actions": "VIEW CREATE EDIT VOID APPROVE",
+      "allSensitive": true
+    },
+    {
+      "code": "staff",
+      "name": "Personal y remuneraciones",
+      "actions": "VIEW CREATE",
+      "allSensitive": true
+    },
+    {
+      "code": "audit",
+      "name": "Auditoría",
+      "actions": "VIEW EXPORT",
+      "allSensitive": true
+    },
+    {
+      "code": "users",
+      "name": "Usuarios",
+      "actions": "VIEW CREATE EDIT",
+      "allSensitive": true
+    },
+    {
+      "code": "profiles",
+      "name": "Perfiles y permisos",
+      "actions": "VIEW CREATE EDIT",
+      "own": {
+        "deactivate": "Desactivar perfiles",
+        "delegate": "Designar a otros"
+      },
+      "allSensitive": true
+    },
+    {
+      "code": "devices",
+      "name": "Dispositivos",
+      "actions": "VIEW CREATE APPROVE",
+      "allSensitive": true
+    },
+    {
+      "code": "settings",
+      "name": "Configuración",
+      "actions": "VIEW EDIT",
+      "allSensitive": true
+    }
+  ],
+  "profile": {
+    "name": "Jefe de tienda",
+    "users": [
+      {
+        "id": "u-hugo",
+        "name": "Hugo Salas"
+      },
+      {
+        "id": "u-patricia",
+        "name": "Patricia León"
+      }
+    ]
+  }
+}

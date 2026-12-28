@@ -1,0 +1,30 @@
+<ts-page-header [heading]="texts.title">
+  <ts-filter-bar
+    [label]="texts.search"
+    [placeholder]="texts.searchHint"
+    [maxLength]="60"
+    [(query)]="query"
+  />
+  <button ts-button *hasPermission="'profile:create'" (click)="creating.set(true)">
+    {{ texts.create }}
+  </button>
+</ts-page-header>
+
+@if (notice(); as text) {
+  <ts-banner>{{ text }}</ts-banner>
+}
+@if (problem(); as text) {
+  <ts-banner tone="failure">{{ text }}</ts-banner>
+}
+
+<erp-profile-list
+  [state]="store.list()"
+  [query]="query()"
+  [canSwitch]="canSwitch()"
+  (choose)="open($event)"
+  (switched)="switch($event)"
+  (retry)="retry()"
+/>
+
+<erp-create-profile-dialog [open]="creating()" (closed)="creating.set(false)" />
+<erp-deactivate-profile-dialog [target]="target()" (closed)="target.set(null)" />

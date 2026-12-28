@@ -1,0 +1,58 @@
+@let current = state();
+@switch (current.status) {
+  @case ('loading') {
+    <ts-loading [label]="texts.loading" />
+  }
+  @case ('failed') {
+    <ts-error-state
+      [heading]="failures[current.failure.reason].heading"
+      [message]="failures[current.failure.reason].message"
+      [retryLabel]="failures.retry"
+      [codeLabel]="failures.code"
+      [code]="current.failure.traceId"
+      (retry)="retry.emit()"
+    />
+  }
+  @case ('ready') {
+    <ts-data-table
+      [label]="texts.list"
+      [columns]="columns"
+      [rows]="rows()"
+      [rowId]="rowId"
+      [primary]="rowName"
+      [muted]="rowMuted"
+      [emptyText]="texts.none"
+      (choose)="choose.emit($event.id)"
+    >
+      <ng-template tsCells let-row>
+        <td role="cell">{{ modulesOf(row) }}</td>
+        <td role="cell">
+          {{ row.userCount }}
+          <span class="unit">{{ usersWord(row) }}</span>
+        </td>
+        <td role="cell">
+          <!-- Tocar el interruptor no abre el perfil -->
+          <ts-switch
+            hideLabel
+            waits
+            [label]="switchLabel(row)"
+            [checked]="row.active"
+            [disabled]="locked(row)"
+            (asked)="switched.emit({ profile: row, on: $event })"
+            (click)="$event.stopPropagation()"
+          />
+        </td>
+      </ng-template>
+    </ts-data-table>
+    <ts-paginator
+      [page]="page()"
+      [size]="size"
+      [total]="total()"
+      [summary]="summary()"
+      [position]="position()"
+      [previousLabel]="texts.previous"
+      [nextLabel]="texts.next"
+      (pageChange)="page.set($event)"
+    />
+  }
+}

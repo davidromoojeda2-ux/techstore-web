@@ -1,0 +1,103 @@
+<ts-page-header [heading]="heading()">
+  <a headerBack class="back" routerLink="/perfiles" [attr.aria-label]="texts.editor.back">
+    <ts-icon name="back" />
+  </a>
+  @if (current(); as open) {
+    <ts-switch
+      waits
+      [label]="activeLabel()"
+      [checked]="open.profile.active"
+      [disabled]="!canSwitch()"
+      (asked)="switch(open, $event)"
+    />
+    @if (canDuplicate()) {
+      <button ts-button variant="secondary" (click)="duplicate()">
+        {{ texts.editor.duplicate }}
+      </button>
+    }
+  }
+</ts-page-header>
+
+@let state = store.editor();
+@switch (state.status) {
+  @case ('loading') {
+    <ts-loading [label]="texts.editor.loading" />
+  }
+  @case ('failed') {
+    <ts-error-state
+      [heading]="failures[state.failure.reason].heading"
+      [message]="failures[state.failure.reason].message"
+      [retryLabel]="failures.retry"
+      [codeLabel]="failures.code"
+      [code]="state.failure.traceId"
+      (retry)="retry()"
+    />
+  }
+}
+
+@if (draft(); as draft) {
+  @if (!canEdit()) {
+    <ts-banner>{{ texts.editor.readOnly }}</ts-banner>
+  }
+  @if (!preview() && problem(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+  }
+  <div class="layout">
+    <erp-module-list [draft]="draft" [selected]="selected()" (choose)="selected.set($event)" />
+    <!-- Cada módulo se dibuja de cero: así ningún control conserva lo del anterior -->
+    @for (module of shown(); track module.code) {
+      <erp-module-editor [draft]="draft" [module]="module" />
+    }
+  </div>
+  @if (canEdit()) {
+    <footer>
+      <p role="status">{{ status() }}</p>
+      <button
+        ts-button
+        variant="secondary"
+        [disabled]="draft.changes() === 0"
+        (click)="discard(draft)"
+      >
+        {{ texts.editor.discard }}
+      </button>
+      <button
+        ts-action-button
+        [busyLabel]="texts.editor.reviewing"
+        [busy]="saving.busy() && !preview()"
+        [disabled]="draft.changes() === 0"
+        [incomplete]="draft.wrong().length > 0"
+        (click)="review(draft)"
+      >
+        {{ texts.editor.review }}
+      </button>
+    </footer>
+  }
+
+  <ts-dialog wide [heading]="reviewHeading()" [open]="preview() !== null" (closed)="closeReview()">
+    @if (preview(); as changes) {
+      <erp-reason-form
+        [example]="texts.reviewDialog.example"
+        [submitLabel]="texts.reviewDialog.submit"
+        [busyLabel]="texts.reviewDialog.busy"
+        [busy]="saving.busy()"
+        [rejected]="!!saving.rejection()?.fields?.['reason']"
+        [problem]="problem()"
+        (submitted)="save(draft, $event)"
+        (cancelled)="closeReview()"
+      >
+        <erp-review-changes [preview]="changes" [catalog]="draft.catalog" />
+      </erp-reason-form>
+    }
+  </ts-dialog>
+}
+
+<erp-create-profile-dialog
+  [open]="duplicating()"
+  [source]="current()?.profile ?? null"
+  (closed)="duplicating.set(false)"
+/>
+<erp-deactivate-profile-dialog
+  [target]="target()"
+  (done)="current.set($event)"
+  (closed)="target.set(null)"
+/>

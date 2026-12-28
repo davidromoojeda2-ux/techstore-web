@@ -1,0 +1,15 @@
+<nav [attr.aria-label]="texts.modules">
+  @for (module of draft().catalog.modules; track module.code) {
+    @let level = draft().levelOf(module);
+    <button
+      type="button"
+      [class.on]="level !== 'none'"
+      [class.changed]="draft().touches(module)"
+      [attr.aria-current]="module.code === selected() ? 'true' : null"
+      (click)="choose.emit(module.code)"
+    >
+      <span>{{ module.name }}</span>
+      <span class="level">{{ texts.levels[level] }}</span>
+    </button>
+  }
+</nav>

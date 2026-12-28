@@ -1,0 +1,62 @@
+<section [attr.aria-label]="module().name">
+  <header>
+    <h2>{{ module().name }}</h2>
+    @if (allSensitive()) {
+      <ts-badge tone="info">{{ texts.sensitive }}</ts-badge>
+    }
+  </header>
+  <ts-level-picker
+    [label]="levelLabel()"
+    [options]="levels()"
+    [value]="level()"
+    (choose)="setLevel($event)"
+  />
+  <div class="actions">
+    @for (permission of module().permissions; track permission.code) {
+      <div [class]="draft().changeOf(permission.code)">
+        <ts-switch
+          [label]="actionLabel(permission)"
+          [checked]="draft().permissions().has(permission.code)"
+          [disabled]="!draft().canToggle(module(), permission.code)"
+          (checkedChange)="draft().toggle(module(), permission.code, $event)"
+        />
+      </div>
+    }
+  </div>
+  @if (note(); as text) {
+    <p class="note">{{ text }}</p>
+  }
+  @if (module().limits.length > 0) {
+    <div class="limits">
+      @for (name of module().limits; track name) {
+        <ts-form-field
+          [label]="texts.limits[name]"
+          [error]="limitError(name)"
+          [hint]="limitHint(name)"
+        >
+          <span
+            class="amount"
+            [class.percent]="name === 'discountPct'"
+            [class.changed]="draft().limitChanged(name)"
+          >
+            <span class="unit" aria-hidden="true">{{
+              name === 'discountPct' ? texts.percent : texts.soles
+            }}</span>
+            <input
+              #limit
+              tsControl
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="12"
+              [value]="draft().textOf(name)"
+              [disabled]="draft().maxOf(name) === 0"
+              (input)="draft().type(name, limit.value)"
+              (blur)="draft().leave(name)"
+            />
+          </span>
+        </ts-form-field>
+      }
+    </div>
+  }
+</section>
