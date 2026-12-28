@@ -7,4 +7,5 @@ export { attempt, rejectionOf } from './outcome';
 export type { FieldConflicts, Outcome, Rejection } from './outcome';
 export { deniedGuard, moduleGuard, permissionGuard } from './permission-guard';
 export { provideSession } from './provide-session';
+export { Saving } from './saving';
 export { Session } from './session';

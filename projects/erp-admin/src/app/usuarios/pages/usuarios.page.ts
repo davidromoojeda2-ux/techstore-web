@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Access, HasPermission, Outcome, Rejection } from '@techstore/auth';
+import { Access, HasPermission, Saving } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import {
   Button,
@@ -72,8 +72,7 @@ export class UsuariosPage {
   );
 
   protected readonly open = signal<Open>('none');
-  protected readonly busy = signal(false);
-  protected readonly rejection = signal<Rejection | null>(null);
+  protected readonly saving = new Saving();
   protected readonly created = signal<CreatedUser | null>(null);
   protected readonly preview = signal<ProfilesPreview | null | undefined>(null);
   /** La misma en cada intento del mismo formulario: un reintento nunca duplica (CU-19-E22). */
@@ -97,7 +96,7 @@ export class UsuariosPage {
 
   /** Lo que no es de un campo, en palabras de la tienda; el código del servidor no se muestra. */
   protected readonly problem = computed(() => {
-    const rejection = this.rejection();
+    const rejection = this.saving.rejection();
     if (!rejection || Object.keys(rejection.fields).length > 0) {
       return null;
     }
@@ -116,7 +115,7 @@ export class UsuariosPage {
       : fill(errors.unexpected, { code: rejection.failure.traceId ?? '' });
   });
 
-  protected readonly fieldErrors = computed(() => this.rejection()?.fields ?? {});
+  protected readonly fieldErrors = computed(() => this.saving.rejection()?.fields ?? {});
 
   constructor() {
     this.store.load();
@@ -144,12 +143,12 @@ export class UsuariosPage {
 
   protected close(): void {
     this.open.set('none');
-    this.rejection.set(null);
+    this.saving.clear();
     this.created.set(null);
   }
 
   protected async create(user: NewUser): Promise<void> {
-    const outcome = await this.run(() => this.store.create(user, this.creationKey));
+    const outcome = await this.saving.run(() => this.store.create(user, this.creationKey));
     if (outcome) {
       this.created.set(outcome);
       this.open.set('created');
@@ -157,7 +156,7 @@ export class UsuariosPage {
   }
 
   protected async saveData(data: UserData): Promise<void> {
-    if (await this.run(() => this.store.updateData(data))) {
+    if (await this.saving.run(() => this.store.updateData(data))) {
       this.close();
     }
   }
@@ -176,28 +175,15 @@ export class UsuariosPage {
     assignments: readonly AssignmentDraft[];
     reason: string;
   }): Promise<void> {
-    if (await this.run(() => this.store.replaceProfiles(change.assignments, change.reason))) {
+    if (
+      await this.saving.run(() => this.store.replaceProfiles(change.assignments, change.reason))
+    ) {
       this.close();
     }
   }
 
   private show(dialog: Open): void {
-    this.rejection.set(null);
+    this.saving.clear();
     this.open.set(dialog);
-  }
-
-  private async run<T>(save: () => Promise<Outcome<T>>): Promise<T | null> {
-    this.busy.set(true);
-    this.rejection.set(null);
-    try {
-      const outcome = await save();
-      if (outcome.ok) {
-        return outcome.value;
-      }
-      this.rejection.set(outcome.rejection);
-      return null;
-    } finally {
-      this.busy.set(false);
-    }
   }
 }
