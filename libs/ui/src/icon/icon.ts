@@ -2,8 +2,10 @@ import { Component, computed, input } from '@angular/core';
 
 /** Dibujos de una línea, de prototipos-v2/compartido/base.js, en un lienzo de 48 × 48. */
 const ICONS = {
+  back: 'M41 24H8M20 12L8 24L20 36',
   campaigns: 'M7 19V29H14L34 39V9L14 19ZM14 29L17 41H23L21 32M40 19V29',
   home: 'M7 22L24 7L41 22M12 18V41H36V18M20 41V29H28V41',
+  key: 'M25 32A9 9 0 1 1 7 32A9 9 0 1 1 25 32M22.5 25.5L41 7M33 15L39 21M27 21L31 25',
   lock: 'M14 21H34A4 4 0 0 1 38 25V38A4 4 0 0 1 34 42H14A4 4 0 0 1 10 38V25A4 4 0 0 1 14 21ZM16 21V14A8 8 0 0 1 32 14V21',
   offline: 'M5 19C16 9 32 9 43 19M12 27C19 21 29 21 36 27M24 36V36.1M8 8L40 42',
   person: 'M32 15A8 8 0 1 1 16 15A8 8 0 1 1 32 15M9 41C9 31 16 28 24 28S39 31 39 41',

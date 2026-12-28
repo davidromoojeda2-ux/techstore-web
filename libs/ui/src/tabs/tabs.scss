@@ -1,0 +1,41 @@
+// Medidas de `.segmentos` en prototipos-v2/compartido/base.css
+:host {
+  display: block;
+  min-width: 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  padding: var(--espacio-1);
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+}
+
+a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--espacio-4);
+  border-radius: var(--radio-pildora);
+  color: inherit;
+  font-weight: var(--peso-medio);
+  text-decoration: none;
+}
+
+.active {
+  background: var(--grafito-suave);
+  color: var(--grafito);
+  font-weight: var(--peso-fuerte);
+}
+
+// En el encabezado grafito
+:host-context(ts-page-header) nav {
+  background: var(--grafito-profundo);
+}
+
+:host-context(ts-page-header) .active {
+  background: var(--papel);
+  color: var(--tinta);
+}

@@ -1,0 +1,15 @@
+<div role="radiogroup" [attr.aria-label]="label()">
+  @for (option of options(); track option.value) {
+    <label>
+      <input
+        type="radio"
+        [name]="name"
+        [value]="option.value"
+        [checked]="option.value === value()"
+        [disabled]="option.disabled ?? false"
+        (change)="choose.emit(option.value)"
+      />
+      {{ option.label }}
+    </label>
+  }
+</div>

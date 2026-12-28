@@ -47,4 +47,18 @@ describe('ActionButton', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).className).toBe(expected);
   });
+
+  it('si falta un dato se ve apagado, pero se puede tocar para saber cuál', async () => {
+    const fixture = TestBed.createComponent(ActionButton);
+    fixture.componentRef.setInput('busyLabel', 'Guardando');
+    fixture.componentRef.setInput('incomplete', true);
+    await fixture.whenStable();
+    const button = fixture.nativeElement as HTMLButtonElement;
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.disabled).toBe(false);
+
+    fixture.componentRef.setInput('incomplete', false);
+    await fixture.whenStable();
+    expect(button.hasAttribute('aria-disabled')).toBe(false);
+  });
 });

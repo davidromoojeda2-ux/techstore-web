@@ -1,8 +1,11 @@
 <label>
-  <span>{{ label() }}</span>
+  @if (!hideLabel()) {
+    <span>{{ label() }}</span>
+  }
   <input
     type="checkbox"
     role="switch"
+    [attr.aria-label]="hideLabel() ? label() : null"
     [checked]="checked()"
     [disabled]="disabled()"
     (change)="onChange($event)"
