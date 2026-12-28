@@ -1,8 +1,9 @@
+// Medidas de `.riel` y `.main` en prototipos-v2/compartido/base.css: el menú y el encabezado empiezan a la misma altura.
 :host {
   display: flex;
-  gap: var(--espacio-8);
+  gap: var(--espacio-6);
   min-height: 100dvh;
-  padding: var(--espacio-5);
+  padding: var(--espacio-5) var(--espacio-6) var(--espacio-5) var(--espacio-5);
 }
 
 main {
@@ -10,7 +11,6 @@ main {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: var(--espacio-4) 0;
 
   // Recibe el teclado cuando el botón pulsado desaparece; no es un control
   &:focus {

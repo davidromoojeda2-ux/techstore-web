@@ -1,9 +1,9 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
 
 /**
  * Ícono de la marca Tech Solutions: el celular con su canto a la vista (docs/04, «Marca»).
- * Es decorativo: el nombre lo pone quien lo usa. El marco toma el color del texto (`currentColor`)
- * y el hueco entre el frente y el canto, el del fondo sobre el que va: `papel` o `suave` (grafito suave).
+ * Es decorativo: el nombre lo pone quien lo usa. Va sobre blanco: el hueco entre el frente y el canto
+ * es de ese color.
  */
 @Component({
   selector: 'ts-brand-mark',
@@ -17,8 +17,5 @@ import { Component, input } from '@angular/core';
     </g>
   </svg>`,
   styleUrl: './brand-mark.scss',
-  host: { '[class.sobre-suave]': "background() === 'suave'" },
 })
-export class BrandMark {
-  readonly background = input<'papel' | 'suave'>('papel');
-}
+export class BrandMark {}

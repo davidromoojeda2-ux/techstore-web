@@ -10,8 +10,10 @@ export const SobreBlanco: Story = {
 };
 export const EnElMenu: Story = {
   render: () => ({
-    template: `<span style="display: inline-flex; padding: 12px; border-radius: 18px; background: var(--grafito-suave)">
-      <ts-brand-mark background="suave" />
+    template: `<span style="display: inline-flex; padding: 12px; border-radius: 32px; background: var(--etiqueta)">
+      <span style="display: inline-flex; padding: 14px; border-radius: var(--radio-fila); background: var(--papel)">
+        <ts-brand-mark style="width: 27px; height: 27px" />
+      </span>
     </span>`,
   }),
 };
