@@ -18,10 +18,28 @@ form {
 }
 
 .problem {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
   padding: var(--espacio-3) var(--espacio-4);
   border-radius: var(--radio-aviso);
-  background: var(--falla-suave);
-  color: var(--falla);
+  background: var(--rojo);
+  color: var(--papel);
+
+  &::before {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radio-circulo);
+    background: var(--papel);
+    color: var(--falla);
+    font-size: var(--letra-destacada);
+    font-weight: var(--peso-fuerte);
+    content: '!' / '';
+  }
 }
 
 .field-error {
