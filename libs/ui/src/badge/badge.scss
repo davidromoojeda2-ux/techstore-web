@@ -12,14 +12,18 @@
   white-space: nowrap;
 }
 
-:host(.attention) {
-  background: var(--etiqueta);
-  color: var(--grafito-profundo);
+// En la fila elegida, el gris va en blanco para que se vea
+:host-context([aria-current='true']).normal {
+  background: var(--papel);
 }
 
-// Lleno: el rojo sobre su tono suave no llega a 4,5:1 con letra de nota (WCAG 2.2 AA)
+:host(.attention) {
+  background: var(--ambar);
+  color: var(--tinta);
+}
+
 :host(.failure) {
-  background: var(--falla);
+  background: var(--rojo);
   color: var(--papel);
 }
 
