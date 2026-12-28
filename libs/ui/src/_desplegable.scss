@@ -1,0 +1,82 @@
+// Global: vale para todo desplegable de la web, esté donde esté. La lista que se abre lleva la forma
+// y los colores de la marca (docs/04, «Formas suaves»). Sigue siendo el <select> del navegador:
+// conserva su teclado, su lectura en voz y el formulario. Firefox todavía no permite darle estilo y
+// muestra la suya.
+@supports (appearance: base-select) {
+  select {
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-3);
+    min-width: 13rem; // para que no se encoja al elegir un nombre corto
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+
+    &::picker-icon {
+      content: '';
+      flex: none;
+      width: 9px;
+      height: 9px;
+      border: solid currentcolor;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-25%) rotate(45deg);
+    }
+
+    &:open::picker-icon {
+      transform: translateY(25%) rotate(225deg);
+    }
+
+    &::picker(select) {
+      max-width: calc(100vw - 32px);
+      margin-block: var(--espacio-1);
+      padding: var(--espacio-2);
+      border: 1.5px solid var(--contorno);
+      border-radius: var(--radio-dibujo);
+      background: var(--papel);
+      color: var(--tinta);
+    }
+
+    option {
+      display: flex;
+      align-items: center;
+      gap: var(--espacio-3);
+      min-height: 44px;
+      padding: var(--espacio-2) var(--espacio-3);
+      border-radius: var(--radio-aviso);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    option:checked {
+      background: var(--etiqueta-suave);
+      font-weight: var(--peso-fuerte);
+    }
+
+    // La elegida se reconoce también sin el color
+    option::checkmark {
+      order: 1;
+      margin-left: auto;
+    }
+
+    option:hover:not(:checked, :disabled) {
+      background: var(--grafito-suave);
+    }
+
+    option:focus-visible {
+      outline: 2px solid var(--tinta);
+      outline-offset: -2px;
+    }
+
+    option:disabled {
+      color: var(--tinta-suave);
+    }
+  }
+}
