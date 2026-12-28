@@ -26,9 +26,9 @@
       (choose)="choose.emit($event.id)"
     >
       <ng-template tsCells let-row>
-        <td>{{ profilesOf(row) }}</td>
-        <td>{{ branchesOf(row) }}</td>
-        <td>
+        <td role="cell">{{ profilesOf(row) }}</td>
+        <td role="cell">{{ branchesOf(row) }}</td>
+        <td role="cell">
           @if (statusOf(row.status); as status) {
             <ts-badge [tone]="status.tone">{{ status.label }}</ts-badge>
           }

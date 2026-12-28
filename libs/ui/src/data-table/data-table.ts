@@ -24,6 +24,9 @@ export class TableCells {}
 /**
  * Lista con una fila elegida, como la de Usuarios. La primera celda es un botón con el nombre: se
  * elige con el ratón en cualquier parte de la fila, o con Tab, flechas y Enter.
+ *
+ * Si la lista queda angosta, cada fila pasa a ficha: nombre y última celda arriba, lo demás debajo. Los
+ * `role` hacen que el lector de pantalla la siga leyendo como tabla; las celdas llevan `role="cell"`.
  */
 @Component({
   selector: 'ts-data-table',
