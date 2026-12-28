@@ -3,24 +3,20 @@ import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Assignment,
-  ConflictProblem,
   UserDetail as ApiUserDetail,
   ProfilesService,
   UsersService,
-  ValidationProblem,
 } from '@techstore/api-client';
-import { failureOf, problemOf } from '@techstore/auth';
-import { firstValueFrom, Observable, Subscription } from 'rxjs';
+import { attempt, failureOf, Outcome } from '@techstore/auth';
+import { Subscription } from 'rxjs';
 import {
   AssignmentDraft,
   CreatedUser,
   DetailState,
   ListState,
   NewUser,
-  Outcome,
   ProfileOption,
   ProfilesPreview,
-  Rejection,
   UserData,
   UserDetail,
 } from '../models';
@@ -28,6 +24,8 @@ import {
 export const PAGE_SIZE = 12;
 /** Lo que espera la búsqueda a que la persona deje de escribir. */
 const TYPING_MS = 300;
+/** El usuario repetido llega como 409, pero se corrige en su campo. */
+const CONFLICTS = { USERNAME_TAKEN: 'username' };
 
 /**
  * Usuarios: la lista con primero quien necesita atención, la ficha de quien se elige y los cambios
@@ -127,6 +125,7 @@ export class UsuariosStore {
         email: user.email,
         assignment: toAssignment(user.assignment),
       }),
+      CONFLICTS,
     );
     if (outcome.ok) {
       this.load();
@@ -202,37 +201,5 @@ function toAssignment(draft: AssignmentDraft): Assignment {
     profileId: draft.profileId,
     allBranches: draft.allBranches,
     branchIds: (draft.allBranches ? [] : [...draft.branchIds]) as unknown as Set<string>,
-  };
-}
-
-async function attempt<T>(request: Observable<T>): Promise<Outcome<T>> {
-  try {
-    return { ok: true, value: await firstValueFrom(request) };
-  } catch (error: unknown) {
-    return { ok: false, rejection: rejectionOf(error) };
-  }
-}
-
-export function rejectionOf(error: unknown): Rejection {
-  const failure = failureOf(error);
-  const problem = problemOf(error);
-  if (!problem) {
-    return { fields: {}, failure };
-  }
-  const fields: Record<string, string> = {};
-  for (const { field, code } of (problem as ValidationProblem).errors ?? []) {
-    fields[field] = code;
-  }
-  // El usuario repetido llega como 409, pero se corrige en su campo
-  if (problem.code === 'USERNAME_TAKEN') {
-    fields['username'] = problem.code;
-  }
-  const { changedBy, changedAt } = problem as ConflictProblem;
-  return {
-    fields,
-    code: Object.keys(fields).length > 0 ? undefined : problem.code,
-    changedBy,
-    changedAt,
-    failure,
   };
 }

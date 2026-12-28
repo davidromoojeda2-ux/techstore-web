@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import texts from '@techstore/i18n';
-import { Button } from '@techstore/ui';
+import { Button, fill, listOf } from '@techstore/ui';
 import { UserDetail } from '../models';
-import { fill, listOf, whenOf } from './rules';
+import { whenOf } from './rules';
 
 /** Lo que se ve de una cuenta en la ficha: entrada, perfiles con sus sucursales y módulos (FR-019). */
 @Component({

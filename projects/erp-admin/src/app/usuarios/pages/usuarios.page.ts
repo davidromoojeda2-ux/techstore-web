@@ -6,23 +6,23 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { Access, HasPermission } from '@techstore/auth';
+import { Access, HasPermission, Outcome, Rejection } from '@techstore/auth';
 import texts from '@techstore/i18n';
-import { Button, Dialog, FieldControl, FilterBar, FormField, PageHeader } from '@techstore/ui';
-import { PAGE_SIZE, UsuariosStore } from '../data/usuarios.store';
 import {
-  AssignmentDraft,
-  CreatedUser,
-  NewUser,
-  ProfilesPreview,
-  Ref,
-  Rejection,
-  UserData,
-} from '../models';
+  Button,
+  Dialog,
+  FieldControl,
+  FilterBar,
+  FormField,
+  PageHeader,
+  fill,
+  timeOf,
+} from '@techstore/ui';
+import { PAGE_SIZE, UsuariosStore } from '../data/usuarios.store';
+import { AssignmentDraft, CreatedUser, NewUser, ProfilesPreview, Ref, UserData } from '../models';
 import { AssignProfilesForm } from '../ui/assign-profiles-form';
 import { CreateUserForm } from '../ui/create-user-form';
 import { CreatedPassword } from '../ui/created-password';
-import { fill, timeOf } from '../ui/rules';
 import { UserDataForm } from '../ui/user-data-form';
 import { UserList } from '../ui/user-list';
 import { UserPanel } from '../ui/user-panel';
@@ -186,9 +186,7 @@ export class UsuariosPage {
     this.open.set(dialog);
   }
 
-  private async run<T>(
-    save: () => Promise<{ ok: true; value: T } | { ok: false; rejection: Rejection }>,
-  ): Promise<T | null> {
+  private async run<T>(save: () => Promise<Outcome<T>>): Promise<T | null> {
     this.busy.set(true);
     this.rejection.set(null);
     try {

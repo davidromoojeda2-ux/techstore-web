@@ -1,9 +1,8 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideApi, UserDetail, UserPage } from '@techstore/api-client';
 import { vi } from 'vitest';
-import { rejectionOf, UsuariosStore } from './usuarios.store';
+import { UsuariosStore } from './usuarios.store';
 
 const MIRAFLORES = '01940000-0000-7000-8000-000000000101';
 const CAJERO = '01940000-0000-7000-8000-000000000201';
@@ -149,32 +148,23 @@ describe('UsuariosStore', () => {
     ]);
     expect(store.profiles()).toEqual([{ id: CAJERO, name: 'Cajero' }]);
   });
-});
 
-describe('rejectionOf', () => {
-  function problem(status: number, body: object) {
-    return new HttpErrorResponse({ status, error: body });
-  }
-
-  it('el usuario ocupado se corrige en su campo', () => {
-    const rejection = rejectionOf(problem(409, { code: 'USERNAME_TAKEN', traceId: 't' }));
-    expect(rejection.fields).toEqual({ username: 'USERNAME_TAKEN' });
-    expect(rejection.code).toBeUndefined();
-  });
-
-  it('un conflicto de versión dice quién y cuándo', () => {
-    const rejection = rejectionOf(
-      problem(409, {
-        code: 'USER_VERSION_CONFLICT',
-        traceId: 't',
-        changedBy: 'Ana Torres',
-        changedAt: '2026-12-22T15:04:00Z',
-      }),
+  it('CU-19-E21 el usuario ocupado se corrige en su campo', async () => {
+    const saving = store.create(
+      {
+        displayName: 'José Ramos',
+        username: 'JRamos',
+        email: null,
+        assignment: { profileId: CAJERO, allBranches: false, branchIds: [MIRAFLORES] },
+      },
+      'clave',
     );
-    expect(rejection).toMatchObject({
-      fields: {},
-      code: 'USER_VERSION_CONFLICT',
-      changedBy: 'Ana Torres',
+    http
+      .expectOne({ method: 'POST', url: '/api/users' })
+      .flush({ code: 'USERNAME_TAKEN', traceId: 't' }, { status: 409, statusText: 'Conflict' });
+    expect(await saving).toMatchObject({
+      ok: false,
+      rejection: { fields: { username: 'USERNAME_TAKEN' } },
     });
   });
 });

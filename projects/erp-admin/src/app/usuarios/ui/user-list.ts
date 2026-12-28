@@ -8,9 +8,10 @@ import {
   Paginator,
   TableCells,
   TableColumn,
+  fill,
 } from '@techstore/ui';
 import { ListState, UserRow } from '../models';
-import { branchesOf, fill, statusOf } from './rules';
+import { branchesOf, statusOf } from './rules';
 
 /** La lista de cuentas con su estado, primero quien necesita atención (FR-019). */
 @Component({

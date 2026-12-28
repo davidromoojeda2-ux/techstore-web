@@ -28,4 +28,5 @@ export { Loading } from './state/loading';
 export { Switch } from './switch/switch';
 export { Tabs } from './tabs/tabs';
 export type { TabItem } from './tabs/tabs';
+export { dayOf, fill, listOf, notBlank, timeOf } from './text/text';
 export { TimeRuler } from './time-ruler/time-ruler';

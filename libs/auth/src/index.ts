@@ -3,6 +3,8 @@ export { Browser } from './browser';
 export { failureOf, problemOf } from './failure';
 export type { Failure } from './failure';
 export { HasPermission } from './has-permission';
+export { attempt, rejectionOf } from './outcome';
+export type { FieldConflicts, Outcome, Rejection } from './outcome';
 export { deniedGuard, moduleGuard, permissionGuard } from './permission-guard';
 export { provideSession } from './provide-session';
 export { Session } from './session';
