@@ -47,15 +47,17 @@
   [wide]="true"
   (closed)="close()"
 >
-  <erp-create-user-form
-    [profiles]="store.profiles()"
-    [branches]="branches()"
-    [serverErrors]="fieldErrors()"
-    [problem]="problem()"
-    [busy]="saving.busy()"
-    (submitted)="create($event)"
-    (cancelled)="close()"
-  />
+  @if (open() === 'create') {
+    <erp-create-user-form
+      [profiles]="store.profiles()"
+      [branches]="branches()"
+      [serverErrors]="fieldErrors()"
+      [problem]="problem()"
+      [busy]="saving.busy()"
+      (submitted)="create($event)"
+      (cancelled)="close()"
+    />
+  }
 </ts-dialog>
 
 <ts-dialog [heading]="createdHeading()" [open]="open() === 'created'" (closed)="close()">
@@ -65,15 +67,28 @@
 </ts-dialog>
 
 @if (selected(); as user) {
+  <ng-template #outdatedNotice>
+    @if (outdated(); as text) {
+      <ts-banner tone="failure">
+        {{ text }}
+        <button #loadButton ts-button variant="secondary" bannerAction (click)="reload(user.id)">
+          {{ loadTheirs }}
+        </button>
+      </ts-banner>
+    }
+  </ng-template>
   <ts-dialog [heading]="dataHeading()" [open]="open() === 'data'" (closed)="close()">
-    <erp-user-data-form
-      [user]="user"
-      [serverErrors]="fieldErrors()"
-      [problem]="problem()"
-      [busy]="saving.busy()"
-      (submitted)="saveData($event)"
-      (cancelled)="close()"
-    />
+    @if (open() === 'data') {
+      <ng-container [ngTemplateOutlet]="outdatedNotice" />
+      <erp-user-data-form
+        [user]="user"
+        [serverErrors]="fieldErrors()"
+        [problem]="problem()"
+        [busy]="saving.busy()"
+        (submitted)="saveData($event)"
+        (cancelled)="close()"
+      />
+    }
   </ts-dialog>
 
   <ts-dialog
@@ -82,17 +97,21 @@
     [wide]="true"
     (closed)="close()"
   >
-    <erp-assign-profiles-form
-      [user]="user"
-      [profiles]="store.profiles()"
-      [branches]="branches()"
-      [preview]="preview()"
-      [serverErrors]="fieldErrors()"
-      [problem]="problem()"
-      [busy]="saving.busy()"
-      (changed)="checkProfiles($event)"
-      (submitted)="saveProfiles($event)"
-      (cancelled)="close()"
-    />
+    @if (open() === 'assign') {
+      <ng-container [ngTemplateOutlet]="outdatedNotice" />
+      <erp-assign-profiles-form
+        [user]="user"
+        [profiles]="store.profiles()"
+        [branches]="branches()"
+        [preview]="preview()"
+        [blocked]="blocked()"
+        [serverErrors]="fieldErrors()"
+        [problem]="problem()"
+        [busy]="saving.busy()"
+        (changed)="checkProfiles($event)"
+        (submitted)="saveProfiles($event)"
+        (cancelled)="close()"
+      />
+    }
   </ts-dialog>
 }

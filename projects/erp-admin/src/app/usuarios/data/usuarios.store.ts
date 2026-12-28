@@ -144,17 +144,16 @@ export class UsuariosStore {
     );
   }
 
-  async preview(assignments: readonly AssignmentDraft[]): Promise<ProfilesPreview | undefined> {
+  async preview(assignments: readonly AssignmentDraft[]): Promise<Outcome<ProfilesPreview>> {
     const current = this.detailState();
     if (current.status !== 'ready') {
-      return undefined;
+      throw new Error('Sin ficha abierta');
     }
-    const outcome = await attempt(
+    return attempt(
       this.users.previewUserProfiles(current.user.id, {
         assignments: assignments.map(toAssignment),
       }),
     );
-    return outcome.ok ? outcome.value : undefined;
   }
 
   async replaceProfiles(
