@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--espacio-3) var(--espacio-4);
   min-height: 64px;
-  padding: var(--espacio-1) var(--espacio-2) var(--espacio-1)
+  padding: calc(var(--espacio-3) / 2) var(--espacio-2) calc(var(--espacio-3) / 2)
     calc(var(--espacio-6) + var(--espacio-1));
   border-radius: var(--radio-riel);
   background: var(--grafito);
