@@ -11,7 +11,15 @@ import {
 import { Router, RouterOutlet } from '@angular/router';
 import { Access, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
-import { Button, EmptyState, ErrorState, Loading, MenuItem, SideMenu } from '@techstore/ui';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  Loading,
+  MenuItem,
+  SideMenu,
+  Toaster,
+} from '@techstore/ui';
 import { MODULES } from './modules';
 
 const HOME: MenuItem = { icon: 'home', label: texts.menu.home, link: '/' };
@@ -22,7 +30,7 @@ const HOME: MenuItem = { icon: 'home', label: texts.menu.home, link: '/' };
  */
 @Component({
   selector: 'erp-shell',
-  imports: [Button, EmptyState, ErrorState, Loading, RouterOutlet, SideMenu],
+  imports: [Button, EmptyState, ErrorState, Loading, RouterOutlet, SideMenu, Toaster],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

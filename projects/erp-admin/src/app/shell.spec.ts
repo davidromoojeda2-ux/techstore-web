@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { Access, Browser, HasPermission, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
+import { Toasts } from '@techstore/ui';
 import { firstValueFrom, Subject } from 'rxjs';
 import { appConfig } from './app.config';
 import { ErpModule, MODULES, moduleRoutes } from './modules';
@@ -318,6 +319,20 @@ describe('marco del ERP', () => {
     expect(menu()).toEqual([texts.menu.home]);
     expect(main().querySelector('[role=status]')?.textContent).toBe(texts.session.closing);
     expect(document.activeElement).toBe(main());
+    http.expectOne('/api/logout').flush({ endSessionUrl: '/x' });
+  });
+
+  it('RNF-30 el aviso de resultado sigue al cambiar de pantalla y sale al cerrar la sesión', async () => {
+    await open('/catalogo');
+    TestBed.inject(Toasts).show('Precio de Funda MagSafe guardado.');
+    void harness.navigateByUrl('/inventario');
+    await settle();
+    const toaster = () => root().querySelector('ts-toaster');
+    expect(toaster()?.textContent).toContain('Precio de Funda MagSafe guardado.');
+    TestBed.inject(Session).close();
+    await settle();
+    expect(toaster()).toBeNull();
+    expect(root().textContent).not.toContain('Funda MagSafe');
     http.expectOne('/api/logout').flush({ endSessionUrl: '/x' });
   });
 
