@@ -1,16 +1,11 @@
 @let state = store.state();
-<header>
-  <h1 #title tabindex="-1">
-    @if (state.status === 'ready') {
-      {{ texts.home.greeting }} {{ state.name }}
-    } @else {
-      {{ texts.home.title }}
-    }
-  </h1>
+<ts-page-header
+  [heading]="state.status === 'ready' ? texts.home.greeting + ' ' + state.name : texts.home.title"
+>
   <button ts-button variant="secondary" (click)="session.close()">
     {{ texts.session.close }}
   </button>
-</header>
+</ts-page-header>
 <section>
   @switch (state.status) {
     @case ('loading') {

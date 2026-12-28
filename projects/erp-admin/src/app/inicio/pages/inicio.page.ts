@@ -1,19 +1,19 @@
-import { Component, effect, ElementRef, inject, untracked, viewChild } from '@angular/core';
+import { Component, effect, inject, untracked, viewChild } from '@angular/core';
 import { Access, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
-import { Button, ErrorState, Loading } from '@techstore/ui';
+import { Button, ErrorState, Loading, PageHeader } from '@techstore/ui';
 import { InicioStore } from '../data/inicio.store';
 import { BranchList } from '../ui/branch-list';
 
 @Component({
   selector: 'erp-inicio-page',
-  imports: [BranchList, Button, ErrorState, Loading],
+  imports: [BranchList, Button, ErrorState, Loading, PageHeader],
   providers: [InicioStore],
   templateUrl: './inicio.page.html',
   styleUrl: './inicio.page.scss',
 })
 export class InicioPage {
-  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly header = viewChild.required(PageHeader);
 
   protected readonly store = inject(InicioStore);
   protected readonly session = inject(Session);
@@ -31,6 +31,6 @@ export class InicioPage {
   protected retry(): void {
     this.store.load();
     // El botón pulsado desaparece: sin esto el teclado volvería al principio de la página
-    this.title().nativeElement.focus();
+    this.header().focus();
   }
 }
