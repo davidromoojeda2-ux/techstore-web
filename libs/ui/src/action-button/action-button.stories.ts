@@ -18,6 +18,12 @@ export const Esperando: StoryObj = {
       '<button ts-action-button busyLabel="Guardando" [busy]="true">Guardar perfiles</button>',
   }),
 };
+export const Cobra: StoryObj = {
+  render: () => ({
+    template:
+      '<button ts-action-button variant="pay" busyLabel="Cobrando">Cobrar S/ 3,499.00</button>',
+  }),
+};
 export const Peligro: StoryObj = {
   render: () => ({
     template:

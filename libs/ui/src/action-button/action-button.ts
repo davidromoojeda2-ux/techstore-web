@@ -16,11 +16,13 @@ import { booleanAttribute, Component, input } from '@angular/core';
     '[disabled]': 'busy() || disabled()',
     '[attr.aria-busy]': 'busy() || null',
     '[class.secondary]': "variant() === 'secondary'",
+    '[class.pay]': "variant() === 'pay'",
     '[class.danger]': "variant() === 'danger'",
   },
 })
 export class ActionButton {
-  readonly variant = input<'primary' | 'secondary' | 'danger'>('primary');
+  /** `pay` (verde) solo para lo que cobra, paga o entrega dinero (docs/04). */
+  readonly variant = input<'primary' | 'secondary' | 'pay' | 'danger'>('primary');
   readonly type = input<'button' | 'submit'>('button');
   readonly busy = input(false, { transform: booleanAttribute });
   readonly busyLabel = input.required<string>();

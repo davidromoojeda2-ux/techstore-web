@@ -35,4 +35,16 @@ describe('ActionButton', () => {
     button.click();
     expect(fixture.componentInstance.clicks).toBe(1);
   });
+
+  it.each([
+    ['primary', ''],
+    ['pay', 'pay'],
+    ['danger', 'danger'],
+  ] as const)('la variante %s se distingue de las demás', async (variant, expected) => {
+    const fixture = TestBed.createComponent(ActionButton);
+    fixture.componentRef.setInput('busyLabel', 'Guardando');
+    fixture.componentRef.setInput('variant', variant);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).className).toBe(expected);
+  });
 });
