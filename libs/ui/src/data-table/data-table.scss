@@ -62,15 +62,15 @@ ts-data-table {
 
   .chosen > * {
     border-color: transparent;
-    background: var(--antiestatica);
+    background: var(--etiqueta-suave);
   }
 
   .chosen > :first-child {
-    border-radius: var(--radio-dibujo) 0 0 var(--radio-dibujo);
+    border-radius: var(--radio-fila) 0 0 var(--radio-fila);
   }
 
   .chosen > :last-child {
-    border-radius: 0 var(--radio-dibujo) var(--radio-dibujo) 0;
+    border-radius: 0 var(--radio-fila) var(--radio-fila) 0;
   }
 
   .muted {

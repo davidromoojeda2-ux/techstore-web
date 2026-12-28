@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
-import { EmptyState, Icon } from '@techstore/ui';
+import { EmptyState, RowIcon } from '@techstore/ui';
 import texts from '@techstore/i18n';
 
 /** Sucursales de la persona, o a quién avisar si todavía no tiene ninguna (H1-E6). */
 @Component({
   selector: 'erp-branch-list',
-  imports: [EmptyState, Icon],
+  imports: [EmptyState, RowIcon],
   templateUrl: './branch-list.html',
   styleUrl: './branch-list.scss',
 })
