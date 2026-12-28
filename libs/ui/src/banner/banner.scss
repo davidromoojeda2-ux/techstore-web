@@ -2,6 +2,9 @@
 :host {
   display: flex;
   flex-wrap: wrap;
+
+  // En una ventana larga se desplaza la ventana; el aviso no se encoge
+  flex-shrink: 0;
   align-items: center;
   gap: var(--espacio-3) var(--espacio-4);
   min-height: 56px;

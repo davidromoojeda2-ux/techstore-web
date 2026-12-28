@@ -1,4 +1,5 @@
 import { AbstractControl, ValidatorFn, Validators } from '@angular/forms';
+import { Rejection } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { BadgeTone, dayOf, fill, listOf, notBlank, timeOf } from '@techstore/ui';
 import { AssignedProfile, UserStatus } from '../models';
@@ -12,6 +13,22 @@ export const RULES = {
 } satisfies Record<string, ValidatorFn[]>;
 
 const errors = texts.users.errors;
+
+/** Quién guardó antes y a qué hora, si por eso no se guardó (FR-030). */
+export function outdatedBy(rejection: Rejection | null): string | null {
+  return rejection?.code === 'USER_VERSION_CONFLICT'
+    ? fill(errors.USER_VERSION_CONFLICT, {
+        name: rejection.changedBy ?? texts.failures.system,
+        time: rejection.changedAt ? timeOf(rejection.changedAt) : '',
+      })
+    : null;
+}
+
+/** Por qué no se podrían guardar esos perfiles, según la vista previa; nada si solo falló la consulta. */
+export function blockedBy({ fields }: Rejection): string | null {
+  const code = Object.values(fields).find((value) => value in errors);
+  return code ? errors[code as keyof typeof errors] : null;
+}
 
 /** El texto del error de un campo: primero lo que dijo el servidor, después lo de la pantalla. */
 export function messageFor(

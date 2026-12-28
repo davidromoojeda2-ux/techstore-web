@@ -39,6 +39,13 @@ function toModule({ code, name, actions, own = {}, ...extra }: ModuleData): Cata
 /** Los que aún no existen llegan igual por el catálogo. */
 export const CATALOG: Catalog = {
   modules: (data.modules as readonly ModuleData[]).map(toModule),
+  incompatiblePairs: [
+    {
+      first: 'purchasing:create',
+      second: 'purchasing:approve',
+      label: data.pair,
+    },
+  ],
 };
 
 export const EVERY = CATALOG.modules.flatMap((module) => module.permissions.map((p) => p.code));

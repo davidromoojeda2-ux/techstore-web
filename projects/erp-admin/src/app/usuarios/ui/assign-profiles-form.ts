@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import texts from '@techstore/i18n';
-import { ActionButton, Button, FieldControl, FormField, fill, listOf } from '@techstore/ui';
+import { ActionButton, Banner, Button, FieldControl, FormField, fill, listOf } from '@techstore/ui';
 import { AssignmentDraft, ProfileOption, ProfilesPreview, Ref, UserDetail } from '../models';
 import { BranchPicker } from './branch-picker';
 import { messageFor, RULES } from './rules';
@@ -26,7 +26,15 @@ interface Row extends AssignmentDraft {
  */
 @Component({
   selector: 'erp-assign-profiles-form',
-  imports: [ReactiveFormsModule, FormField, FieldControl, BranchPicker, ActionButton, Button],
+  imports: [
+    Banner,
+    ReactiveFormsModule,
+    FormField,
+    FieldControl,
+    BranchPicker,
+    ActionButton,
+    Button,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assign-profiles-form.html',
   styleUrls: ['./forms.scss', './assign-profiles-form.scss'],
@@ -37,6 +45,8 @@ export class AssignProfilesForm implements OnInit {
   readonly branches = input.required<readonly Ref[]>();
   /** `undefined` mientras se revisa. */
   readonly preview = input<ProfilesPreview | null | undefined>(null);
+  /** Por qué no se podrían guardar: mientras lo diga, no se envía. */
+  readonly blocked = input<string | null>(null);
   readonly serverErrors = input<Readonly<Record<string, string>>>({});
   readonly problem = input<string | null>(null);
   readonly busy = input(false);
@@ -166,7 +176,7 @@ export class AssignProfilesForm implements OnInit {
 
   protected submit(): void {
     this.tried.set(true);
-    if (this.reason.invalid) {
+    if (this.reason.invalid || this.blocked()) {
       return;
     }
     this.submitted.emit({

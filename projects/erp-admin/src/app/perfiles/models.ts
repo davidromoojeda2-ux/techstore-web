@@ -29,9 +29,17 @@ export interface CatalogModule extends MenuModule {
   readonly limits: readonly LimitName[];
 }
 
+/** Dos permisos que no conviene juntar: `label` completa «la misma persona podrá…» (RN-26). */
+interface IncompatiblePair {
+  readonly first: string;
+  readonly second: string;
+  readonly label: string;
+}
+
 /** Solo lo que la tienda contrató y ya existe (specs/008, RF-LIC-01-E14). */
 export interface Catalog {
   readonly modules: readonly CatalogModule[];
+  readonly incompatiblePairs: readonly IncompatiblePair[];
 }
 
 interface BlockedAction {
@@ -58,6 +66,7 @@ export interface Profile extends Ref, ProfileContent {
   readonly blockedActions: readonly BlockedAction[];
   readonly grantablePermissions: readonly string[];
   readonly grantableLimits: Limits;
+  readonly lastChange?: { readonly byName: string; readonly at: string } | null;
 }
 
 /** El perfil con la versión que vio la persona: cada cambio la envía (FR-030). */
@@ -80,6 +89,8 @@ export interface ProfilePreview {
   readonly modules: readonly MenuModule[];
   readonly affectedUsers: readonly Ref[];
   readonly usersNeedingCode: readonly Ref[];
+  /** El `label` de cada par incompatible. */
+  readonly warnings: readonly string[];
 }
 
 export interface NewProfile {

@@ -1,14 +1,20 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   signal,
   viewChild,
 } from '@angular/core';
 import { Access, HasPermission, Saving } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import {
+  Banner,
   Button,
   Dialog,
   FieldControl,
@@ -16,13 +22,13 @@ import {
   FormField,
   PageHeader,
   fill,
-  timeOf,
 } from '@techstore/ui';
 import { PAGE_SIZE, UsuariosStore } from '../data/usuarios.store';
 import { AssignmentDraft, CreatedUser, NewUser, ProfilesPreview, Ref, UserData } from '../models';
 import { AssignProfilesForm } from '../ui/assign-profiles-form';
 import { CreateUserForm } from '../ui/create-user-form';
 import { CreatedPassword } from '../ui/created-password';
+import { blockedBy, outdatedBy } from '../ui/rules';
 import { UserDataForm } from '../ui/user-data-form';
 import { UserList } from '../ui/user-list';
 import { UserPanel } from '../ui/user-panel';
@@ -37,6 +43,8 @@ type Open = 'none' | 'create' | 'created' | 'data' | 'assign';
 @Component({
   selector: 'erp-usuarios-page',
   imports: [
+    NgTemplateOutlet,
+    Banner,
     HasPermission,
     PageHeader,
     FilterBar,
@@ -58,7 +66,12 @@ type Open = 'none' | 'create' | 'created' | 'data' | 'assign';
 })
 export class UsuariosPage {
   private readonly header = viewChild.required(PageHeader);
+  private readonly loadButton = viewChild<unknown, ElementRef<HTMLElement>>('loadButton', {
+    read: ElementRef,
+  });
   private readonly access = inject(Access);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly store = inject(UsuariosStore);
   protected readonly texts = texts.users;
@@ -75,6 +88,8 @@ export class UsuariosPage {
   protected readonly saving = new Saving();
   protected readonly created = signal<CreatedUser | null>(null);
   protected readonly preview = signal<ProfilesPreview | null | undefined>(null);
+  /** Por qué el servidor no aceptaría los perfiles elegidos (CU-19-E27, CU-19-E28). */
+  protected readonly blocked = signal<string | null>(null);
   /** La misma en cada intento del mismo formulario: un reintento nunca duplica (CU-19-E22). */
   private creationKey = crypto.randomUUID();
   private previewing = 0;
@@ -94,19 +109,17 @@ export class UsuariosPage {
     fill(this.texts.assignDialog.heading, { name: this.selected()?.displayName ?? '' }),
   );
 
+  /** Quién guardó antes esta cuenta: la ventana ofrece cargar su versión (CU-19-E31). */
+  protected readonly outdated = computed(() => outdatedBy(this.saving.rejection()));
+  protected readonly loadTheirs = texts.failures.loadTheirs;
+
   /** Lo que no es de un campo, en palabras de la tienda; el código del servidor no se muestra. */
   protected readonly problem = computed(() => {
     const rejection = this.saving.rejection();
-    if (!rejection || Object.keys(rejection.fields).length > 0) {
+    if (!rejection || this.outdated() || Object.keys(rejection.fields).length > 0) {
       return null;
     }
     const errors = this.texts.errors;
-    if (rejection.code === 'USER_VERSION_CONFLICT') {
-      return fill(errors.USER_VERSION_CONFLICT, {
-        name: rejection.changedBy ?? '',
-        time: rejection.changedAt ? timeOf(rejection.changedAt) : '',
-      });
-    }
     if (rejection.code && rejection.code in errors) {
       return errors[rejection.code as keyof typeof errors];
     }
@@ -127,6 +140,15 @@ export class UsuariosPage {
     this.header().focus();
   }
 
+  /** Cierra la ventana y muestra la cuenta como la dejó la otra persona. */
+  protected reload(userId: string): void {
+    this.close();
+    this.store.choose(userId);
+    this.store.load();
+    // Mientras la ventana se ve, nada de fuera puede recibir el foco
+    afterNextRender(() => this.header().focus(), { injector: this.injector });
+  }
+
   protected openCreate(): void {
     this.creationKey = crypto.randomUUID();
     this.show('create');
@@ -141,7 +163,11 @@ export class UsuariosPage {
     this.show('assign');
   }
 
+  /** Mientras guarda no se cierra: la respuesta caería en la ficha de otra persona. */
   protected close(): void {
+    if (this.saving.busy()) {
+      return;
+    }
     this.open.set('none');
     this.saving.clear();
     this.created.set(null);
@@ -158,16 +184,24 @@ export class UsuariosPage {
   protected async saveData(data: UserData): Promise<void> {
     if (await this.saving.run(() => this.store.updateData(data))) {
       this.close();
+    } else {
+      this.showConflict();
     }
   }
 
   protected async checkProfiles(assignments: readonly AssignmentDraft[]): Promise<void> {
     const ask = ++this.previewing;
+    // Lo que se rechazó ya no es lo elegido; un choque sigue hasta cargar la otra versión
+    if (!this.outdated()) {
+      this.saving.clear();
+    }
     this.preview.set(undefined);
-    const preview = await this.store.preview(assignments);
+    this.blocked.set(null);
+    const outcome = await this.store.preview(assignments);
     // Solo la última revisión cuenta: una anterior pudo llegar después
     if (ask === this.previewing) {
-      this.preview.set(preview ?? null);
+      this.preview.set(outcome.ok ? outcome.value : null);
+      this.blocked.set(outcome.ok ? null : blockedBy(outcome.rejection));
     }
   }
 
@@ -179,6 +213,15 @@ export class UsuariosPage {
       await this.saving.run(() => this.store.replaceProfiles(change.assignments, change.reason))
     ) {
       this.close();
+    } else {
+      this.showConflict();
+    }
+  }
+
+  /** El aviso va arriba y la ventana es larga: el foco la lleva hasta él. */
+  private showConflict(): void {
+    if (this.outdated() && !this.destroyRef.destroyed) {
+      afterNextRender(() => this.loadButton()?.nativeElement.focus(), { injector: this.injector });
     }
   }
 
