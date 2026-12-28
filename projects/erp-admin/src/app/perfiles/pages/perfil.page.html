@@ -61,6 +61,7 @@
         {{ texts.editor.discard }}
       </button>
       <button
+        #reviewButton
         ts-action-button
         [busyLabel]="texts.editor.reviewing"
         [busy]="saving.busy() && !preview()"
@@ -73,7 +74,7 @@
     </footer>
   }
 
-  <ts-dialog wide [heading]="reviewHeading()" [open]="preview() !== null" (closed)="closeReview()">
+  <ts-dialog wide [heading]="reviewHeading()" [open]="preview() !== null" (closed)="cancelReview()">
     @if (preview(); as changes) {
       <erp-reason-form
         [example]="texts.reviewDialog.example"
@@ -83,7 +84,7 @@
         [rejected]="!!saving.rejection()?.fields?.['reason']"
         [problem]="problem()"
         (submitted)="save(draft, $event)"
-        (cancelled)="closeReview()"
+        (cancelled)="cancelReview()"
       >
         <erp-review-changes [preview]="changes" [catalog]="draft.catalog" />
       </erp-reason-form>

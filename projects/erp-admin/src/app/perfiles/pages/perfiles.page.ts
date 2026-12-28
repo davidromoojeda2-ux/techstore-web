@@ -16,6 +16,7 @@ import { ProfileList } from '../ui/profile-list';
 import { problemOf } from '../ui/rules';
 import { CreateProfileDialog } from './create-profile-dialog';
 import { DeactivateProfileDialog } from './deactivate-profile-dialog';
+import { focusOnArrival } from './focus-on-arrival';
 
 /**
  * Perfiles y permisos (CU-19 historia 2): todos los perfiles, con su interruptor. El servidor decide
@@ -61,6 +62,7 @@ export class PerfilesPage {
 
   constructor() {
     this.store.load();
+    focusOnArrival(this.header);
   }
 
   protected retry(): void {

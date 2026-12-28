@@ -119,6 +119,16 @@ describe('Perfiles y permisos, la lista', () => {
     expect(TestBed.inject(Router).url).toBe('/perfiles/nuevo');
   });
 
+  it('al abrir un perfil, el teclado sigue desde su título', async () => {
+    const screen = await render();
+    const name = screen.button('Jefe de tienda');
+    name.focus();
+    name.click();
+    await screen.settle();
+    expect(TestBed.inject(Router).url).toBe(`/perfiles/${JEFE.id}`);
+    expect(document.activeElement?.tagName).toBe('H1');
+  });
+
   it('CU-19-E17 apagar nombra a quienes lo usan y no cambia hasta guardar con motivo', async () => {
     const screen = await render();
     await screen.flip('Jefe de tienda activo');
@@ -213,6 +223,17 @@ describe('Perfiles y permisos, un perfil', () => {
     expect(screen.host().textContent).toContain('Cambios guardados');
     expect(screen.toggle('Editar').checked).toBe(true);
     expect(screen.refreshes()).toBe(1);
+  });
+
+  it('cancelar la revisión devuelve el teclado a su botón', async () => {
+    const screen = await render();
+    await screen.flip('Editar');
+    screen.button('Revisar cambios').focus();
+    await screen.press('Revisar cambios');
+    await screen.reply('POST', `${URL}/preview`, PREVIEW);
+    await screen.press('Cancelar');
+    expect(screen.dialog()).toBeNull();
+    expect(document.activeElement).toBe(screen.button('Revisar cambios'));
   });
 
   it('CU-19-E15 descartar deja todo como estaba, sin llamar al servidor', async () => {

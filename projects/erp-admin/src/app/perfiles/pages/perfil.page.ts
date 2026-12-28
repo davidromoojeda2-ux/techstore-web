@@ -4,6 +4,7 @@ import {
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
   Injector,
   input,
@@ -36,6 +37,7 @@ import { ReviewChanges } from '../ui/review-changes';
 import { problemOf, usersOf } from '../ui/rules';
 import { CreateProfileDialog } from './create-profile-dialog';
 import { DeactivateProfileDialog } from './deactivate-profile-dialog';
+import { focusOnArrival } from './focus-on-arrival';
 
 /**
  * Un perfil, un módulo a la vez (CU-19-E11 a E16). Los cambios viven en el borrador hasta guardarlos
@@ -69,6 +71,9 @@ import { DeactivateProfileDialog } from './deactivate-profile-dialog';
 export class PerfilPage {
   private readonly header = viewChild.required(PageHeader);
   private readonly editor = viewChild(ModuleEditor);
+  private readonly reviewButton = viewChild<unknown, ElementRef<HTMLElement>>('reviewButton', {
+    read: ElementRef,
+  });
   private readonly access = inject(Access);
   private readonly injector = inject(Injector);
 
@@ -131,6 +136,7 @@ export class PerfilPage {
 
   constructor() {
     effect(() => this.store.open(this.profileId()));
+    focusOnArrival(this.header);
   }
 
   protected retry(): void {
@@ -158,7 +164,13 @@ export class PerfilPage {
     );
   }
 
-  protected closeReview(): void {
+  /** Mientras revisaba, el botón estuvo apagado y perdió el foco: la ventana no puede devolvérselo. */
+  protected cancelReview(): void {
+    this.closeReview();
+    afterNextRender(() => this.reviewButton()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  private closeReview(): void {
     this.preview.set(null);
     this.saving.clear();
   }
