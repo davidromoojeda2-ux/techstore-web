@@ -48,6 +48,20 @@ describe('Dialog', () => {
     expect(dialog.open).toBe(false);
   });
 
+  it('si el navegador la cierra con otro Esc, vuelve a abrirse mientras siga pedida', async () => {
+    const { fixture, dialog } = await render();
+    fixture.componentInstance.open.set(true);
+    await fixture.whenStable();
+    dialog.close();
+    dialog.dispatchEvent(new Event('close'));
+    expect(dialog.open).toBe(true);
+
+    fixture.componentInstance.open.set(false);
+    await fixture.whenStable();
+    dialog.dispatchEvent(new Event('close'));
+    expect(dialog.open).toBe(false);
+  });
+
   it('Esc pide cerrar y no la cierra por su cuenta', async () => {
     const { fixture, dialog } = await render();
     fixture.componentInstance.open.set(true);

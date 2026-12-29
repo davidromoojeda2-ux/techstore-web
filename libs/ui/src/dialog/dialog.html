@@ -3,6 +3,7 @@
   [class.wide]="wide()"
   [attr.aria-labelledby]="headingId"
   (cancel)="onCancel($event)"
+  (close)="onClose()"
 >
   @if (open()) {
     <h2 [id]="headingId">{{ heading() }}</h2>
