@@ -3,7 +3,7 @@
     <ts-banner tone="failure">{{ text }}</ts-banner>
   }
   <ng-content />
-  <ts-form-field [label]="texts.reason" [error]="error()">
+  <ts-form-field [label]="label()" [error]="error()">
     <textarea
       #field
       tsControl
@@ -21,12 +21,12 @@
       [variant]="variant()"
       [busy]="busy()"
       [busyLabel]="busyLabel()"
-      [incomplete]="missing()"
+      [incomplete]="missing() || pending()"
     >
       {{ submitLabel() }}
     </button>
     <button ts-button variant="secondary" [disabled]="busy()" (click)="cancelled.emit()">
-      {{ texts.cancel }}
+      {{ cancelLabel() }}
     </button>
   </div>
 </form>
