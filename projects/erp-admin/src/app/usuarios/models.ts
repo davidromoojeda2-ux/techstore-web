@@ -49,14 +49,30 @@ export type UserAction =
   | 'REACTIVATE'
   | 'VIEW_HISTORY';
 
+/** Hasta cuándo no puede entrar por fallar su contraseña o su código (FR-023). */
+export interface Lock {
+  readonly since: string;
+  readonly until: string;
+}
+
+export interface OpenSession {
+  readonly channel: 'WEB' | 'APP';
+  readonly client: string;
+  readonly startedAt: string;
+}
+
+/** Sin `user:view` tampoco llegan el bloqueo, el celular ni las sesiones (FR-034). */
 export interface UserDetail extends UserRow {
   readonly email?: string | null;
   readonly phoneConnected?: boolean;
+  readonly lock?: Lock | null;
+  readonly sessions?: readonly OpenSession[];
   readonly modules: readonly { readonly code: string; readonly name: string }[];
   readonly allowedActions: readonly UserAction[];
 }
 
-export interface CreatedUser {
+/** Una cuenta con su contraseña temporal: al crearla, al darle otra o al reactivarla. */
+export interface IssuedPassword {
   readonly user: UserDetail;
   /** Nada si un intento anterior con la misma clave ya creó la cuenta. */
   readonly temporaryPassword: string | null;

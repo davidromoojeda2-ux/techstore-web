@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Badge, SidePanel } from '@techstore/ui';
 
@@ -10,7 +10,9 @@ import { Badge, SidePanel } from '@techstore/ui';
     <button panelActions>Cambiar perfiles</button>
   </ts-side-panel>`,
 })
-class Host {}
+class Host {
+  readonly panel = viewChild.required(SidePanel);
+}
 
 describe('SidePanel y Badge', () => {
   it('pone el estado junto al nombre y las acciones al final', async () => {
@@ -21,6 +23,14 @@ describe('SidePanel y Badge', () => {
     expect(aside.getAttribute('aria-label')).toBe('Usuario elegido');
     expect(host.querySelector('header')?.textContent).toContain('Activo');
     expect(aside.lastElementChild?.textContent).toContain('Cambiar perfiles');
+  });
+
+  it('recibe el teclado en su título si desaparece el botón que lo tenía', async () => {
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    document.body.append(fixture.nativeElement as HTMLElement);
+    fixture.componentInstance.panel().focus();
+    expect(document.activeElement?.textContent).toBe('Jorge Ramos');
   });
 });
 

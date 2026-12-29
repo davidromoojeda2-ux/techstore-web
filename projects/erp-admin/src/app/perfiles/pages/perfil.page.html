@@ -77,7 +77,10 @@
 
   <ts-dialog wide [heading]="reviewHeading()" [open]="preview() !== null" (closed)="cancelReview()">
     @if (preview(); as changes) {
-      <erp-reason-form
+      <ts-reason-form
+        [label]="texts.reason"
+        [missingText]="texts.errors.reason"
+        [cancelLabel]="texts.cancel"
         [example]="texts.reviewDialog.example"
         [submitLabel]="texts.reviewDialog.submit"
         [busyLabel]="texts.reviewDialog.busy"
@@ -88,7 +91,7 @@
         (cancelled)="cancelReview()"
       >
         <erp-review-changes [preview]="changes" [catalog]="draft.catalog" />
-      </erp-reason-form>
+      </ts-reason-form>
     }
   </ts-dialog>
 }

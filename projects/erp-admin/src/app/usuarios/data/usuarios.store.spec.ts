@@ -1,4 +1,8 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideApi, UserDetail, UserPage } from '@techstore/api-client';
 import { vi } from 'vitest';
@@ -165,6 +169,86 @@ describe('UsuariosStore', () => {
     expect(await saving).toMatchObject({
       ok: false,
       rejection: { fields: { username: 'USERNAME_TAKEN' } },
+    });
+  });
+
+  describe('cuidar la cuenta (CU-19 historia 6)', () => {
+    const url = `/api/users/${ROCIO}`;
+    const reply = async (request: TestRequest, body: object) => {
+      request.flush(body, { headers: { ETag: '"8"' } });
+      await new Promise((resolve) => setTimeout(resolve));
+    };
+    const version = () => {
+      const detail = store.detail();
+      return detail.status === 'ready' ? detail.version : null;
+    };
+
+    it.each([
+      ['CU-19-E39 desbloquea', 'unlock', () => store.unlock(), null],
+      ['CU-19-E41 cierra sus sesiones', 'close-sessions', () => store.closeSessions(), null],
+      [
+        'CU-19-E36 quita su celular',
+        'remove-phone',
+        () => store.removePhone('Lo perdió'),
+        { identityChecked: true, reason: 'Lo perdió' },
+      ],
+    ])('%s y muestra la ficha como quedó', async (_, path, act, body) => {
+      openRocio();
+      const acting = act();
+      const request = http.expectOne({ method: 'POST', url: `${url}/${path}` });
+      expect(request.request.body).toEqual(body);
+      await reply(request, rocio);
+      expect((await acting).ok).toBe(true);
+      http.expectOne((r) => r.url === '/api/users').flush(page);
+      expect(version()).toBe('"8"');
+    });
+
+    it('CU-19-E42 da de baja con el motivo y la versión que vio', async () => {
+      openRocio();
+      const acting = store.deactivate('Dejó la empresa');
+      const request = http.expectOne({ method: 'POST', url: `${url}/deactivate` });
+      expect(request.request.headers.get('If-Match')).toBe('"7"');
+      expect(request.request.body).toEqual({ reason: 'Dejó la empresa' });
+      await reply(request, { ...rocio, status: 'INACTIVE' });
+      expect((await acting).ok).toBe(true);
+      http.expectOne((r) => r.url === '/api/users').flush(page);
+      expect(version()).toBe('"8"');
+    });
+
+    it('CU-19-E40 da una contraseña y la devuelve para mostrarla una vez', async () => {
+      openRocio();
+      const acting = store.givePassword();
+      const request = http.expectOne({ method: 'POST', url: `${url}/temporary-password` });
+      await reply(request, { user: rocio, temporaryPassword: 'cable-mesa', expiresAt: null });
+      const outcome = await acting;
+      http.expectOne((r) => r.url === '/api/users').flush(page);
+      expect(outcome.ok && outcome.value.temporaryPassword).toBe('cable-mesa');
+      expect(version()).toBe('"8"');
+      expect(JSON.stringify(store.detail())).not.toContain('cable-mesa');
+    });
+
+    it('CU-19-E43 reactiva con la versión que vio y devuelve la contraseña nueva', async () => {
+      openRocio();
+      const acting = store.reactivate();
+      const request = http.expectOne({ method: 'POST', url: `${url}/reactivate` });
+      expect(request.request.headers.get('If-Match')).toBe('"7"');
+      await reply(request, { user: rocio, temporaryPassword: 'cable-mesa', expiresAt: null });
+      const outcome = await acting;
+      http.expectOne((r) => r.url === '/api/users').flush(page);
+      expect(outcome.ok && outcome.value.temporaryPassword).toBe('cable-mesa');
+    });
+
+    it('si mientras tanto eligió a otra persona, su ficha no se reemplaza', async () => {
+      openRocio();
+      const acting = store.unlock();
+      const request = http.expectOne({ method: 'POST', url: `${url}/unlock` });
+      store.choose('otra');
+      http.expectOne('/api/users/otra').flush({ ...rocio, id: 'otra' });
+      await reply(request, rocio);
+      expect((await acting).ok).toBe(true);
+      http.expectOne((r) => r.url === '/api/users').flush(page);
+      const detail = store.detail();
+      expect(detail.status === 'ready' && detail.user.id).toBe('otra');
     });
   });
 });

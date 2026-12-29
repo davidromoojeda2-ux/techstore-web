@@ -51,6 +51,32 @@ describe('Switch', () => {
     expect(input.checked).toBe(false);
   });
 
+  it('se le puede llevar el teclado, para señalar que falta', async () => {
+    const fixture = TestBed.createComponent(Switch);
+    fixture.componentRef.setInput('label', 'Miraflores');
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    fixture.componentInstance.focus();
+    expect(document.activeElement).toBe(host.querySelector('input'));
+  });
+
+  it('dice qué falta y lo une al interruptor', async () => {
+    const fixture = TestBed.createComponent(Switch);
+    fixture.componentRef.setInput('label', 'Ya lo confirmé');
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const input = host.querySelector('input') as HTMLInputElement;
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+
+    fixture.componentRef.setInput('error', 'Confirma primero.');
+    await fixture.whenStable();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    const message = host.querySelector(`#${input.getAttribute('aria-describedby')}`);
+    expect(message?.textContent).toBe('Confirma primero.');
+    expect(message?.getAttribute('role')).toBe('alert');
+  });
+
   it('sin nombre a la vista, el lector de pantalla lo sigue diciendo', async () => {
     const fixture = TestBed.createComponent(Waiting);
     await fixture.whenStable();

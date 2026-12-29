@@ -4,7 +4,10 @@ import { Button, fill, listOf } from '@techstore/ui';
 import { UserDetail } from '../models';
 import { whenOf } from './rules';
 
-/** Lo que se ve de una cuenta en la ficha: entrada, perfiles con sus sucursales y módulos (FR-019). */
+/**
+ * Lo que se ve de una cuenta en la ficha: entrada, perfiles con sus sucursales y módulos (FR-019).
+ * Lo que se le pone dentro va después de la entrada.
+ */
 @Component({
   selector: 'erp-user-card',
   imports: [Button],
@@ -14,6 +17,8 @@ import { whenOf } from './rules';
 })
 export class UserCard {
   readonly user = input.required<UserDetail>();
+  /** Otra acción de la ficha espera al servidor. */
+  readonly waiting = input(false);
   readonly editData = output();
 
   protected readonly texts = texts.users;

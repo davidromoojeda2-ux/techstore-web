@@ -27,6 +27,7 @@ import {
   PageHeader,
   Switch,
   Toasts,
+  ReasonForm,
 } from '@techstore/ui';
 import { PerfilesStore } from '../data/perfiles.store';
 import { ProfileDraft, viewOf } from '../draft';
@@ -34,7 +35,6 @@ import { EditorState, LimitName, OpenProfile, ProfilePreview } from '../models';
 import { ModuleEditor } from '../ui/module-editor';
 import { ModuleList } from '../ui/module-list';
 import { ProfileNotices } from '../ui/profile-notices';
-import { ReasonForm } from '../ui/reason-form';
 import { ReviewChanges } from '../ui/review-changes';
 import { careOf, changedSince, outdatedBy, problemOf, usersOf } from '../ui/rules';
 import { CreateProfileDialog } from './create-profile-dialog';

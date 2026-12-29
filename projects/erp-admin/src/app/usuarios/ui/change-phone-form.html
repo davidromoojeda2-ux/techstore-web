@@ -1,0 +1,23 @@
+<ts-reason-form
+  [label]="form.reason"
+  [missingText]="errors.reason"
+  [cancelLabel]="form.cancel"
+  [example]="texts.example"
+  [submitLabel]="texts.submit"
+  [busyLabel]="texts.busy"
+  [pending]="!checked()"
+  [busy]="busy()"
+  [rejected]="rejected()"
+  [problem]="problem()"
+  (tried)="onTried()"
+  (submitted)="submitted.emit($event)"
+  (cancelled)="cancelled.emit()"
+>
+  <ts-banner tone="attention">{{ check() }}</ts-banner>
+  <p>{{ texts.effect }}</p>
+  <ts-switch
+    [label]="checkedLabel()"
+    [error]="tried() && !checked() ? errors.identityChecked : null"
+    [(checked)]="checked"
+  />
+</ts-reason-form>

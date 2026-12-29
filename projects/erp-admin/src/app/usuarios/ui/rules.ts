@@ -24,6 +24,27 @@ export function outdatedBy(rejection: Rejection | null): string | null {
     : null;
 }
 
+/**
+ * Lo que no es de un campo, en palabras de la tienda; el código del servidor no se muestra.
+ *
+ * @param assigning si cambiaba perfiles: con una misma, lo que no se puede es quitarse el suyo
+ */
+export function problemOf(rejection: Rejection | null, assigning: boolean): string | null {
+  if (!rejection || outdatedBy(rejection) || Object.keys(rejection.fields).length > 0) {
+    return null;
+  }
+  const { code, failure } = rejection;
+  if (code === 'OWN_ACCOUNT' && !assigning) {
+    return errors.ownAccount;
+  }
+  if (code && code in errors) {
+    return errors[code as keyof typeof errors];
+  }
+  return failure.reason === 'unreachable'
+    ? errors.unreachable
+    : fill(errors.unexpected, { code: failure.traceId ?? '' });
+}
+
 /** Por qué no se podrían guardar esos perfiles, según la vista previa; nada si solo falló la consulta. */
 export function blockedBy({ fields }: Rejection): string | null {
   const code = Object.values(fields).find((value) => value in errors);

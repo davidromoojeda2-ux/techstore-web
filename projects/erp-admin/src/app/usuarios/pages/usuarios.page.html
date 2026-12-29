@@ -35,8 +35,16 @@
   />
   <erp-user-panel
     [state]="store.detail()"
-    (editData)="openData()"
+    [acting]="acting()"
+    [waiting]="care.busy()"
+    [problem]="careProblem()"
+    (editData)="show('data')"
     (assign)="openAssign()"
+    (unlock)="unlock(selected()!)"
+    (closeSessions)="closeSessions(selected()!)"
+    (givePassword)="givePassword(selected()!)"
+    (changePhone)="show('phone')"
+    (activate)="activate(selected()!, $event)"
     (retry)="store.choose(store.selectedId() ?? '')"
   />
 </div>
@@ -60,24 +68,38 @@
   }
 </ts-dialog>
 
-<ts-dialog [heading]="createdHeading()" [open]="open() === 'created'" (closed)="close()">
+<ts-dialog [heading]="createdHeading()" [open]="open() === 'password'" (closed)="close()">
   @if (created(); as result) {
-    <erp-created-password [result]="result" (done)="close()" />
+    <erp-created-password [result]="result" [intro]="passwordIntro()" (done)="close()" />
+  } @else if (saving.busy()) {
+    <ts-loading [label]="texts.passwordDialog.giving" />
+  } @else if (outdated()) {
+    <ng-container [ngTemplateOutlet]="outdatedNotice" />
+  } @else if (problem(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+    <div>
+      <button ts-button variant="secondary" (click)="close()">{{ texts.created.close }}</button>
+    </div>
   }
 </ts-dialog>
 
+<ng-template #outdatedNotice>
+  @if (outdated(); as text) {
+    <ts-banner tone="failure">
+      {{ text }}
+      <button #loadButton ts-button variant="secondary" bannerAction (click)="reload()">
+        {{ loadTheirs }}
+      </button>
+    </ts-banner>
+  }
+</ng-template>
+
 @if (selected(); as user) {
-  <ng-template #outdatedNotice>
-    @if (outdated(); as text) {
-      <ts-banner tone="failure">
-        {{ text }}
-        <button #loadButton ts-button variant="secondary" bannerAction (click)="reload(user.id)">
-          {{ loadTheirs }}
-        </button>
-      </ts-banner>
-    }
-  </ng-template>
-  <ts-dialog [heading]="dataHeading()" [open]="open() === 'data'" (closed)="close()">
+  <ts-dialog
+    [heading]="headingFor(texts.dataDialog.heading, user)"
+    [open]="open() === 'data'"
+    (closed)="close()"
+  >
     @if (open() === 'data') {
       <ng-container [ngTemplateOutlet]="outdatedNotice" />
       <erp-user-data-form
@@ -92,7 +114,7 @@
   </ts-dialog>
 
   <ts-dialog
-    [heading]="assignHeading()"
+    [heading]="headingFor(texts.assignDialog.heading, user)"
     [open]="open() === 'assign'"
     [wide]="true"
     (closed)="close()"
@@ -112,6 +134,49 @@
         (submitted)="saveProfiles($event)"
         (cancelled)="close()"
       />
+    }
+  </ts-dialog>
+
+  <ts-dialog
+    [heading]="headingFor(texts.phoneDialog.heading, user)"
+    [open]="open() === 'phone'"
+    (closed)="close()"
+  >
+    @if (open() === 'phone') {
+      <erp-change-phone-form
+        [name]="user.displayName"
+        [rejected]="!!fieldErrors()['reason']"
+        [problem]="problem()"
+        [busy]="saving.busy()"
+        (submitted)="removePhone($event)"
+        (cancelled)="close()"
+      />
+    }
+  </ts-dialog>
+
+  <ts-dialog
+    [heading]="headingFor(texts.deactivateDialog.heading, user)"
+    [open]="open() === 'deactivate'"
+    (closed)="close()"
+  >
+    @if (open() === 'deactivate') {
+      <ng-container [ngTemplateOutlet]="outdatedNotice" />
+      <ts-reason-form
+        variant="danger"
+        [label]="texts.form.reason"
+        [missingText]="texts.errors.reason"
+        [cancelLabel]="texts.form.cancel"
+        [example]="texts.deactivateDialog.example"
+        [submitLabel]="texts.deactivateDialog.submit"
+        [busyLabel]="texts.deactivateDialog.busy"
+        [busy]="saving.busy()"
+        [rejected]="!!fieldErrors()['reason']"
+        [problem]="problem()"
+        (submitted)="deactivate($event)"
+        (cancelled)="close()"
+      >
+        <p>{{ texts.deactivateDialog.effect }}</p>
+      </ts-reason-form>
     }
   </ts-dialog>
 }

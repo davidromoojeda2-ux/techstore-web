@@ -45,4 +45,12 @@ export class Dialog {
     event.preventDefault();
     this.closed.emit();
   }
+
+  /** Al insistir con Esc, el navegador la cierra sin permiso: si sigue pedida, vuelve a abrirse. */
+  protected onClose(): void {
+    const dialog = this.element().nativeElement;
+    if (this.open() && !dialog.open) {
+      dialog.showModal();
+    }
+  }
 }

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Assignment,
   UserDetail as ApiUserDetail,
+  UserWithPassword as ApiUserWithPassword,
   ProfilesService,
   UsersService,
 } from '@techstore/api-client';
@@ -11,8 +12,8 @@ import { attempt, failureOf, Outcome } from '@techstore/auth';
 import { Subscription } from 'rxjs';
 import {
   AssignmentDraft,
-  CreatedUser,
   DetailState,
+  IssuedPassword,
   ListState,
   NewUser,
   ProfileOption,
@@ -29,7 +30,8 @@ const CONFLICTS = { USERNAME_TAKEN: 'username' };
 
 /**
  * Usuarios: la lista con primero quien necesita atención, la ficha de quien se elige y los cambios
- * de su cuenta (CU-19 historia 3). Cada cambio lleva la versión que vio la persona (FR-030).
+ * de su cuenta (CU-19 historias 3 y 6). Lo que se corrige lleva la versión que vio la persona
+ * (FR-030).
  */
 @Injectable()
 export class UsuariosStore {
@@ -110,14 +112,14 @@ export class UsuariosStore {
       .getUser(userId, 'response')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (response) => this.showDetail(response),
+        next: (response) => this.showDetail(response.body as ApiUserDetail, response),
         error: (error: unknown) =>
           this.detailState.set({ status: 'failed', failure: failureOf(error) }),
       });
   }
 
   /** @param key la misma en cada reintento del mismo formulario: nunca duplica (CU-19-E22) */
-  async create(user: NewUser, key: string): Promise<Outcome<CreatedUser>> {
+  async create(user: NewUser, key: string): Promise<Outcome<IssuedPassword>> {
     const outcome = await attempt(
       this.users.createUser(key, {
         displayName: user.displayName,
@@ -135,22 +137,54 @@ export class UsuariosStore {
   }
 
   async updateData(data: UserData): Promise<Outcome<UserDetail>> {
-    const current = this.detailState();
-    if (current.status !== 'ready') {
-      throw new Error('Sin ficha abierta');
-    }
+    const { version, user } = this.opened();
+    return this.saved(await attempt(this.users.updateUserData(version, user.id, data, 'response')));
+  }
+
+  async unlock(): Promise<Outcome<UserDetail>> {
+    return this.saved(await attempt(this.users.unlockUser(this.opened().user.id, 'response')));
+  }
+
+  async closeSessions(): Promise<Outcome<UserDetail>> {
     return this.saved(
-      await attempt(this.users.updateUserData(current.version, current.user.id, data, 'response')),
+      await attempt(this.users.closeUserSessions(this.opened().user.id, 'response')),
     );
   }
 
+  /** Solo después de comprobar que es la persona: el servidor guarda que se hizo (FR-026). */
+  async removePhone(reason: string): Promise<Outcome<UserDetail>> {
+    return this.saved(
+      await attempt(
+        this.users.removeUserPhone(
+          this.opened().user.id,
+          { identityChecked: true, reason },
+          'response',
+        ),
+      ),
+    );
+  }
+
+  async deactivate(reason: string): Promise<Outcome<UserDetail>> {
+    const { version, user } = this.opened();
+    return this.saved(
+      await attempt(this.users.deactivateUser(version, user.id, { reason }, 'response')),
+    );
+  }
+
+  async givePassword(): Promise<Outcome<IssuedPassword>> {
+    return this.issued(
+      await attempt(this.users.giveTemporaryPassword(this.opened().user.id, 'response')),
+    );
+  }
+
+  async reactivate(): Promise<Outcome<IssuedPassword>> {
+    const { version, user } = this.opened();
+    return this.issued(await attempt(this.users.reactivateUser(version, user.id, 'response')));
+  }
+
   async preview(assignments: readonly AssignmentDraft[]): Promise<Outcome<ProfilesPreview>> {
-    const current = this.detailState();
-    if (current.status !== 'ready') {
-      throw new Error('Sin ficha abierta');
-    }
     return attempt(
-      this.users.previewUserProfiles(current.user.id, {
+      this.users.previewUserProfiles(this.opened().user.id, {
         assignments: assignments.map(toAssignment),
       }),
     );
@@ -160,15 +194,12 @@ export class UsuariosStore {
     assignments: readonly AssignmentDraft[],
     reason: string,
   ): Promise<Outcome<UserDetail>> {
-    const current = this.detailState();
-    if (current.status !== 'ready') {
-      throw new Error('Sin ficha abierta');
-    }
+    const { version, user } = this.opened();
     return this.saved(
       await attempt(
         this.users.replaceUserProfiles(
-          current.version,
-          current.user.id,
+          version,
+          user.id,
           { assignments: assignments.map(toAssignment), reason },
           'response',
         ),
@@ -180,17 +211,39 @@ export class UsuariosStore {
     if (!outcome.ok) {
       return outcome;
     }
-    this.showDetail(outcome.value);
-    this.load();
-    return { ok: true, value: outcome.value.body as ApiUserDetail };
+    const user = outcome.value.body as ApiUserDetail;
+    this.refresh(user, outcome.value);
+    return { ok: true, value: user };
   }
 
-  private showDetail(response: HttpResponse<ApiUserDetail>): void {
-    this.detailState.set({
-      status: 'ready',
-      user: response.body as ApiUserDetail,
-      version: response.headers.get('ETag') ?? '',
-    });
+  /** La contraseña solo vuelve a quien la pidió: no se guarda en la ficha (FR-021). */
+  private issued(outcome: Outcome<HttpResponse<ApiUserWithPassword>>): Outcome<IssuedPassword> {
+    if (!outcome.ok) {
+      return outcome;
+    }
+    const given = outcome.value.body as ApiUserWithPassword;
+    this.refresh(given.user, outcome.value);
+    return { ok: true, value: given };
+  }
+
+  private refresh(user: UserDetail, response: HttpResponse<unknown>): void {
+    // Mientras respondía pudo elegir a otra persona
+    if (user.id === this.chosen()) {
+      this.showDetail(user, response);
+    }
+    this.load();
+  }
+
+  private showDetail(user: UserDetail, response: HttpResponse<unknown>): void {
+    this.detailState.set({ status: 'ready', user, version: response.headers.get('ETag') ?? '' });
+  }
+
+  private opened(): Extract<DetailState, { status: 'ready' }> {
+    const current = this.detailState();
+    if (current.status !== 'ready') {
+      throw new Error('Sin ficha abierta');
+    }
+    return current;
   }
 }
 

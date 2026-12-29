@@ -1,6 +1,6 @@
 <aside [attr.aria-label]="label()">
   <header>
-    <h2>{{ heading() }}</h2>
+    <h2 #title tabindex="-1">{{ heading() }}</h2>
     <ng-content select="[panelStatus]" />
   </header>
   <ng-content />

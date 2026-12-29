@@ -11,10 +11,9 @@ import {
 } from '@angular/core';
 import { Access, Saving } from '@techstore/auth';
 import texts from '@techstore/i18n';
-import { Dialog, fill } from '@techstore/ui';
+import { Dialog, fill, ReasonForm } from '@techstore/ui';
 import { PerfilesStore } from '../data/perfiles.store';
 import { OpenProfile, Ref } from '../models';
-import { ReasonForm } from '../ui/reason-form';
 import { namesOf, outdatedBy, problemOf } from '../ui/rules';
 
 /** Antes de apagar un perfil, dice quiénes pierden sus permisos y pide el motivo (FR-013). */
@@ -24,8 +23,11 @@ import { namesOf, outdatedBy, problemOf } from '../ui/rules';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ts-dialog [heading]="heading()" [open]="people() !== null" (closed)="close()">
     @if (people() !== null) {
-      <erp-reason-form
+      <ts-reason-form
         variant="danger"
+        [label]="form.reason"
+        [missingText]="form.errors.reason"
+        [cancelLabel]="form.cancel"
         [example]="texts.example"
         [submitLabel]="texts.submit"
         [busyLabel]="texts.busy"
@@ -35,7 +37,7 @@ import { namesOf, outdatedBy, problemOf } from '../ui/rules';
         (cancelled)="close()"
       >
         <p>{{ affects() }}</p>
-      </erp-reason-form>
+      </ts-reason-form>
     }
   </ts-dialog>`,
 })
@@ -52,6 +54,7 @@ export class DeactivateProfileDialog {
   readonly outdated = output<string>();
 
   protected readonly texts = texts.profiles.deactivateDialog;
+  protected readonly form = texts.profiles;
   protected readonly saving = new Saving();
   /** Nada mientras no se sabe a quiénes afecta: la ventana espera a decirlo. */
   protected readonly people = signal<readonly Ref[] | null>(null);
