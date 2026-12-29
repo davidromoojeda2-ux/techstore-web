@@ -3,11 +3,17 @@
     <span>{{ label() }}</span>
   }
   <input
+    #control
     type="checkbox"
     role="switch"
     [attr.aria-label]="hideLabel() ? label() : null"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() ? errorId : null"
     [checked]="checked()"
     [disabled]="disabled()"
     (change)="onChange($event)"
   />
 </label>
+@if (error(); as text) {
+  <p [id]="errorId" role="alert">{{ text }}</p>
+}

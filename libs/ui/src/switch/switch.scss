@@ -44,10 +44,21 @@ input {
     transform: translateX(22px);
   }
 
+  &[aria-invalid='true'] {
+    border-color: var(--falla);
+    box-shadow: inset 0 0 0 1px var(--falla);
+  }
+
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
+}
+
+p {
+  font-size: var(--letra-nota);
+  font-weight: var(--peso-medio);
+  color: var(--falla);
 }
 
 @media (prefers-reduced-motion: no-preference) {
