@@ -23,12 +23,45 @@
       @if (status(); as badge) {
         <ts-badge panelStatus [tone]="badge.tone">{{ badge.label }}</ts-badge>
       }
-      <erp-user-card [user]="current.user" (editData)="editData.emit()" />
-      @if (canAssign()) {
-        <button ts-button variant="secondary" panelActions (click)="assign.emit()">
-          {{ texts.panel.assign }}
-        </button>
+      @if (problem(); as text) {
+        <ts-banner tone="failure">{{ text }}</ts-banner>
       }
+      <erp-user-card [user]="current.user" [waiting]="waiting()" (editData)="editData.emit()">
+        @if (current.user.lock; as lock) {
+          <erp-user-lock
+            [lock]="lock"
+            [canUnlock]="can('UNLOCK')"
+            [busy]="acting() === 'unlock'"
+            [waiting]="waiting()"
+            (unlock)="unlock.emit()"
+          />
+        }
+        @if (can('DEACTIVATE') || can('REACTIVATE')) {
+          <ts-switch
+            waits
+            [disabled]="waiting()"
+            [label]="texts.panel.account"
+            [checked]="current.user.status !== 'INACTIVE'"
+            (asked)="activate.emit($event)"
+          />
+        }
+      </erp-user-card>
+      @if (current.user.sessions; as sessions) {
+        <erp-user-sessions
+          [sessions]="sessions"
+          [canClose]="can('CLOSE_SESSIONS')"
+          [busy]="acting() === 'sessions'"
+          [waiting]="waiting()"
+          (closeAll)="closeSessions.emit()"
+        />
+      }
+      <div class="buttons" panelActions>
+        @for (button of buttons(); track button.action) {
+          <button ts-button variant="secondary" [disabled]="waiting()" (click)="button.press()">
+            {{ button.label }}
+          </button>
+        }
+      </div>
     </ts-side-panel>
   }
 }

@@ -152,7 +152,7 @@ module.exports = defineConfig([
   },
   // Pruebas e historias de Storybook, con sus plantillas en línea: datos de ejemplo.
   {
-    files: ['**/*.{spec,stories}.ts', '**/*.{spec,stories}.ts/*.html'],
+    files: ['**/*.{spec,stories}.ts', '**/*.{spec,stories}.ts/*.html', '**/testing/*.ts'],
     rules: { 'techstore/sin-textos': 'off' },
   },
   // Página de arranque: el nombre de la pestaña va antes de que cargue la aplicación.

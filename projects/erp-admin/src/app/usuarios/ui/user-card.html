@@ -2,12 +2,13 @@
   <div class="access">
     <p>{{ text }}</p>
     @if (canEdit()) {
-      <button ts-button variant="secondary" (click)="editData.emit()">
+      <button ts-button variant="secondary" [disabled]="waiting()" (click)="editData.emit()">
         {{ texts.panel.editData }}
       </button>
     }
   </div>
 }
+<ng-content />
 <ul class="profiles">
   @for (profile of user().profiles; track profile.profileId) {
     <li>

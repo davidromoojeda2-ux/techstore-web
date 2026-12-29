@@ -1,0 +1,9 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+button {
+  margin-top: var(--espacio-2);
+}

@@ -126,7 +126,22 @@
       "allBranches": "Todas las sucursales",
       "modules": "Entra a",
       "noModules": "Todavía a ningún módulo.",
-      "assign": "Cambiar perfiles"
+      "assign": "Cambiar perfiles",
+      "locked": "Falló varias veces y se desbloquea a las {time}.",
+      "lockedSince": "Se bloqueó a las {time}",
+      "unlock": "Desbloquear ahora",
+      "unlocking": "Desbloqueando",
+      "unlocked": "{name} ya puede entrar.",
+      "account": "Cuenta activa",
+      "noSessions": "Sin sesiones abiertas",
+      "oneSession": "1 sesión abierta",
+      "manySessions": "{count} sesiones abiertas",
+      "session": "{client}, {date}",
+      "closeSessions": "Cerrar todas",
+      "closingSessions": "Cerrando",
+      "sessionsClosed": "Sesiones de {name} cerradas.",
+      "givePassword": "Dar contraseña",
+      "changedPhone": "Cambió de celular"
     },
     "form": {
       "displayName": "Nombre y apellido",
@@ -157,6 +172,29 @@
       "copyFailed": "No se pudo copiar: dísela en persona.",
       "done": "Ya la entregué",
       "close": "Cerrar"
+    },
+    "passwordDialog": {
+      "giving": "Creando su contraseña",
+      "restored": "{name} recupera sus perfiles.",
+      "noProfiles": "{name} volvió sin perfiles activos: dale uno para que entre a sus módulos."
+    },
+    "phoneDialog": {
+      "heading": "{name} cambió de celular",
+      "check": "Confirma en persona o por videollamada que es {name}.",
+      "checked": "Ya confirmé que es {name}",
+      "effect": "Se cerrarán sus sesiones y conectará su nuevo celular al entrar.",
+      "example": "Por ejemplo, perdió su celular",
+      "submit": "Quitar celular anterior",
+      "busy": "Quitando",
+      "saved": "Celular de {name} quitado."
+    },
+    "deactivateDialog": {
+      "heading": "Dar de baja a {name}",
+      "effect": "Ya no podrá entrar ni usar su PIN; su historial se conserva.",
+      "example": "Por ejemplo, dejó la empresa",
+      "submit": "Dar de baja",
+      "busy": "Dando de baja",
+      "saved": "{name} quedó de baja."
     },
     "dataDialog": {
       "heading": "Corregir datos de {name}",
@@ -206,7 +244,13 @@
       "unreachable": "El sistema no responde. Inténtalo de nuevo.",
       "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo: {code}.",
       "reasonPick": "Elige un motivo.",
-      "unchanged": "Cambia el nombre o el correo para guardar."
+      "unchanged": "Cambia el nombre o el correo para guardar.",
+      "identityChecked": "Confirma primero que es la persona.",
+      "ownAccount": "Con tu propia cuenta no se puede: pídeselo a otra persona que administre usuarios.",
+      "SENSITIVE_ACCOUNT": "Esta persona tiene accesos delicados: solo el Administrador maneja su cuenta.",
+      "OUTSIDE_BRANCHES": "Esta persona también trabaja en sucursales que no son tuyas: pídeselo al Administrador.",
+      "USER_INACTIVE": "Su cuenta está de baja: actívala primero.",
+      "PHONE_NOT_CONNECTED": "Ya no tiene un celular conectado."
     },
     "when": "{date} a las {time}"
   },

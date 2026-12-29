@@ -10,6 +10,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Selector de nivel, aviso y secciones en `libs/ui`, con su catálogo en Storybook.
 - Choques al guardar (CU-19, historia 4, T067): si otra persona cambió antes el perfil o la cuenta, se dice quién y a qué hora, con «Cargar su versión». Perfiles avisa cuando una misma persona podría crear y aprobar lo mismo, y Usuarios avisa antes de guardar si nadie quedaría para administrar o si alguien se quita su propio perfil Administrador.
 - Aviso de resultado (RNF-30): `Toasts.show` cuenta desde cualquier pantalla lo que ya se hizo, abajo y al centro, uno a la vez y con «Deshacer» donde se pueda. Se va solo, espera al mouse y al teclado, y sale al cerrar la sesión. Ya avisa al guardar los datos o los perfiles de una persona y al guardar un perfil.
+- Ficha completa en Usuarios (CU-19, historia 6, T077): hora del bloqueo y «Desbloquear ahora», sesiones abiertas y «Cerrar todas», dar una contraseña, cambio de celular, dar de baja con motivo y reactivar. Solo se ve lo que se puede hacer con esa persona.
+- Formulario del motivo en `libs/ui`, compartido por Perfiles y Usuarios. Un interruptor puede decir qué falta, y una ventana ya no se pierde al insistir con Esc.
 
 ### Cambiado
 

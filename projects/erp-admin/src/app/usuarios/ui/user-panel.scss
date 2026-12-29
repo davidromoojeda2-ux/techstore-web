@@ -4,3 +4,19 @@
   background: var(--papel);
   color: var(--tinta-suave);
 }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+
+  // El primero, a todo el ancho; los demás, de dos en dos si entran
+  button {
+    flex: 1 1 40%;
+    padding-inline: var(--espacio-2);
+
+    &:first-child {
+      flex-basis: 100%;
+    }
+  }
+}
