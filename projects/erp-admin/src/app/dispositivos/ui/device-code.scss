@@ -4,6 +4,11 @@
   gap: var(--espacio-5);
 }
 
+// Recibe el foco solo para que se anuncie: no es un control
+[tabindex='-1'] {
+  outline: none;
+}
+
 .code {
   display: flex;
   flex-wrap: wrap;

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import texts from '@techstore/i18n';
-import { Toasts } from '@techstore/ui';
+import { fill, Toasts } from '@techstore/ui';
 import { vi } from 'vitest';
 import { DeviceDetail } from '../models';
 import { CAJA_1, CAJA_3, dialogsInJsdom, pageOf, renderPage } from '../testing/page';
@@ -116,6 +116,53 @@ describe('Dispositivos, la lista y la ficha', () => {
   });
 });
 
+describe('Dispositivos, mientras la ficha espera al servidor', () => {
+  const CAJA_4 = { ...CAJA_3, id: 'caja4', name: 'Caja 4' };
+  const APPROVED = { ...CAJA_3, status: 'ACTIVE', words: null, allowedActions: [] };
+  async function approveSlowly() {
+    const screen = await renderPage([CAJA_3, CAJA_4]);
+    await screen.press('Caja 3');
+    await screen.reply('GET', '/devices/caja3', CAJA_3);
+    await screen.press(panel.approve);
+    return screen;
+  }
+
+  it('la respuesta no cierra el formulario que se abrió después', async () => {
+    const screen = await approveSlowly();
+    await screen.press(texts.devices.create);
+    await screen.fill(form.name, 'Caja 9');
+    await screen.reply('POST', '/devices/caja3/approve', APPROVED);
+    expect(screen.field(form.name).value).toBe('Caja 9');
+    expect(toast()).toBe('Caja 3 de Centro ya puede usarse.');
+  });
+
+  it('la respuesta no cierra el código, que se ve una sola vez', async () => {
+    const screen = await approveSlowly();
+    await screen.press(texts.devices.create);
+    await screen.fill(form.branch, 'cen');
+    await screen.fill(form.name, 'Caja 9');
+    await screen.press(form.submit);
+    await screen.reply('POST', '/device-codes', { ...CODE(), id: 'caja9' });
+    await screen.reply('POST', '/devices/caja3/approve', APPROVED);
+    expect(screen.dialog().textContent).toContain('K7M4 92QX');
+  });
+
+  it('el formulario se puede cancelar', async () => {
+    const screen = await approveSlowly();
+    await screen.press(texts.devices.create);
+    await screen.press(form.cancel);
+    expect(screen.dialog()).toBeNull();
+  });
+
+  it('la ficha de otro equipo no dice que se está aprobando', async () => {
+    const screen = await approveSlowly();
+    await screen.press('Caja 4');
+    await screen.reply('GET', '/devices/caja4', CAJA_4);
+    expect(screen.button(panel.approve).disabled).toBe(true);
+    expect(screen.host.querySelector('aside')?.textContent).not.toContain(panel.approving);
+  });
+});
+
 describe('Dispositivos, registrar un equipo', () => {
   async function openForm(...args: Parameters<typeof renderPage>) {
     const screen = await renderPage(...args);
@@ -211,6 +258,38 @@ describe('Dispositivos, registrar un equipo', () => {
     expect(screen.field(form.name).value).toBe('');
   });
 
+  describe('CU-08-E9 con muchas personas en la sucursal', () => {
+    const people = Array.from({ length: 20 }, (_, n) => ({ id: `p${n}`, name: `Persona ${n}` }));
+    const typed = () => new Promise((resolve) => setTimeout(resolve, 350));
+    async function openMany() {
+      const screen = await openForm([CAJA_1]);
+      await screen.fill(form.branch, 'cen');
+      await screen.fill(form.use, 'CELULAR');
+      await screen.reply('GET', '/device-owners', { items: people });
+      return screen;
+    }
+
+    it('borrar la búsqueda no quita el buscador ni el foco', async () => {
+      const screen = await openMany();
+      screen.field(form.ownerSearch).focus();
+      await screen.fill(form.ownerSearch, 'die');
+      await typed();
+      await screen.reply('GET', '/device-owners', { items: [{ id: 'diego', name: 'Diego' }] });
+      await screen.fill(form.ownerSearch, '');
+      await typed();
+      await screen.settle();
+      expect(screen.field(form.ownerSearch)).not.toBeNull();
+      expect(document.activeElement).toBe(screen.field(form.ownerSearch));
+    });
+
+    it('sin sucursal no ofrece a las personas de la anterior', async () => {
+      const screen = await openMany();
+      await screen.fill(form.branch, '');
+      expect(screen.host.textContent).not.toContain(form.ownerSearch);
+      expect(screen.field(form.owner).options).toHaveLength(1);
+    });
+  });
+
   it('CU-08-E10 solo ofrece las sucursales donde puede registrar', async () => {
     const screen = await openForm([CAJA_1], {
       cen: ['device:view'],
@@ -220,6 +299,34 @@ describe('Dispositivos, registrar un equipo', () => {
     expect(options.map((option) => option.value).filter(Boolean)).toEqual(['sis']);
     // Con una sola, ya viene elegida
     expect(screen.field(form.branch).value).toBe('sis');
+  });
+
+  it('SC-010 el foco pasa al código, y sigue en la ventana si no se pudo anular', async () => {
+    const screen = await openCode();
+    const focused = () => document.activeElement?.textContent?.trim();
+    expect(focused()).toBe(codeTexts.message);
+    screen.button(codeTexts.cancel).focus();
+    await screen.press(codeTexts.cancel);
+    await screen.fail('POST', '/device-codes/caja3/cancel', 503, { code: 'X' });
+    expect(screen.dialog().contains(document.activeElement)).toBe(true);
+  });
+
+  it('al generar otro deja de mirar el anterior, que ya no puede cerrar la ventana', async () => {
+    const screen = await openForm([CAJA_1]);
+    await screen.fill(form.branch, 'cen');
+    await screen.fill(form.name, 'Caja 3');
+    await screen.press(form.submit);
+    const expiresAt = new Date(Date.now() - 1).toISOString();
+    await screen.reply('POST', '/device-codes', { ...CODE(), expiresAt });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const lists = screen.http.match((r) => r.url.endsWith('/devices'));
+    await screen.press(codeTexts.again);
+    const out = { ...CAJA_3, status: 'REJECTED' as const, words: null };
+    lists.filter((r) => !r.cancelled).forEach((r) => r.flush(pageOf([out])));
+    await screen.settle();
+    screen.http.expectNone((r) => r.url.endsWith('/devices/caja3'));
+    await screen.reply('POST', '/device-codes', { ...CODE(), id: 'otro', code: 'P3RT7WY9' });
+    expect(screen.dialog().textContent).toContain('P3RT 7WY9');
   });
 
   it('anular el código lo dice y cierra la ventana', async () => {
@@ -244,7 +351,8 @@ describe('Dispositivos, registrar un equipo', () => {
       vi.advanceTimersByTime(15 * 60_000);
       await screen.settle();
       const dialog = screen.dialog();
-      expect(dialog.textContent).toContain('El código venció a las 10:33 y nadie lo usó.');
+      expect(dialog.textContent).toContain('El código venció a las 10:33.');
+      expect(document.activeElement?.textContent).toContain('El código venció');
       expect(dialog.textContent).not.toContain('K7M4');
       expect(dialog.querySelector('[role=img]')).toBeNull();
       await screen.press(codeTexts.again);
@@ -323,7 +431,9 @@ describe('Dispositivos, registrar un equipo', () => {
       const screen = await openArrived();
       await screen.press(arrived.approve);
       await screen.fail('POST', '/devices/caja3/approve', 503, { code: 'X' });
-      expect(screen.dialog().querySelector('[role=alert]')?.textContent).toContain('t');
+      expect(screen.dialog().querySelector('[role=alert]')?.textContent?.trim()).toBe(
+        fill(errors.unexpected, { code: 't' }),
+      );
     });
 
     it('CU-08-E10 quien no puede aprobar ve las palabras y sabe que falta otra persona', async () => {

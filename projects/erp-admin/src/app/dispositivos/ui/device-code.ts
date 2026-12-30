@@ -1,11 +1,14 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import texts from '@techstore/i18n';
 import {
@@ -34,6 +37,8 @@ const QR_PREFIX = 'TECHSTORE:EQUIPO:';
   styleUrl: './device-code.scss',
 })
 export class DeviceCodeView {
+  private readonly news = viewChild.required<ElementRef<HTMLElement>>('news');
+
   readonly code = input.required<DeviceCode>();
   /** Se está anulando, o se genera otro porque venció. */
   readonly busy = input(false);
@@ -64,6 +69,15 @@ export class DeviceCodeView {
       const clock = setInterval(() => this.now.set(Date.now()), 1_000);
       onCleanup(() => clearInterval(clock));
     });
+    // Llega, y vence, con la ventana ya abierta: con el foco en el texto, el lector lo anuncia
+    afterRenderEffect(() => {
+      this.expired();
+      this.focus();
+    });
+  }
+
+  focus(): void {
+    this.news().nativeElement.focus();
   }
 
   private withTime(template: string): string {

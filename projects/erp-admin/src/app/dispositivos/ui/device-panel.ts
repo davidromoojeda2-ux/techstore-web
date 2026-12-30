@@ -24,8 +24,10 @@ export class DevicePanel {
   private readonly side = viewChild(SidePanel);
 
   readonly state = input.required<DetailState>();
-  /** La decisión que espera al servidor. */
+  /** La decisión sobre este equipo que espera al servidor. */
   readonly deciding = input<Decision | null>(null);
+  /** Una decisión, de este equipo o de otro, espera al servidor. */
+  readonly waiting = input(false);
   /** Por qué no se pudo decidir, ya en palabras. */
   readonly problem = input<string | null>(null);
   readonly decide = output<Decision>();

@@ -17,7 +17,7 @@ export const PAGE_SIZE = 12;
 /** Cada cuánto se mira si un equipo ya usó el código que está en pantalla (research R14). */
 const WATCH_MS = 5_000;
 /** Los que esperan aprobación van primero: el que acaba de llegar está entre ellos. */
-const WATCH_SIZE = 50;
+const WATCH_SIZE = 100;
 /** Lo que espera la búsqueda a que la persona deje de escribir. */
 const TYPING_MS = 300;
 /** Las personas que el servidor envía como máximo (admin-api.yaml, `listDeviceOwners`). */
@@ -81,7 +81,7 @@ export class DispositivosStore {
 
   load(): void {
     this.listState.set({ status: 'loading' });
-    this.readList((failure) => this.listState.set({ status: 'failed', failure }));
+    this.readList();
   }
 
   goTo(page: number): void {
@@ -92,10 +92,11 @@ export class DispositivosStore {
   choose(deviceId: string): void {
     this.chosen.set(deviceId);
     this.detailState.set({ status: 'loading' });
-    this.readDetail(deviceId, (failure) => this.detailState.set({ status: 'failed', failure }));
+    this.readDetail(deviceId);
   }
 
   loadOwners(branchId: string): void {
+    this.ownersState.update((state) => ({ ...state, many: false }));
     this.askOwners(branchId, '');
   }
 
@@ -149,7 +150,7 @@ export class DispositivosStore {
     return outcome;
   }
 
-  /** Trae lo nuevo sin vaciar lo que se ve; si falla, sigue lo que había. */
+  /** Trae lo nuevo sin vaciar lo que se ve. */
   private refresh(): void {
     if (this.listState().status === 'ready') {
       this.readList();
@@ -160,39 +161,41 @@ export class DispositivosStore {
     }
   }
 
-  private readList(failed: (failure: ReturnType<typeof failureOf>) => void = () => undefined) {
+  /** Si falla, sigue lo que había; si no había nada, lo dice. */
+  private readList(): void {
     this.listing?.unsubscribe();
     this.listing = this.api
       .listDevices(this.page, PAGE_SIZE)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => this.listState.set({ status: 'ready', page }),
-        error: (error: unknown) => failed(failureOf(error)),
+        error: (error: unknown) => {
+          if (this.listState().status !== 'ready') {
+            this.listState.set({ status: 'failed', failure: failureOf(error) });
+          }
+        },
       });
   }
 
-  private readDetail(
-    id: string,
-    failed: (failure: ReturnType<typeof failureOf>) => void = () => undefined,
-  ): void {
+  private readDetail(id: string): void {
     this.reading?.unsubscribe();
     this.reading = this.api
       .getDevice(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (device) => this.detailState.set({ status: 'ready', device }),
-        error: (error: unknown) => failed(failureOf(error)),
+        error: (error: unknown) => {
+          if (this.detailState().status !== 'ready') {
+            this.detailState.set({ status: 'failed', failure: failureOf(error) });
+          }
+        },
       });
   }
 
   private askOwners(branchId: string, query: string): void {
     clearTimeout(this.typing);
     this.asking?.unsubscribe();
-    this.ownersState.update(({ many }) => ({
-      status: 'loading',
-      items: [],
-      many: query ? many : false,
-    }));
+    this.ownersState.update(({ many }) => ({ status: 'loading', items: [], many }));
     this.asking = this.api
       .listDeviceOwners(branchId, query || undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))

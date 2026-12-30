@@ -1,8 +1,10 @@
 @if (problem(); as text) {
   <ts-banner tone="failure">{{ text }}</ts-banner>
 }
+<div #news tabindex="-1">
+  <p>{{ expired() ? expiredText() : texts.message }}</p>
+</div>
 @if (expired()) {
-  <p role="status">{{ expiredText() }}</p>
   <div class="actions">
     <button ts-action-button [busy]="busy()" [busyLabel]="busyAgain" (click)="again.emit()">
       {{ texts.again }}
@@ -12,7 +14,6 @@
     </button>
   </div>
 } @else {
-  <p>{{ texts.message }}</p>
   <div class="code">
     <ts-qr-code [value]="qr()" [label]="texts.qr" />
     <ts-secret-box

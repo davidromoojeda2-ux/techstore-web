@@ -1,5 +1,5 @@
 @let errors = shown();
-@let people = owners();
+@let people = branchOwners();
 <form #form (submit)="submit($event)" novalidate>
   @if (problem(); as text) {
     <ts-banner tone="failure">{{ text }}</ts-banner>

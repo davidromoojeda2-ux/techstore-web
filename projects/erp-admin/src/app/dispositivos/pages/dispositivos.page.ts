@@ -62,6 +62,7 @@ export class DispositivosPage {
   private readonly header = viewChild.required(PageHeader);
   private readonly panel = viewChild(DevicePanel);
   private readonly words = viewChild<DeviceWords>('arrivedWords');
+  private readonly codeView = viewChild(DeviceCodeView);
   private readonly access = inject(Access);
   private readonly toasts = inject(Toasts);
   private readonly injector = inject(Injector);
@@ -102,15 +103,22 @@ export class DispositivosPage {
   });
 
   protected readonly decision = new Saving();
-  private readonly decided = signal<{ decision: Decision; deviceId: string } | null>(null);
+  private readonly decided = signal<{
+    decision: Decision;
+    deviceId: string;
+    /** Se decidió en la ventana y no en la ficha. */
+    inDialog: boolean;
+  } | null>(null);
+  /** Solo si se decidió sobre el equipo que se ve: mientras responde se puede elegir otro. */
+  private readonly decidedHere = computed(() => {
+    const decided = this.decided();
+    return decided?.deviceId === this.store.selectedId() ? decided : null;
+  });
   protected readonly deciding = computed(() =>
-    this.decision.busy() ? (this.decided()?.decision ?? null) : null,
+    this.decision.busy() ? (this.decidedHere()?.decision ?? null) : null,
   );
-  /** Solo en la ficha del equipo sobre el que se decidió. */
   protected readonly decisionProblem = computed(() =>
-    this.decided()?.deviceId === this.store.selectedId()
-      ? problemOf(this.decision.rejection())
-      : null,
+    this.decidedHere() ? problemOf(this.decision.rejection()) : null,
   );
 
   private readonly askedBranch = computed(
@@ -150,7 +158,8 @@ export class DispositivosPage {
   }
 
   protected close(): void {
-    if (!this.saving.busy() && !this.decision.busy()) {
+    const decidingInDialog = this.decision.busy() && this.decided()?.inDialog;
+    if (!this.saving.busy() && !decidingInDialog) {
       this.dismiss();
     }
   }
@@ -176,11 +185,15 @@ export class DispositivosPage {
   }
 
   protected async generate(device: NewDevice): Promise<void> {
+    // El código anterior ya venció: su última consulta no debe cerrar la ventana del nuevo
+    this.store.stopWatching();
     this.asked.set(device);
     const code = await this.saving.run(() => this.store.create(device));
     if (code && !this.destroyRef.destroyed) {
       this.code.set(code);
       this.store.watch(code);
+    } else {
+      this.keepFocus();
     }
   }
 
@@ -200,11 +213,14 @@ export class DispositivosPage {
     if (outcome) {
       this.close();
       this.toasts.show(fill(this.texts.code.cancelled, { name }));
+    } else {
+      this.keepFocus();
     }
   }
 
   protected async decide(decision: Decision): Promise<void> {
-    this.decided.set({ decision, deviceId: this.store.selectedId() ?? '' });
+    const inDialog = this.store.arrived() !== null;
+    this.decided.set({ decision, deviceId: this.store.selectedId() ?? '', inDialog });
     const device = await this.decision.run(() => this.store.decide(decision));
     if (device) {
       const { approved, rejected } = this.texts.panel;
@@ -216,14 +232,15 @@ export class DispositivosPage {
       );
     }
     // Si otra persona decidió antes, la ficha de atrás ya dice quién
-    if (device || this.decision.rejection()?.code === 'DEVICE_ALREADY_DECIDED') {
+    const settled = device || this.decision.rejection()?.code === 'DEVICE_ALREADY_DECIDED';
+    if (inDialog && settled) {
       this.close();
     } else {
       this.keepFocus();
     }
   }
 
-  /** Si lo que tenía el teclado ya no está, sigue en las palabras, en la ficha o en el título. */
+  /** Si lo que tenía el teclado ya no está, sigue en la ventana; sin ella, en la ficha o el título. */
   private keepFocus(): void {
     if (this.destroyRef.destroyed) {
       return;
@@ -231,7 +248,8 @@ export class DispositivosPage {
     afterNextRender(
       () => {
         if (this.document.activeElement === this.document.body) {
-          (this.words() ?? (this.store.selectedId() ? this.panel() : this.header()))?.focus();
+          const behind = this.store.selectedId() ? this.panel() : this.header();
+          (this.registering() ? (this.words() ?? this.codeView()) : behind)?.focus();
         }
       },
       { injector: this.injector },

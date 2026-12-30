@@ -47,7 +47,7 @@
             ts-action-button
             [busy]="deciding() === 'approve'"
             [busyLabel]="texts.approving"
-            [disabled]="deciding() !== null"
+            [disabled]="waiting()"
             (click)="decide.emit('approve')"
           >
             {{ texts.approve }}
@@ -57,7 +57,7 @@
             variant="secondary"
             [busy]="deciding() === 'reject'"
             [busyLabel]="texts.rejecting"
-            [disabled]="deciding() !== null"
+            [disabled]="waiting()"
             (click)="decide.emit('reject')"
           >
             {{ texts.reject }}

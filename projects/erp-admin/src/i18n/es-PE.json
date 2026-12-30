@@ -471,7 +471,7 @@
       "cancel": "Anular código",
       "cancelling": "Anulando",
       "cancelled": "Código de {name} anulado.",
-      "expired": "El código venció a las {time} y nadie lo usó.",
+      "expired": "El código venció a las {time}.",
       "again": "Generar otro código",
       "close": "Cerrar"
     },

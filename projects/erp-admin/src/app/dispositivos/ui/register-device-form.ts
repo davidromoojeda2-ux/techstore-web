@@ -55,6 +55,10 @@ export class RegisterDeviceForm {
   });
   protected readonly use = signal<DeviceUse>('CAJA');
   protected readonly isPhone = computed(() => this.use() === 'CELULAR');
+  /** Las de la sucursal elegida; sin sucursal, nadie. */
+  protected readonly branchOwners = computed<OwnersState>(() =>
+    this.branchId() ? this.owners() : { status: 'ready', items: [], many: false },
+  );
   protected readonly name = signal('');
   protected readonly ownerId = signal('');
   /** La primera opción de la lista dice en qué está: cargando, vacía o lista para elegir. */

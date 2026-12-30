@@ -28,6 +28,7 @@
     <erp-device-panel
       [state]="store.detail()"
       [deciding]="deciding()"
+      [waiting]="decision.busy()"
       [problem]="decisionProblem()"
       (decide)="decide($event)"
       (retry)="store.choose(store.selectedId() ?? '')"
@@ -48,7 +49,7 @@
           ts-action-button
           [busy]="deciding() === 'approve'"
           [busyLabel]="texts.panel.approving"
-          [disabled]="deciding() !== null"
+          [disabled]="decision.busy()"
           (click)="decide('approve')"
         >
           {{ texts.arrived.approve }}
@@ -58,7 +59,7 @@
           variant="secondary"
           [busy]="deciding() === 'reject'"
           [busyLabel]="texts.panel.rejecting"
-          [disabled]="deciding() !== null"
+          [disabled]="decision.busy()"
           (click)="decide('reject')"
         >
           {{ texts.panel.reject }}

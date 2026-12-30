@@ -177,6 +177,19 @@ describe('DispositivosStore', () => {
     expect(detail.status === 'ready' && detail.device.status).toBe('ACTIVE');
   });
 
+  it('si falla al volver a pedir la lista cuando aún cargaba, lo dice', async () => {
+    store.choose('caja3');
+    http.expectOne('/api/devices/caja3').flush(caja3);
+    const decided = store.decide('approve');
+    store.goTo(1);
+    const loading = list();
+    http.expectOne('/api/devices/caja3/approve').flush(caja3);
+    await decided;
+    expect(loading.cancelled).toBe(true);
+    list().error(new ProgressEvent('error'));
+    expect(store.list().status).toBe('failed');
+  });
+
   it('CU-08-E5 rechazar usa su propia operación', async () => {
     store.choose('caja3');
     http.expectOne('/api/devices/caja3').flush(caja3);
