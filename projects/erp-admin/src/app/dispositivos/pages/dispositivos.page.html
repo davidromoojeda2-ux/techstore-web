@@ -1,0 +1,92 @@
+<ts-page-header [heading]="texts.title">
+  @if (!empty()) {
+    <button ts-button *hasPermission="'device:create'" (click)="openForm()">
+      {{ texts.create }}
+    </button>
+  }
+</ts-page-header>
+
+@if (empty()) {
+  <ts-empty-state
+    icon="devices"
+    [heading]="texts.empty.heading"
+    [message]="canCreate() ? texts.empty.message : texts.empty.readOnly"
+  >
+    <button ts-button *hasPermission="'device:create'" (click)="openForm()">
+      {{ texts.create }}
+    </button>
+  </ts-empty-state>
+} @else {
+  <div class="layout">
+    <erp-device-list
+      [state]="store.list()"
+      [selectedId]="store.selectedId()"
+      (choose)="store.choose($event)"
+      (pageChange)="store.goTo($event)"
+      (retry)="retry()"
+    />
+    <erp-device-panel
+      [state]="store.detail()"
+      [deciding]="deciding()"
+      [problem]="decisionProblem()"
+      (decide)="decide($event)"
+      (retry)="store.choose(store.selectedId() ?? '')"
+    />
+  </div>
+}
+
+<ts-dialog [heading]="heading()" [open]="registering()" (closed)="close()">
+  @if (store.arrived(); as device) {
+    @let canDecide = device.allowedActions.includes('APPROVE');
+    @if (decisionProblem(); as text) {
+      <ts-banner tone="failure">{{ text }}</ts-banner>
+    }
+    <erp-device-words #arrivedWords [words]="device.words ?? []" [canDecide]="canDecide" />
+    <div class="actions">
+      @if (canDecide) {
+        <button
+          ts-action-button
+          [busy]="deciding() === 'approve'"
+          [busyLabel]="texts.panel.approving"
+          [disabled]="deciding() !== null"
+          (click)="decide('approve')"
+        >
+          {{ texts.arrived.approve }}
+        </button>
+        <button
+          ts-action-button
+          variant="secondary"
+          [busy]="deciding() === 'reject'"
+          [busyLabel]="texts.panel.rejecting"
+          [disabled]="deciding() !== null"
+          (click)="decide('reject')"
+        >
+          {{ texts.panel.reject }}
+        </button>
+      } @else {
+        <button ts-button (click)="close()">{{ texts.code.close }}</button>
+      }
+    </div>
+  } @else if (code(); as issued) {
+    <erp-device-code
+      [code]="issued"
+      [busy]="saving.busy()"
+      [problem]="codeProblem()"
+      (cancelCode)="cancelCode(issued)"
+      (again)="again()"
+      (done)="close()"
+    />
+  } @else if (registering()) {
+    <erp-register-device-form
+      [branches]="branches()"
+      [owners]="store.owners()"
+      [serverErrors]="fieldErrors()"
+      [problem]="formProblem()"
+      [busy]="saving.busy()"
+      (ownersNeeded)="store.loadOwners($event)"
+      (ownerSearch)="store.searchOwners($event.branchId, $event.query)"
+      (submitted)="generate($event)"
+      (cancelled)="close()"
+    />
+  }
+</ts-dialog>

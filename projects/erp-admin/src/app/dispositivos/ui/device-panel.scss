@@ -1,0 +1,33 @@
+.pick {
+  padding: var(--espacio-5);
+  border-radius: var(--radio-caja);
+  background: var(--papel);
+  color: var(--tinta-suave);
+}
+
+.subtitle {
+  margin-top: calc(var(--espacio-3) * -1);
+  color: var(--tinta-suave);
+}
+
+dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espacio-4);
+  }
+
+  dt {
+    flex: none;
+    color: var(--tinta-suave);
+  }
+
+  dd {
+    font-weight: var(--peso-medio);
+    text-align: right;
+  }
+}

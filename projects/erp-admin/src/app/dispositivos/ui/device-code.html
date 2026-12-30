@@ -1,0 +1,44 @@
+@if (problem(); as text) {
+  <ts-banner tone="failure">{{ text }}</ts-banner>
+}
+@if (expired()) {
+  <p role="status">{{ expiredText() }}</p>
+  <div class="actions">
+    <button ts-action-button [busy]="busy()" [busyLabel]="busyAgain" (click)="again.emit()">
+      {{ texts.again }}
+    </button>
+    <button ts-button variant="secondary" [disabled]="busy()" (click)="done.emit()">
+      {{ texts.close }}
+    </button>
+  </div>
+} @else {
+  <p>{{ texts.message }}</p>
+  <div class="code">
+    <ts-qr-code [value]="qr()" [label]="texts.qr" />
+    <ts-secret-box
+      large
+      [value]="written()"
+      [copyLabel]="texts.copy"
+      [copiedLabel]="texts.copied"
+      [copyFailedLabel]="texts.copyFailed"
+    />
+  </div>
+  <ts-time-ruler
+    [total]="total"
+    [elapsed]="elapsed()"
+    [startLabel]="until()"
+    [endLabel]="totalText"
+  />
+  <div class="actions">
+    <button ts-button [disabled]="busy()" (click)="done.emit()">{{ texts.done }}</button>
+    <button
+      ts-action-button
+      variant="secondary"
+      [busy]="busy()"
+      [busyLabel]="texts.cancelling"
+      (click)="cancelCode.emit()"
+    >
+      {{ texts.cancel }}
+    </button>
+  </div>
+}

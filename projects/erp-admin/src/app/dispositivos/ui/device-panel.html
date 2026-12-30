@@ -1,0 +1,69 @@
+@let current = state();
+@switch (current.status) {
+  @case ('none') {
+    <p class="pick">{{ texts.pick }}</p>
+  }
+  @case ('loading') {
+    <div class="pick"><ts-loading [label]="texts.loading" /></div>
+  }
+  @case ('failed') {
+    <div class="pick">
+      <ts-error-state
+        [heading]="failures[current.failure.reason].heading"
+        [message]="failures[current.failure.reason].message"
+        [retryLabel]="failures.retry"
+        [codeLabel]="failures.code"
+        [code]="current.failure.traceId"
+        (retry)="retry.emit()"
+      />
+    </div>
+  }
+  @case ('ready') {
+    @let device = current.device;
+    @let status = statusOf(device.status);
+    <ts-side-panel [label]="texts.label" [heading]="device.name">
+      <ts-badge panelStatus [tone]="status.tone">{{ status.label }}</ts-badge>
+      <p class="subtitle">{{ subtitleOf(device) }}</p>
+      @if (problem(); as text) {
+        <ts-banner tone="failure">{{ text }}</ts-banner>
+      }
+      @if (device.words; as words) {
+        <erp-device-words [words]="words" [canDecide]="canDecide()" />
+      }
+      <dl>
+        @for (fact of factsOf(device); track fact.name) {
+          <div>
+            <dt>{{ fact.name }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        }
+      </dl>
+      @if (isOut(device.status)) {
+        <p>{{ texts.again }}</p>
+      }
+      <ng-container panelActions>
+        @if (canDecide()) {
+          <button
+            ts-action-button
+            [busy]="deciding() === 'approve'"
+            [busyLabel]="texts.approving"
+            [disabled]="deciding() !== null"
+            (click)="decide.emit('approve')"
+          >
+            {{ texts.approve }}
+          </button>
+          <button
+            ts-action-button
+            variant="secondary"
+            [busy]="deciding() === 'reject'"
+            [busyLabel]="texts.rejecting"
+            [disabled]="deciding() !== null"
+            (click)="decide.emit('reject')"
+          >
+            {{ texts.reject }}
+          </button>
+        }
+      </ng-container>
+    </ts-side-panel>
+  }
+}
