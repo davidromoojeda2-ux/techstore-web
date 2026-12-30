@@ -15,3 +15,10 @@ export const ContrasenaTemporal: StoryObj = {
     </div>`,
   }),
 };
+
+export const CodigoCorto: StoryObj = {
+  render: () => ({
+    template: `<ts-secret-box large value="K7M4 92QX" copyLabel="Copiar" copiedLabel="Copiado"
+      copyFailedLabel="No se pudo copiar: díctalo." />`,
+  }),
+};
