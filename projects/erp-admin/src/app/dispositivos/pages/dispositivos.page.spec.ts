@@ -306,6 +306,19 @@ describe('Dispositivos, registrar un equipo', () => {
       expect(toast()).toBe('Caja 3 de Centro ya puede usarse.');
     });
 
+    it('si otra persona ya lo aprobó, no pide comparar palabras: cierra y muestra la ficha', async () => {
+      const screen = await openArrived({
+        ...CAJA_3,
+        status: 'ACTIVE',
+        words: null,
+        allowedActions: [],
+      });
+      expect(screen.dialog()).toBeNull();
+      const side = screen.host.querySelector('aside');
+      expect(side?.textContent).toContain('Caja 3');
+      expect(side?.textContent).toContain('Activo');
+    });
+
     it('si no se pudo aprobar, la ventana sigue abierta y lo dice', async () => {
       const screen = await openArrived();
       await screen.press(arrived.approve);

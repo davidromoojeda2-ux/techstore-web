@@ -9,6 +9,7 @@ import {
   inject,
   Injector,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Access, HasPermission, Saving } from '@techstore/auth';
@@ -24,7 +25,7 @@ import {
   Toasts,
 } from '@techstore/ui';
 import { DispositivosStore } from '../data/dispositivos.store';
-import { Decision, DeviceCode, NewDevice, Ref } from '../models';
+import { Decision, DeviceCode, DeviceDetail, NewDevice, Ref } from '../models';
 import { DeviceCodeView } from '../ui/device-code';
 import { DeviceList } from '../ui/device-list';
 import { DevicePanel } from '../ui/device-panel';
@@ -130,11 +131,10 @@ export class DispositivosPage {
 
   constructor() {
     this.store.load();
-    // La ventana cambió sola: el foco va a las palabras, nunca a «aprobar»
     effect(() => {
-      if (this.store.arrived()) {
-        this.saving.clear();
-        afterNextRender(() => this.words()?.focus(), { injector: this.injector });
+      const device = this.store.arrived();
+      if (device) {
+        untracked(() => this.welcome(device));
       }
     });
   }
@@ -150,9 +150,23 @@ export class DispositivosPage {
   }
 
   protected close(): void {
-    if (this.saving.busy() || this.decision.busy()) {
-      return;
+    if (!this.saving.busy() && !this.decision.busy()) {
+      this.dismiss();
     }
+  }
+
+  private welcome(device: DeviceDetail): void {
+    this.saving.clear();
+    if (device.status === 'PENDING') {
+      // La ventana cambió sola: el foco va a las palabras, nunca a «aprobar»
+      afterNextRender(() => this.words()?.focus(), { injector: this.injector });
+    } else {
+      // Otra persona ya decidió: no hay palabras que comparar y la ficha de atrás lo cuenta
+      this.dismiss();
+    }
+  }
+
+  private dismiss(): void {
     this.store.stopWatching();
     this.registering.set(false);
     this.code.set(null);
