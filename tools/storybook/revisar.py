@@ -60,7 +60,8 @@ def main():
         navegador = p.chromium.launch()
         for historia in historias:
             for tamano, (ancho, alto) in TAMANOS.items():
-                pagina = navegador.new_page(viewport={"width": ancho, "height": alto})
+                # Sin animaciones: a medio aparecer, un color todavía no tiene su contraste
+                pagina = navegador.new_page(viewport={"width": ancho, "height": alto}, reduced_motion="reduce")
                 errores = revisar(pagina, f"http://127.0.0.1:{servidor.server_port}/iframe.html?id={historia['id']}&viewMode=story{SIN_REVISION_PROPIA}")
                 if capturas:
                     pagina.screenshot(path=capturas / f"{historia['id']}--{tamano}.png")

@@ -1,0 +1,94 @@
+@let errors = shown();
+@let people = branchOwners();
+<form #form (submit)="submit($event)" novalidate>
+  @if (problem(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+  }
+  <ts-form-field [label]="texts.branch" [error]="errors.branchId">
+    <select
+      #branch
+      tsControl
+      data-field="branchId"
+      (change)="chooseBranch(branch.value)"
+      (blur)="leave('branchId')"
+    >
+      <option value="" [selected]="!branchId()">{{ texts.branchPick }}</option>
+      @for (item of branches(); track item.id) {
+        <option [value]="item.id" [selected]="item.id === branchId()">{{ item.name }}</option>
+      }
+    </select>
+  </ts-form-field>
+  <ts-form-field [label]="texts.use">
+    <select #kind tsControl (change)="chooseUse(kind.value)">
+      @for (item of uses; track item) {
+        <option [value]="item" [selected]="item === use()">{{ texts.uses[item] }}</option>
+      }
+    </select>
+  </ts-form-field>
+  @if (isPhone()) {
+    @if (people.many) {
+      <ts-form-field [label]="texts.ownerSearch" [hint]="texts.ownerSearchHint">
+        <input
+          #search
+          tsControl
+          type="search"
+          maxlength="80"
+          autocomplete="off"
+          (input)="ownerSearch.emit({ branchId: branchId(), query: search.value }); chooseOwner('')"
+        />
+      </ts-form-field>
+    }
+    <ts-form-field [label]="texts.owner" [hint]="texts.ownerHint" [error]="errors.ownerId">
+      <select
+        #owner
+        tsControl
+        data-field="ownerId"
+        [disabled]="!branchId()"
+        (change)="chooseOwner(owner.value)"
+        (blur)="leave('ownerId')"
+      >
+        <option value="" [selected]="!ownerId()">{{ ownerPick() }}</option>
+        @for (person of people.items; track person.id) {
+          <option [value]="person.id" [selected]="person.id === ownerId()">
+            {{ person.name }}
+          </option>
+        }
+      </select>
+    </ts-form-field>
+    @if (people.status === 'failed') {
+      <ts-banner tone="failure">
+        {{ texts.ownerFailed }}
+        <button ts-button variant="secondary" bannerAction (click)="askOwners()">
+          {{ retry }}
+        </button>
+      </ts-banner>
+    }
+  }
+  <ts-form-field [label]="texts.name" [error]="errors.name">
+    <input
+      #field
+      tsControl
+      data-field="name"
+      type="text"
+      autocomplete="off"
+      [attr.maxlength]="max"
+      [value]="name()"
+      (input)="name.set(field.value)"
+      (blur)="leave('name')"
+    />
+  </ts-form-field>
+  <div class="actions">
+    <button
+      ts-action-button
+      type="submit"
+      [busy]="busy()"
+      [busyLabel]="texts.busy"
+      [incomplete]="incomplete()"
+    >
+      {{ texts.submit }}
+    </button>
+    <button ts-button variant="secondary" [disabled]="busy()" (click)="cancelled.emit()">
+      {{ texts.cancel }}
+    </button>
+  </div>
+</form>

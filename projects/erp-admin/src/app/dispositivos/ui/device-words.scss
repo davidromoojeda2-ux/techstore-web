@@ -1,0 +1,22 @@
+:host,
+div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+// Recibe el foco solo para que se anuncie: no es un control
+div {
+  outline: none;
+}
+
+.words {
+  padding: var(--espacio-5) var(--espacio-3);
+  border-radius: var(--radio-fila);
+  background: var(--antiestatica);
+  font-size: var(--letra-titulo);
+  font-weight: var(--peso-fuerte);
+  line-height: var(--linea-titulo);
+  text-align: center;
+  text-wrap: balance;
+}

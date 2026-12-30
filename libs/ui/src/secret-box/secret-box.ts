@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { booleanAttribute, Component, input, signal } from '@angular/core';
 import { Button } from '../button/button';
 
 /**
@@ -10,12 +10,15 @@ import { Button } from '../button/button';
   imports: [Button],
   templateUrl: './secret-box.html',
   styleUrl: './secret-box.scss',
+  host: { '[class.large]': 'large()' },
 })
 export class SecretBox {
   readonly value = input.required<string>();
   readonly copyLabel = input.required<string>();
   readonly copiedLabel = input.required<string>();
   readonly copyFailedLabel = input.required<string>();
+  /** Más grande y sin caja, para un código corto que alguien copia a mano en otro equipo. */
+  readonly large = input(false, { transform: booleanAttribute });
 
   protected readonly notice = signal('');
 

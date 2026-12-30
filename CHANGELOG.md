@@ -12,6 +12,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Aviso de resultado (RNF-30): `Toasts.show` cuenta desde cualquier pantalla lo que ya se hizo, abajo y al centro, uno a la vez y con «Deshacer» donde se pueda. Se va solo, espera al mouse y al teclado, y sale al cerrar la sesión. Ya avisa al guardar los datos o los perfiles de una persona y al guardar un perfil.
 - Ficha completa en Usuarios (CU-19, historia 6, T077): hora del bloqueo y «Desbloquear ahora», sesiones abiertas y «Cerrar todas», dar una contraseña, cambio de celular, dar de baja con motivo y reactivar. Solo se ve lo que se puede hacer con esa persona.
 - Formulario del motivo en `libs/ui`, compartido por Perfiles y Usuarios. Un interruptor puede decir qué falta, y una ventana ya no se pierde al insistir con Esc.
+- Dispositivos (CU-08, historia 1, T034 a T036): lista de equipos con los que esperan aprobación primero, ficha de cada uno y «Registrar equipo», que entrega un código de 15 minutos con su cuadro para la cámara. Cuando el equipo lo usa, la misma ventana muestra sus tres palabras para aprobarlo o rechazarlo.
+- Cuadro QR en `libs/ui` y código grande en el cuadro de secretos, con su catálogo en Storybook.
 
 ### Cambiado
 
