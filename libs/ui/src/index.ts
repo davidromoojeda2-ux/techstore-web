@@ -17,6 +17,7 @@ export { LevelPicker } from './level-picker/level-picker';
 export type { LevelOption } from './level-picker/level-picker';
 export { PageHeader } from './page-header/page-header';
 export { Paginator } from './paginator/paginator';
+export { QrCode } from './qr-code/qr-code';
 export { ReasonForm } from './reason-form/reason-form';
 export { RowIcon } from './row-icon/row-icon';
 export { SecretBox } from './secret-box/secret-box';
