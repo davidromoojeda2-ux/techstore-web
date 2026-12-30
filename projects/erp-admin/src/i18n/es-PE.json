@@ -376,5 +376,121 @@
       "unreachable": "El sistema no responde. Inténtalo de nuevo.",
       "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo: {code}."
     }
+  },
+  "devices": {
+    "tab": "Dispositivos | Tech Solutions",
+    "title": "Dispositivos",
+    "create": "Registrar equipo",
+    "list": "Lista de equipos",
+    "columns": {
+      "name": "Equipo",
+      "branch": "Sucursal",
+      "lastSeen": "Último uso",
+      "status": "Estado"
+    },
+    "loading": "Cargando equipos",
+    "none": "No hay equipos en esta página.",
+    "neverSeen": "Todavía no",
+    "ownedBy": "{name}, de {owner}",
+    "one": "equipo",
+    "many": "equipos",
+    "page": "Página {page} de {pages}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "status": {
+      "PENDING": "Por aprobar",
+      "ACTIVE": "Activo",
+      "OFFLINE": "Sin conexión",
+      "REJECTED": "Sin acceso",
+      "REMOVED": "Sin acceso"
+    },
+    "empty": {
+      "heading": "Todavía no hay equipos",
+      "message": "Registra las cajas, los lectores y los celulares que usarán la app.",
+      "readOnly": "Aquí verás las cajas, los lectores y los celulares que usen la app."
+    },
+    "panel": {
+      "label": "Equipo elegido",
+      "pick": "Elige un equipo de la lista para ver su ficha.",
+      "loading": "Cargando su ficha",
+      "subtitle": "{model}, {branch}",
+      "owner": "De quién es",
+      "rejectedBy": "Lo rechazó",
+      "approvedBy": "Lo aprobó",
+      "registeredAt": "Se registró",
+      "lastSeen": "Último uso",
+      "codeBy": "Generó el código",
+      "signature": "{name}, {when}",
+      "again": "Para usarlo otra vez, regístralo de nuevo.",
+      "approve": "Aprobar equipo",
+      "approving": "Aprobando",
+      "reject": "Rechazar",
+      "rejecting": "Rechazando",
+      "approved": "{name} de {branch} ya puede usarse.",
+      "rejected": "{name} de {branch} quedó sin acceso."
+    },
+    "words": {
+      "compare": "Llama a la tienda: el equipo debe mostrar estas palabras.",
+      "label": "Palabras del equipo",
+      "waiting": "Lo aprueba otra persona que tenga ese permiso."
+    },
+    "form": {
+      "heading": "Registrar equipo",
+      "branch": "Sucursal",
+      "branchPick": "Elige la sucursal",
+      "use": "Para qué se usará",
+      "uses": {
+        "CAJA": "Caja",
+        "DEPOSITO": "Depósito",
+        "CELULAR": "Celular de una persona"
+      },
+      "owner": "De quién es",
+      "ownerPick": "Elige a la persona",
+      "ownerHint": "Solo esa persona podrá usarlo.",
+      "ownerSearch": "Buscar por nombre",
+      "ownerSearchHint": "Son muchas personas: escribe parte del nombre.",
+      "ownerLoading": "Cargando personas",
+      "ownerNone": "Nadie coincide en esta sucursal.",
+      "ownerFailed": "No se pudo cargar a las personas.",
+      "name": "Nombre",
+      "phoneName": "Celular de {name}",
+      "submit": "Generar código",
+      "busy": "Generando",
+      "cancel": "Cancelar"
+    },
+    "code": {
+      "heading": "Código para {name} de {branch}",
+      "message": "Escanéalo o escríbelo en la app del equipo; sirve una sola vez.",
+      "qr": "Cuadro QR con el mismo código",
+      "copy": "Copiar",
+      "copied": "Copiado.",
+      "copyFailed": "No se pudo copiar: díctalo.",
+      "until": "Vence a las {time}",
+      "total": "{minutes} min",
+      "done": "Listo",
+      "cancel": "Anular código",
+      "cancelling": "Anulando",
+      "cancelled": "Código de {name} anulado.",
+      "expired": "El código venció a las {time} y nadie lo usó.",
+      "again": "Generar otro código",
+      "close": "Cerrar"
+    },
+    "arrived": {
+      "heading": "{name} de {branch} ya usó el código",
+      "approve": "Son iguales, aprobar"
+    },
+    "errors": {
+      "branchId": "Elige la sucursal.",
+      "ownerId": "Elige de quién es el celular.",
+      "name": "Escribe el nombre del equipo, de hasta 60 letras.",
+      "DEVICE_NAME_TAKEN": "Ya hay un equipo con ese nombre en {branch}.",
+      "BRANCH_INACTIVE": "Esa sucursal está cerrada: elige otra.",
+      "DEVICE_OWNER_NOT_ALLOWED": "Esa persona ya no trabaja en esta sucursal: elige otra.",
+      "DEVICE_ALREADY_DECIDED": "{name} ya decidió sobre este equipo a las {time}.",
+      "OUTSIDE_BRANCHES": "No tienes ese permiso en esta sucursal: pídeselo al Administrador.",
+      "FORBIDDEN": "No tienes ese permiso en esta sucursal: pídeselo al Administrador.",
+      "unreachable": "El sistema no responde. Inténtalo de nuevo.",
+      "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo técnico: {code}."
+    }
   }
 }
