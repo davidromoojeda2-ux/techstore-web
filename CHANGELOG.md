@@ -14,6 +14,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Formulario del motivo en `libs/ui`, compartido por Perfiles y Usuarios. Un interruptor puede decir qué falta, y una ventana ya no se pierde al insistir con Esc.
 - Dispositivos (CU-08, historia 1, T034 a T036): lista de equipos con los que esperan aprobación primero, ficha de cada uno y «Registrar equipo», que entrega un código de 15 minutos con su cuadro para la cámara. Cuando el equipo lo usa, la misma ventana muestra sus tres palabras para aprobarlo o rechazarlo.
 - Cuadro QR en `libs/ui` y código grande en el cuadro de secretos, con su catálogo en Storybook.
+- Mi cuenta (CU-08, historia 5, T111 a T113): lo que cada quien puede hacer, cambiar la contraseña, cambiar de celular y encender o apagar su código. Al volver dice lo que confirmó el servidor.
+- Campo de código de seis números en `libs/ui`, y un interruptor puede llevar una nota.
 
 ### Cambiado
 
