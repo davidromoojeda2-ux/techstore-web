@@ -33,5 +33,5 @@ export type { TabItem } from './tabs/tabs';
 export { Toaster } from './toast/toaster';
 export { Toasts } from './toast/toasts';
 export type { Toast, ToastAction } from './toast/toasts';
-export { dayOf, fill, listOf, notBlank, timeOf } from './text/text';
+export { dayOf, fill, listOf, notBlank, thousands, timeOf } from './text/text';
 export { TimeRuler } from './time-ruler/time-ruler';
