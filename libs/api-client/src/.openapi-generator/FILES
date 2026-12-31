@@ -7,6 +7,7 @@ api/delegations.service.ts
 api/devices.service.ts
 api/history.service.ts
 api/me.service.ts
+api/my-account.service.ts
 api/organization.service.ts
 api/prices.service.ts
 api/pricing.service.ts
@@ -20,6 +21,9 @@ api/warranty-policies.service.ts
 configuration.ts
 encoder.ts
 index.ts
+model/account-change.ts
+model/account-changes.ts
+model/account-step.ts
 model/assigned-profile.ts
 model/assignment.ts
 model/assignments.ts
@@ -62,8 +66,11 @@ model/list-code.ts
 model/list-version.ts
 model/menu-module.ts
 model/models.ts
+model/my-account-profile.ts
+model/my-account.ts
 model/my-authorization-branches-inner.ts
 model/my-authorization.ts
+model/my-phone.ts
 model/my-profile.ts
 model/name-input.ts
 model/named-ref.ts
@@ -71,6 +78,8 @@ model/permission-catalog-incompatible-pairs-inner.ts
 model/permission-catalog-modules-inner-permissions-inner.ts
 model/permission-catalog-modules-inner.ts
 model/permission-catalog.ts
+model/phone-code-input.ts
+model/phone-connection-input.ts
 model/phone-removal.ts
 model/photo.ts
 model/previewed-price.ts
