@@ -6,6 +6,7 @@ export { Banner } from './banner/banner';
 export type { BannerTone } from './banner/banner';
 export { BrandMark } from './brand-mark/brand-mark';
 export { Button } from './button/button';
+export { CodeField } from './code-field/code-field';
 export { DataTable, TableCells } from './data-table/data-table';
 export type { TableColumn } from './data-table/data-table';
 export { Dialog } from './dialog/dialog';

@@ -1,6 +1,7 @@
 import {
   booleanAttribute,
   Component,
+  computed,
   ElementRef,
   input,
   model,
@@ -23,6 +24,8 @@ export class Switch {
   readonly checked = model(false);
   readonly disabled = input(false, { transform: booleanAttribute });
 
+  /** Una frase corta debajo del nombre. */
+  readonly note = input<string>();
   /** Qué falta, ya en palabras. */
   readonly error = input<string | null>(null);
   /** Solo si algo a la vista ya dice qué es, como el título de una columna. */
@@ -32,6 +35,13 @@ export class Switch {
   readonly asked = output<boolean>();
 
   protected readonly errorId = `ts-switch-error-${++next}`;
+  protected readonly noteId = `${this.errorId}-note`;
+  protected readonly describedBy = computed(
+    () =>
+      [this.error() ? this.errorId : '', this.note() ? this.noteId : '']
+        .filter(Boolean)
+        .join(' ') || null,
+  );
 
   focus(): void {
     this.control().nativeElement.focus();
