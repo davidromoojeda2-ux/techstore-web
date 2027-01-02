@@ -1,7 +1,6 @@
 import texts from '@techstore/i18n';
 import { Rejection } from '@techstore/auth';
-import { fill, listOf, timeOf } from '@techstore/ui';
-import { thousands } from '../draft';
+import { fill, listOf, thousands, timeOf } from '@techstore/ui';
 import { LimitName, Profile, Ref } from '../models';
 
 const errors = texts.profiles.errors;

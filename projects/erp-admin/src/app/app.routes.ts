@@ -30,6 +30,11 @@ export const routes: Routes = [
         title: texts.home.tab,
         loadComponent: () => import('./inicio/pages/inicio.page').then((m) => m.InicioPage),
       },
+      // De toda persona con cuenta: no es un módulo ni depende de sus permisos (CU-08-E34)
+      {
+        path: 'mi-cuenta',
+        loadChildren: () => import('./mi-cuenta/mi-cuenta.routes').then((m) => m.routes),
+      },
       ...moduleRoutes(ERP_MODULES),
     ],
   },

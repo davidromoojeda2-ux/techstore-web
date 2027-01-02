@@ -23,6 +23,7 @@ import {
 import { MODULES } from './modules';
 
 const HOME: MenuItem = { icon: 'home', label: texts.menu.home, link: '/' };
+const ACCOUNT: MenuItem = { icon: 'person', label: texts.menu.account, link: '/mi-cuenta' };
 
 /**
  * Marco de las pantallas con sesión: el menú de cada persona y el contenido. Si la sesión se
@@ -78,6 +79,9 @@ export class Shell {
     });
     return [HOME, ...allowed];
   });
+
+  /** Con la sesión cerrándose o sin accesos conocidos no lleva a ninguna parte. */
+  protected readonly account = computed(() => (this.view() === 'content' ? ACCOUNT : undefined));
 
   constructor() {
     void this.access.ready().then(() => this.checking.set(false));

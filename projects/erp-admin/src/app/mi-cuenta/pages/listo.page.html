@@ -1,0 +1,28 @@
+@let back = texts.account.back;
+<ts-page-header [heading]="texts.account.title" />
+<section>
+  @switch (view()) {
+    @case ('checking') {
+      <ts-loading [label]="back.checking" />
+    }
+    @case ('discarded') {
+      <ts-empty-state
+        icon="devices"
+        [heading]="back.discarded.heading"
+        [message]="back.discarded.message"
+      >
+        <a ts-button routerLink="/mi-cuenta" replaceUrl>{{ back.discarded.action }}</a>
+      </ts-empty-state>
+    }
+    @case ('failed') {
+      <ts-error-state
+        [heading]="back.failed.heading"
+        [message]="back.failed.message"
+        [retryLabel]="texts.failures.retry"
+        [codeLabel]="texts.failures.code"
+        [code]="traceId()"
+        (retry)="retry()"
+      />
+    }
+  }
+</section>

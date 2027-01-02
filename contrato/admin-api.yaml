@@ -1,13 +1,15 @@
 openapi: 3.1.0
 info:
   title: TechStore, API del ERP web
-  version: 0.5.0
+  version: 0.6.0
   description: Operaciones de la web por el BFF. Las rutas de ingreso son de Spring Security y quedan fuera (ADR-004).
 servers:
   - url: /
 tags:
   - name: Me
     description: Datos propios
+  - name: MyAccount
+    description: Cuenta propia; ninguna operación recibe una persona (CU-08-E43)
   - name: Session
     description: Sesión web; la atiende la cadena de seguridad
   - name: Authorization
@@ -91,6 +93,94 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/account:
+    get:
+      operationId: getMyAccount
+      tags: [MyAccount]
+      summary: Perfiles con sus sucursales y estado del código del celular (CU-08, FR-019, E34, E41).
+      description: Los módulos y los límites vienen en getMyAuthorization.
+      x-permission: self:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/MyAccount' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/password/start:
+    post:
+      operationId: startMyPasswordChange
+      tags: [MyAccount]
+      summary: Dirección de la página de ingreso donde se cambia la contraseña (CU-08, FR-020, E35).
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/AccountStep' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/phone/start:
+    post:
+      operationId: startMyPhoneConnection
+      tags: [MyAccount]
+      summary: Encender el código o cambiar de celular (CU-08, FR-021, FR-022, E38, E40).
+      description: >
+        Con un celular ya conectado, code es obligatorio: si falta, 422 con code=REQUIRED en el campo code. El permiso para
+        conectar otro dura 10 minutos y vale solo para esta sesión.
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PhoneConnectionInput' }
+      responses:
+        '200': { $ref: '#/components/responses/AccountStep' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/PhoneCodeInvalid' }
+        '429': { $ref: '#/components/responses/PhoneCodeWait' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/me/phone/disconnect:
+    post:
+      operationId: disconnectMyPhone
+      tags: [MyAccount]
+      summary: Apagar el código (CU-08, FR-022, E40, E41).
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PhoneCodeInput' }
+      responses:
+        '204': { description: El próximo ingreso no pide código. }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/PhoneConflict' }
+        '422': { $ref: '#/components/responses/PhoneCodeInvalid' }
+        '429': { $ref: '#/components/responses/PhoneCodeWait' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/me/account-changes/settle:
+    post:
+      operationId: settleMyAccountChanges
+      tags: [MyAccount]
+      summary: Aplica lo que la persona acaba de cambiar en la página de ingreso y dice qué fue (CU-08, FR-023, E35, E38, E39).
+      description: >
+        La llama Mi cuenta al volver. Devuelve lo que cambió desde que esta sesión abrió la página de ingreso; si canceló, la
+        lista viene vacía. Si queda algo por terminar en Keycloak, 503 y nunca una lista vacía. Repetirla no cambia nada. Si la
+        persona no vuelve, el servidor lo aplica solo.
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/AccountChanges' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
   /api/permission-catalog:
     get:
       operationId: getPermissionCatalog
@@ -1661,6 +1751,82 @@ components:
                 branches:
                   - { id: '01940000-0000-7000-8000-000000000101', name: Miraflores, permissions: ['profile:view', 'user:view'], limits: { discountPct: 0, voidAmount: 0, returnAmount: 0, poApprovalAmount: 0 } }
                 delegatedBranches: []
+    MyAccount:
+      description: Mi cuenta.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MyAccount' }
+          examples:
+            account-elena:
+              value:
+                displayName: Elena Paredes
+                username: eparedes
+                profiles: [{ name: Administrador, allBranches: true, branches: [] }]
+                phone: { connected: true, required: true }
+    AccountStep:
+      description: La web lleva a la persona a esa dirección, que siempre es la del servicio de ingreso.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AccountStep' }
+          examples:
+            account-step:
+              value:
+                continueUrl: http://localhost:18080/realms/techstore/protocol/openid-connect/auth
+    AccountChanges:
+      description: Lo que cambió, del más antiguo al más nuevo.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AccountChanges' }
+          examples:
+            password-changed: { value: { changes: [PASSWORD_CHANGED] } }
+    PhoneCodeInvalid:
+      description: code=VALIDATION_FAILED, con el campo code en REQUIRED, INVALID_FORMAT o PHONE_CODE_INVALID.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ValidationProblem' }
+          examples:
+            phone-code-invalid:
+              value:
+                type: 'about:blank'
+                title: Revisa los datos
+                status: 422
+                code: VALIDATION_FAILED
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+                errors:
+                  - { field: code, code: PHONE_CODE_INVALID, message: Ese código no es correcto. }
+    PhoneCodeWait:
+      description: >
+        code=ACCOUNT_LOCKED (cinco intentos fallidos) o CODE_CHECK_WAIT (cinco comprobaciones en 15 minutos, buenas o malas). Con
+        estos, un código bueno tampoco sirve.
+      headers:
+        Retry-After: { description: Segundos que faltan, schema: { type: integer, minimum: 1, maximum: 900 } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            code-check-wait:
+              value:
+                type: 'about:blank'
+                title: Espera para volver a intentar
+                status: 429
+                code: CODE_CHECK_WAIT
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    PhoneConflict:
+      description: code=PHONE_REQUIRED (su perfil lo necesita) o PHONE_NOT_CONNECTED.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            phone-required:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 409
+                code: PHONE_REQUIRED
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
     PermissionCatalog:
       description: Catálogo declarado por el sistema.
       content:
@@ -2210,6 +2376,61 @@ components:
       properties:
         id: { type: string, format: uuid }
         name: { type: string, minLength: 1, maxLength: 80 }
+    MyAccount:
+      type: object
+      additionalProperties: false
+      required: [displayName, username, profiles, phone]
+      properties:
+        displayName: { type: string, minLength: 1, maxLength: 120 }
+        username: { type: string, example: atorres }
+        profiles:
+          type: array
+          description: Los suyos que están activos, por nombre.
+          items: { $ref: '#/components/schemas/MyAccountProfile' }
+        phone: { $ref: '#/components/schemas/MyPhone' }
+    MyAccountProfile:
+      type: object
+      additionalProperties: false
+      required: [name, allBranches, branches]
+      properties:
+        name: { type: string, example: Vendedor }
+        allBranches: { type: boolean }
+        branches: { type: array, items: { type: string }, description: Nombres de sus sucursales; vacío con allBranches }
+    MyPhone:
+      type: object
+      additionalProperties: false
+      required: [connected, required]
+      properties:
+        connected: { type: boolean }
+        required: { type: boolean, description: Su perfil lo exige y no puede apagarlo }
+    AccountStep:
+      type: object
+      additionalProperties: false
+      required: [continueUrl]
+      properties:
+        continueUrl: { type: string, format: uri }
+    PhoneCode: { type: string, pattern: '^[0-9]{6}$', description: Los seis números del celular conectado, example: '123456' }
+    PhoneCodeInput:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { $ref: '#/components/schemas/PhoneCode' }
+    PhoneConnectionInput:
+      type: object
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/PhoneCode' }
+    AccountChanges:
+      type: object
+      additionalProperties: false
+      required: [changes]
+      properties:
+        changes: { type: array, items: { $ref: '#/components/schemas/AccountChange' } }
+    AccountChange:
+      type: string
+      description: PHONE_DISCARDED es un celular conectado sin permiso, que se borró.
+      enum: [PASSWORD_CHANGED, PHONE_CONNECTED, PHONE_CHANGED, PHONE_DISCARDED]
     WebLogout:
       type: object
       additionalProperties: false

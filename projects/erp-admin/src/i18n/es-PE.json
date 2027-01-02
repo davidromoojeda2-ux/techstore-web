@@ -4,7 +4,8 @@
   },
   "menu": {
     "label": "Módulos",
-    "home": "Inicio"
+    "home": "Inicio",
+    "account": "Mi cuenta"
   },
   "access": {
     "checking": "Comprobando tus accesos"
@@ -491,6 +492,78 @@
       "FORBIDDEN": "No tienes ese permiso en esta sucursal: pídeselo al Administrador.",
       "unreachable": "El sistema no responde. Inténtalo de nuevo.",
       "unexpected": "No se pudo guardar. Si sigue igual, da este código al equipo técnico: {code}."
+    }
+  },
+  "account": {
+    "tab": "Mi cuenta | Tech Solutions",
+    "title": "Mi cuenta",
+    "loading": "Cargando tu cuenta",
+    "signIn": {
+      "title": "Para entrar",
+      "password": "Contraseña",
+      "phone": "Celular para el código",
+      "connected": "Conectado",
+      "change": "Cambiar",
+      "changePassword": "Cambiar contraseña",
+      "changePhone": "Cambiar celular",
+      "opening": "Abriendo",
+      "code": "Pedir código del celular",
+      "codeRequired": "Tu perfil lo necesita",
+      "codeOptional": "Protege tu cuenta si alguien sabe tu contraseña"
+    },
+    "access": {
+      "profiles": "Mis perfiles",
+      "allBranches": "Todas las sucursales",
+      "modules": "Entras a",
+      "noModules": "Todavía a ningún módulo.",
+      "limits": "Puedes autorizar"
+    },
+    "codeForm": {
+      "label": "Código de 6 números",
+      "hint": "Si ya no lo tienes, pide ayuda al administrador.",
+      "cancel": "Cancelar"
+    },
+    "changePhone": {
+      "heading": "Cambiar de celular",
+      "message": "Escribe el código que ves en tu celular actual.",
+      "submit": "Continuar",
+      "busy": "Comprobando"
+    },
+    "turnOff": {
+      "heading": "Apagar el código del celular",
+      "message": "Para apagarlo, escribe el código que ves en tu celular.",
+      "submit": "Apagar código",
+      "busy": "Apagando",
+      "done": "Código apagado. Entras solo con tu contraseña."
+    },
+    "back": {
+      "checking": "Comprobando el cambio",
+      "changes": {
+        "PASSWORD_CHANGED": "Contraseña guardada. Cerramos tus otras sesiones.",
+        "PHONE_CHANGED": "Celular conectado. Cerramos tus otras sesiones.",
+        "PHONE_CONNECTED": "Listo. Te pediremos el código cuando entres."
+      },
+      "discarded": {
+        "heading": "No conectamos ese celular",
+        "message": "Para conectarlo, empieza otra vez desde Mi cuenta.",
+        "action": "Ir a Mi cuenta"
+      },
+      "failed": {
+        "heading": "Falta terminar el cambio",
+        "message": "El servicio de ingreso no responde. Espera un momento y reintenta."
+      }
+    },
+    "errors": {
+      "code": "Escribe los 6 números.",
+      "PHONE_CODE_INVALID": "Código incorrecto. Espera el siguiente.",
+      "REQUIRED": "Ya tienes un celular conectado: usa «Cambiar».",
+      "ACCOUNT_LOCKED": "Fallaste varias veces. Espera 15 minutos y vuelve a intentarlo.",
+      "CODE_CHECK_WAIT": "Ya comprobamos varios códigos. Espera 15 minutos y vuelve a intentarlo.",
+      "PHONE_REQUIRED": "Tu perfil ahora necesita el código: no se puede apagar.",
+      "PHONE_NOT_CONNECTED": "Ese celular ya no está conectado a tu cuenta.",
+      "IDENTITY_PROVIDER_UNAVAILABLE": "El servicio de ingreso no responde. Espera un momento y vuelve a intentarlo.",
+      "unreachable": "El sistema no responde. Inténtalo de nuevo.",
+      "unexpected": "No se pudo hacer. Si sigue igual, da este código al equipo técnico: {code}."
     }
   }
 }

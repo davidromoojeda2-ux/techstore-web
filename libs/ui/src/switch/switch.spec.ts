@@ -37,6 +37,16 @@ describe('Switch', () => {
     expect(fixture.componentInstance.on()).toBe(true);
   });
 
+  it('el lector de pantalla lee la frase de debajo', async () => {
+    const fixture = TestBed.createComponent(Switch);
+    fixture.componentRef.setInput('label', 'Pedir código');
+    fixture.componentRef.setInput('note', 'Tu perfil lo necesita');
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const id = host.querySelector('input')?.getAttribute('aria-describedby');
+    expect(host.querySelector(`#${id}`)?.textContent).toBe('Tu perfil lo necesita');
+  });
+
   it('si primero hay que confirmar, avisa y no cambia hasta que se lo digan', async () => {
     const fixture = TestBed.createComponent(Waiting);
     await fixture.whenStable();

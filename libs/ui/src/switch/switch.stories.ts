@@ -10,6 +10,7 @@ export const Sucursales: StoryObj = {
       <ts-switch label="Centro" />
       <ts-switch label="Miraflores" [checked]="true" />
       <ts-switch label="San Isidro" [disabled]="true" />
+      <ts-switch label="Pedir código del celular" note="Tu perfil lo necesita" disabled [checked]="true" />
       <ts-switch label="Cajero activo" hideLabel [checked]="true" />
     </div>`,
   }),

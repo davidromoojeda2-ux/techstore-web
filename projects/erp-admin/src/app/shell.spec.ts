@@ -152,13 +152,19 @@ describe('marco del ERP', () => {
 
   it('CU-19-E1 el menú muestra Inicio y los módulos de su perfil, en orden', async () => {
     await open('/');
-    expect(menu()).toEqual([texts.menu.home, 'Catálogo', 'Inventario', 'Compras']);
+    expect(menu()).toEqual([
+      texts.menu.home,
+      'Catálogo',
+      'Inventario',
+      'Compras',
+      texts.menu.account,
+    ]);
     expect(main().textContent).toContain('Datos de Inicio');
   });
 
   it('un módulo que todavía no tiene pantalla no aparece en el menú', async () => {
     await open('/', access(['catalog', 'users'], 'product:view', 'user:view'));
-    expect(menu()).toEqual([texts.menu.home, 'Catálogo']);
+    expect(menu()).toEqual([texts.menu.home, 'Catálogo', texts.menu.account]);
   });
 
   it('CU-19-E2 dentro del módulo no ve el botón que no le toca', async () => {
@@ -202,7 +208,7 @@ describe('marco del ERP', () => {
     await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/'));
     expect(main().textContent).toContain('Datos de Inicio');
     expect(buttons()).not.toContain('Editar');
-    expect(menu()).toEqual([texts.menu.home, 'Inventario', 'Compras']);
+    expect(menu()).toEqual([texts.menu.home, 'Inventario', 'Compras', texts.menu.account]);
   });
 
   it('RF-LIC-01 tener el permiso no abre la pantalla de un módulo sin contratar', async () => {
@@ -221,9 +227,9 @@ describe('marco del ERP', () => {
     },
   );
 
-  it('RF-LIC-01 un perfil con solo módulos sin contratar ve únicamente Inicio', async () => {
+  it('RF-LIC-01 un perfil con solo módulos sin contratar ve únicamente Inicio y su cuenta', async () => {
     await open('/compras', without(access(['purchasing'], 'purchase:view'), 'purchasing'));
-    expect(menu()).toEqual([texts.menu.home]);
+    expect(menu()).toEqual([texts.menu.home, texts.menu.account]);
     expect(TestBed.inject(Router).url).toBe('/');
     expect(main().textContent).toContain('Datos de Inicio');
   });
@@ -241,14 +247,20 @@ describe('marco del ERP', () => {
     expect(document.activeElement).toBe(main());
     http.expectOne('/api/me/authorization').flush(jorge);
     await settle();
-    expect(menu()).toEqual([texts.menu.home, 'Catálogo', 'Inventario', 'Compras']);
+    expect(menu()).toEqual([
+      texts.menu.home,
+      'Catálogo',
+      'Inventario',
+      'Compras',
+      texts.menu.account,
+    ]);
     expect(main().textContent).toContain('Datos de Inicio');
   });
 
   it('FR-004 si le quitan el módulo abierto, sus datos salen de la pantalla', async () => {
     await open('/catalogo');
     await change(access(['inventory'], 'stock:view'));
-    expect(menu()).toEqual([texts.menu.home, 'Inventario']);
+    expect(menu()).toEqual([texts.menu.home, 'Inventario', texts.menu.account]);
     await vi.waitFor(() => expect(heading()).toBe(texts.denied.heading));
     expect(buttons()).not.toContain('Editar');
 

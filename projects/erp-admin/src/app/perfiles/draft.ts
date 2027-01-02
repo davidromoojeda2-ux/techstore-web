@@ -1,4 +1,5 @@
 import { computed, Signal, signal, WritableSignal } from '@angular/core';
+import { thousands } from '@techstore/ui';
 import { Catalog, CatalogModule, LimitName, Limits, Profile, ProfileContent } from './models';
 
 export type Level = 'none' | 'view' | 'all' | 'custom';
@@ -10,11 +11,6 @@ const LIMITS: readonly LimitName[] = [
   'returnAmount',
   'poApprovalAmount',
 ];
-
-/** «5 000»: los miles van separados por un espacio, como en los prototipos. */
-export function thousands(value: number): string {
-  return String(value).replace(/\B(?=(\d{3})+$)/g, ' ');
-}
 
 /** El permiso de ver el módulo, requisito de los demás (RN-24). */
 export function viewOf(module: CatalogModule): string | undefined {
