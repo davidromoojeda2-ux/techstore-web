@@ -15,6 +15,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Dispositivos (CU-08, historia 1, T034 a T036): lista de equipos con los que esperan aprobación primero, ficha de cada uno y «Registrar equipo», que entrega un código de 15 minutos con su cuadro para la cámara. Cuando el equipo lo usa, la misma ventana muestra sus tres palabras para aprobarlo o rechazarlo.
 - Cuadro QR en `libs/ui` y código grande en el cuadro de secretos, con su catálogo en Storybook.
 - Mi cuenta (CU-08, historia 5, T111 a T113): lo que cada quien puede hacer, cambiar la contraseña, cambiar de celular y encender o apagar su código. Al volver dice lo que confirmó el servidor.
+- Sesiones abiertas y aviso de equipo nuevo (CU-08, historia 7, T129 y T130): en Mi cuenta cada quien ve dónde tiene su cuenta abierta y cierra las otras. Si alguien entra desde un navegador nuevo, una franja lo dice en todas las páginas y Mi cuenta pregunta «¿Entraste tú?»; solo se responde desde un equipo que ya se usaba. «No fui yo» lleva a cambiar la contraseña.
 - Campo de código de seis números en `libs/ui`, y un interruptor puede llevar una nota.
 
 ### Cambiado

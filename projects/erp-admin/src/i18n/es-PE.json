@@ -10,6 +10,16 @@
   "access": {
     "checking": "Comprobando tus accesos"
   },
+  "newClient": {
+    "strip": "Entraron a tu cuenta desde un equipo nuevo: {client}, {when}.",
+    "here": "Entraste desde un equipo nuevo, {when}.",
+    "review": "Revisar",
+    "when": {
+      "today": "hoy {date} a las {time}",
+      "yesterday": "ayer {date} a las {time}",
+      "other": "el {date} a las {time}"
+    }
+  },
   "denied": {
     "tab": "Sin acceso | Tech Solutions",
     "heading": "Sin acceso",
@@ -511,6 +521,36 @@
       "codeRequired": "Tu perfil lo necesita",
       "codeOptional": "Protege tu cuenta si alguien sabe tu contraseña"
     },
+    "sessions": {
+      "title": "Sesiones abiertas",
+      "loading": "Cargando tus sesiones",
+      "current": "Este equipo, ahora",
+      "when": {
+        "today": "Hoy a las {time}",
+        "yesterday": "Ayer a las {time}",
+        "other": "El {date} a las {time}"
+      },
+      "close": "Cerrar",
+      "closeOne": "Cerrar {client}",
+      "closing": "Cerrando",
+      "closed": "Sesión cerrada."
+    },
+    "newClient": {
+      "question": "¿Entraste tú desde {client}?",
+      "detail": "Equipo nuevo, {when}",
+      "here": "Entraste desde este equipo nuevo {when}",
+      "other": "Entraron a tu cuenta desde {client}",
+      "elsewhere": "Confírmalo desde un equipo que ya usabas.",
+      "yes": "Sí, fui yo",
+      "confirming": "Guardando",
+      "no": "No fui yo",
+      "confirmed": "Listo, ya conocemos ese equipo.",
+      "reject": {
+        "heading": "Cambia tu contraseña ahora",
+        "message": "Al cambiarla se cierran tus otras sesiones.",
+        "submit": "Cambiar contraseña"
+      }
+    },
     "access": {
       "profiles": "Mis perfiles",
       "allBranches": "Todas las sucursales",
@@ -560,6 +600,8 @@
       "ACCOUNT_LOCKED": "Fallaste varias veces. Espera 15 minutos y vuelve a intentarlo.",
       "CODE_CHECK_WAIT": "Ya comprobamos varios códigos. Espera 15 minutos y vuelve a intentarlo.",
       "PHONE_REQUIRED": "Tu perfil ahora necesita el código: no se puede apagar.",
+      "NOTICE_NOT_FOUND": "Ese aviso ya se respondió.",
+      "NOTICE_NEEDS_KNOWN_CLIENT": "Confírmalo desde un equipo que ya usabas.",
       "PHONE_NOT_CONNECTED": "Ese celular ya no está conectado a tu cuenta.",
       "IDENTITY_PROVIDER_UNAVAILABLE": "El servicio de ingreso no responde. Espera un momento y vuelve a intentarlo.",
       "unreachable": "El sistema no responde. Inténtalo de nuevo.",

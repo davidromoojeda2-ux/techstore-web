@@ -1,0 +1,46 @@
+<h2 #title tabindex="-1">{{ texts.title }}</h2>
+<ng-content />
+@if (problem(); as text) {
+  <ts-banner tone="failure">{{ text }}</ts-banner>
+}
+@let open = state();
+@switch (open.status) {
+  @case ('ready') {
+    <ul>
+      @for (session of open.sessions; track session.key) {
+        <li>
+          <span>
+            <b>{{ session.client }}</b>
+            <small [id]="'sesion-' + $index">{{ lastUse(session) }}</small>
+          </span>
+          @if (!session.current) {
+            <button
+              #closer
+              ts-action-button
+              variant="secondary"
+              [attr.aria-label]="closing() === session.key ? null : labelOf(session)"
+              [attr.aria-describedby]="'sesion-' + $index"
+              [busy]="closing() === session.key"
+              [busyLabel]="texts.closing"
+              [disabled]="waiting()"
+              (click)="closed.emit(session)"
+            >
+              {{ texts.close }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+  @case ('failed') {
+    <ts-banner tone="failure">
+      {{ problemOf(open.rejection) }}
+      <button ts-button variant="secondary" bannerAction (click)="retried.emit()">
+        {{ retry }}
+      </button>
+    </ts-banner>
+  }
+  @default {
+    <ts-loading [label]="texts.loading" />
+  }
+}

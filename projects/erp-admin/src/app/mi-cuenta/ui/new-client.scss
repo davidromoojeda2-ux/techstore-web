@@ -1,0 +1,21 @@
+@use './row';
+
+:host {
+  display: block;
+  margin: var(--espacio-1) 0;
+}
+
+b {
+  display: block;
+  font-weight: var(--peso-fuerte);
+}
+
+small {
+  @include row.note;
+}
+
+span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
