@@ -44,6 +44,25 @@ export function timeOf(instant: string): string {
   return `${parts['hour']}:${parts['minute']}`;
 }
 
+/** Cómo se dice el día, con `{date}` y `{time}`. */
+export interface MomentPhrases {
+  readonly today: string;
+  readonly yesterday: string;
+  readonly other: string;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CALENDAR = new Intl.DateTimeFormat('es-PE', { dateStyle: 'short', timeZone: 'America/Lima' });
+
+/** «hoy 22/02 a las 10:12», según el día en Lima. Perú no cambia de hora: ayer es 24 horas antes. */
+export function momentOf(instant: string, phrases: MomentPhrases, now = new Date()): string {
+  const day = CALENDAR.format(new Date(instant));
+  const isToday = day === CALENDAR.format(now);
+  const isYesterday = day === CALENDAR.format(now.getTime() - DAY_MS);
+  const phrase = isToday ? phrases.today : isYesterday ? phrases.yesterday : phrases.other;
+  return fill(phrase, { date: dayOf(instant), time: timeOf(instant) });
+}
+
 function partsOf(instant: string): Record<string, string> {
   // Con dos cifras también donde el navegador no las da para es-PE
   return Object.fromEntries(
