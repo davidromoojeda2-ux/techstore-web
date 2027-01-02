@@ -105,6 +105,12 @@ export class Access {
     return this.asking;
   }
 
+  /** Tras un cambio propio: la respuesta que ya venía en camino puede ser de antes. */
+  async renew(): Promise<void> {
+    await this.asking;
+    await this.refresh();
+  }
+
   private refreshSoon(): void {
     if (this.askedAt === undefined || this.next !== undefined) {
       return;
