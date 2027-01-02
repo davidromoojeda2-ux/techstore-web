@@ -24,3 +24,4 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ### Corregido
 
 - La ventana de perfiles de una persona ya no guarda a medias lo que se canceló, y los avisos no se recortan en el celular.
+- Dispositivos sin equipos ya no pierde el teclado si la lista llega tarde: el foco pasa al botón «Registrar equipo» que se ve, también al cerrar la ventana con Esc (CU-08, SC-010).

@@ -3,7 +3,7 @@ import texts from '@techstore/i18n';
 import { fill, Toasts } from '@techstore/ui';
 import { vi } from 'vitest';
 import { DeviceDetail } from '../models';
-import { CAJA_1, CAJA_3, dialogsInJsdom, pageOf, renderPage } from '../testing/page';
+import { CAJA_1, CAJA_3, dialogsInJsdom, pageOf, renderLoading, renderPage } from '../testing/page';
 
 beforeAll(dialogsInJsdom);
 
@@ -113,6 +113,38 @@ describe('Dispositivos, la lista y la ficha', () => {
     const screen = await renderPage([], { cen: ['device:view'] });
     expect(screen.host.textContent).toContain(empty.readOnly);
     expect(screen.host.querySelector('button')).toBeNull();
+  });
+});
+
+describe('Dispositivos, el teclado cuando la lista vacía llega tarde', () => {
+  async function focusRegister() {
+    const screen = await renderLoading();
+    screen.button(texts.devices.create).focus();
+    return screen;
+  }
+
+  it('SC-010 al cerrar la ventana con Esc, el foco queda en el botón que se ve', async () => {
+    const screen = await focusRegister();
+    await screen.press(texts.devices.create);
+    screen.field(form.name).focus();
+    await screen.reply('GET', '/devices', pageOf([]));
+    expect(document.activeElement).toBe(screen.field(form.name));
+    screen.dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+    await screen.settle();
+    expect(screen.dialog()).toBeNull();
+    expect(document.activeElement).toBe(screen.button(texts.devices.create));
+  });
+
+  it('SC-010 sin abrir la ventana, el foco pasa al botón que se ve', async () => {
+    const screen = await focusRegister();
+    await screen.reply('GET', '/devices', pageOf([]));
+    expect(document.activeElement).toBe(screen.button(texts.devices.create));
+  });
+
+  it('si nadie usaba el teclado, no toma el foco', async () => {
+    const screen = await renderLoading();
+    await screen.reply('GET', '/devices', pageOf([]));
+    expect(document.activeElement).toBe(document.body);
   });
 });
 

@@ -63,10 +63,14 @@ const EVERYTHING: Permissions = {
 };
 
 /** La pantalla con su lista ya cargada. */
-export async function renderPage(
-  devices: readonly DeviceRow[],
-  permissions: Permissions = EVERYTHING,
-) {
+export async function renderPage(devices: readonly DeviceRow[], permissions?: Permissions) {
+  const screen = await renderLoading(permissions);
+  await screen.reply('GET', '/devices', pageOf(devices));
+  return screen;
+}
+
+/** La pantalla mientras la lista todavía no llega. */
+export async function renderLoading(permissions: Permissions = EVERYTHING) {
   const branches = [SAN_ISIDRO, CENTRO].filter(({ id }) => id in permissions);
   TestBed.configureTestingModule({
     imports: [DispositivosPage],
@@ -141,6 +145,5 @@ export async function renderPage(
       null,
   };
   await settle();
-  await screen.reply('GET', '/devices', pageOf(devices));
   return screen;
 }
