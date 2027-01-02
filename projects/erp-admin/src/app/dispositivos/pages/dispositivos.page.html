@@ -12,7 +12,7 @@
     [heading]="texts.empty.heading"
     [message]="canCreate() ? texts.empty.message : texts.empty.readOnly"
   >
-    <button ts-button *hasPermission="'device:create'" (click)="openForm()">
+    <button ts-button #registerFirst *hasPermission="'device:create'" (click)="openForm()">
       {{ texts.create }}
     </button>
   </ts-empty-state>

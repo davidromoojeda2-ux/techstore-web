@@ -6,6 +6,7 @@ import {
   DestroyRef,
   DOCUMENT,
   effect,
+  ElementRef,
   inject,
   Injector,
   signal,
@@ -60,6 +61,9 @@ import { problemOf } from '../ui/rules';
 })
 export class DispositivosPage {
   private readonly header = viewChild.required(PageHeader);
+  private readonly registerFirst = viewChild<unknown, ElementRef<HTMLElement>>('registerFirst', {
+    read: ElementRef,
+  });
   private readonly panel = viewChild(DevicePanel);
   private readonly words = viewChild<DeviceWords>('arrivedWords');
   private readonly codeView = viewChild(DeviceCodeView);
@@ -143,6 +147,13 @@ export class DispositivosPage {
       const device = this.store.arrived();
       if (device) {
         untracked(() => this.welcome(device));
+      }
+    });
+    effect(() => {
+      // Con y sin equipos el botón de registrar es otro: quien estaba en él no pierde el teclado
+      this.empty();
+      if (this.document.activeElement !== this.document.body) {
+        untracked(() => this.keepFocus());
       }
     });
   }
@@ -240,7 +251,10 @@ export class DispositivosPage {
     }
   }
 
-  /** Si lo que tenía el teclado ya no está, sigue en la ventana; sin ella, en la ficha o el título. */
+  /**
+   * Si lo que tenía el teclado ya no está, sigue en la ventana; sin ella, en el botón de registrar
+   * el primer equipo, en la ficha o en el título.
+   */
   private keepFocus(): void {
     if (this.destroyRef.destroyed) {
       return;
@@ -248,7 +262,8 @@ export class DispositivosPage {
     afterNextRender(
       () => {
         if (this.document.activeElement === this.document.body) {
-          const behind = this.store.selectedId() ? this.panel() : this.header();
+          const page = this.store.selectedId() ? this.panel() : this.header();
+          const behind = this.registerFirst()?.nativeElement ?? page;
           (this.registering() ? (this.words() ?? this.codeView()) : behind)?.focus();
         }
       },

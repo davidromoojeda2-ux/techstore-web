@@ -62,6 +62,20 @@ describe('Dialog', () => {
     expect(dialog.open).toBe(false);
   });
 
+  it('cerrada no se queda con el foco si ya no está lo que la abrió', async () => {
+    const { fixture, dialog } = await render();
+    document.body.append(fixture.nativeElement);
+    fixture.componentInstance.open.set(true);
+    await fixture.whenStable();
+    dialog.tabIndex = -1;
+    dialog.focus();
+    expect(document.activeElement).toBe(dialog);
+
+    fixture.componentInstance.open.set(false);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('Esc pide cerrar y no la cierra por su cuenta', async () => {
     const { fixture, dialog } = await render();
     fixture.componentInstance.open.set(true);
