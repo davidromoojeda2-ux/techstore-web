@@ -23,6 +23,7 @@ encoder.ts
 index.ts
 model/account-change.ts
 model/account-changes.ts
+model/account-channel.ts
 model/account-step.ts
 model/assigned-profile.ts
 model/assignment.ts
@@ -72,8 +73,11 @@ model/my-authorization-branches-inner.ts
 model/my-authorization.ts
 model/my-phone.ts
 model/my-profile.ts
+model/my-session.ts
+model/my-sessions.ts
 model/name-input.ts
 model/named-ref.ts
+model/new-client-notice.ts
 model/permission-catalog-incompatible-pairs-inner.ts
 model/permission-catalog-modules-inner-permissions-inner.ts
 model/permission-catalog-modules-inner.ts

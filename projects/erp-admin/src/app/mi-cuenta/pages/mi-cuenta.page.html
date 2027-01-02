@@ -3,67 +3,59 @@
 </ts-page-header>
 
 @let state = store.state();
-@if (state.status === 'ready') {
-  @let phone = state.account.phone;
-  @let waiting = saving.busy() || leaving() !== null;
-  <div class="layout">
-    <section class="card" aria-labelledby="para-entrar">
-      <h2 id="para-entrar">{{ own.signIn.title }}</h2>
-      @if (problem(); as text) {
-        <ts-banner tone="failure">{{ text }}</ts-banner>
-      }
-      <div class="row">
-        <b>{{ own.signIn.password }}</b>
-        <button
-          ts-action-button
-          variant="secondary"
-          [attr.aria-label]="leaving() === 'password' ? null : own.signIn.changePassword"
-          [busy]="leaving() === 'password'"
-          [busyLabel]="own.signIn.opening"
-          [disabled]="waiting"
-          (click)="changePassword()"
-        >
-          {{ own.signIn.change }}
-        </button>
-      </div>
-      @if (phone.connected) {
+@let waiting = saving.busy() || answering.busy() || leaving() !== null;
+<div class="layout">
+  <div class="card stack">
+    @if (state.status === 'ready') {
+      @let phone = state.account.phone;
+      <section aria-labelledby="para-entrar">
+        <h2 id="para-entrar">{{ own.signIn.title }}</h2>
+        @if (problem(); as text) {
+          <ts-banner tone="failure">{{ text }}</ts-banner>
+        }
         <div class="row">
-          <span>
-            <b>{{ own.signIn.phone }}</b>
-            <small>{{ own.signIn.connected }}</small>
-          </span>
+          <b>{{ own.signIn.password }}</b>
           <button
-            ts-button
+            ts-action-button
             variant="secondary"
-            [attr.aria-label]="own.signIn.changePhone"
+            [attr.aria-label]="leaving() === 'password' ? null : own.signIn.changePassword"
+            [busy]="leaving() === 'password'"
+            [busyLabel]="own.signIn.opening"
             [disabled]="waiting"
-            (click)="ask('changePhone')"
+            (click)="changePassword()"
           >
             {{ own.signIn.change }}
           </button>
         </div>
-      }
-      <div class="row">
-        <ts-switch
-          waits
-          [label]="own.signIn.code"
-          [note]="phone.required ? own.signIn.codeRequired : own.signIn.codeOptional"
-          [checked]="phone.required || phone.connected"
-          [disabled]="phone.required || waiting"
-          (asked)="switchCode($event)"
-        />
-      </div>
-    </section>
-    <erp-my-access
-      class="card"
-      [account]="state.account"
-      [modules]="modules()"
-      [limits]="limits()"
-    />
-  </div>
-} @else {
-  <section class="card">
-    @if (state.status === 'failed') {
+        @if (phone.connected) {
+          <div class="row">
+            <span>
+              <b>{{ own.signIn.phone }}</b>
+              <small>{{ own.signIn.connected }}</small>
+            </span>
+            <button
+              ts-button
+              variant="secondary"
+              [attr.aria-label]="own.signIn.changePhone"
+              [disabled]="waiting"
+              (click)="ask('changePhone')"
+            >
+              {{ own.signIn.change }}
+            </button>
+          </div>
+        }
+        <div class="row">
+          <ts-switch
+            waits
+            [label]="own.signIn.code"
+            [note]="phone.required ? own.signIn.codeRequired : own.signIn.codeOptional"
+            [checked]="phone.required || phone.connected"
+            [disabled]="phone.required || waiting"
+            (asked)="switchCode($event)"
+          />
+        </div>
+      </section>
+    } @else if (state.status === 'failed') {
       @let notice = texts.failures[state.failure.reason];
       <ts-error-state
         [heading]="notice.heading"
@@ -76,8 +68,35 @@
     } @else {
       <ts-loading [label]="own.loading" />
     }
-  </section>
-}
+    <erp-my-sessions
+      #sessions
+      [state]="store.sessions()"
+      [closing]="closing()"
+      [waiting]="waiting"
+      [rejection]="rejecting() ? null : answering.rejection()"
+      (closed)="closeSession($event)"
+      (retried)="reloadSessions()"
+    >
+      @if (notice(); as newClient) {
+        <erp-new-client
+          [notice]="newClient"
+          [confirming]="confirming()"
+          [waiting]="waiting"
+          (confirmed)="confirmClient(newClient)"
+          (rejected)="askPassword()"
+        />
+      }
+    </erp-my-sessions>
+  </div>
+  @if (state.status === 'ready') {
+    <erp-my-access
+      class="card"
+      [account]="state.account"
+      [modules]="modules()"
+      [limits]="limits()"
+    />
+  }
+</div>
 
 <ts-dialog
   [heading]="own[asking() ?? 'changePhone'].heading"
@@ -92,5 +111,31 @@
       (submitted)="useCode($event)"
       (cancelled)="close()"
     />
+  }
+</ts-dialog>
+
+<ts-dialog
+  [heading]="own.newClient.reject.heading"
+  [open]="rejecting()"
+  (closed)="cancelRejection()"
+>
+  @if (rejecting()) {
+    <p>{{ own.newClient.reject.message }}</p>
+    @if (rejectProblem(); as text) {
+      <ts-banner tone="failure">{{ text }}</ts-banner>
+    }
+    <div class="actions">
+      <button
+        ts-action-button
+        [busy]="waiting"
+        [busyLabel]="own.signIn.opening"
+        (click)="rejectClient()"
+      >
+        {{ own.newClient.reject.submit }}
+      </button>
+      <button ts-button variant="secondary" [disabled]="waiting" (click)="cancelRejection()">
+        {{ own.codeForm.cancel }}
+      </button>
+    </div>
   }
 </ts-dialog>

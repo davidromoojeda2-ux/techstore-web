@@ -1,3 +1,5 @@
+@use '../ui/row';
+
 :host {
   display: flex;
   flex-direction: column;
@@ -30,20 +32,19 @@ h2 {
 }
 
 .row {
+  @include row.row;
+}
+
+.stack {
   display: flex;
-  align-items: center;
-  gap: var(--espacio-4);
-  min-height: 72px;
-  padding: var(--espacio-2) 0;
-  border-bottom: 1px solid var(--borde);
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
 
-  &:last-child {
-    border-bottom: 0;
-  }
-
-  > :first-child {
-    flex: 1;
-  }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
 }
 
 b {
@@ -51,7 +52,5 @@ b {
 }
 
 small {
-  display: block;
-  font-size: var(--letra-nota);
-  color: var(--tinta-suave);
+  @include row.note;
 }

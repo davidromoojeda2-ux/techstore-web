@@ -8,18 +8,23 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Access, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import {
+  Banner,
   Button,
   EmptyState,
   ErrorState,
+  fill,
   Loading,
   MenuItem,
+  momentOf,
   SideMenu,
   Toaster,
 } from '@techstore/ui';
+import { filter, map } from 'rxjs';
 import { MODULES } from './modules';
 
 const HOME: MenuItem = { icon: 'home', label: texts.menu.home, link: '/' };
@@ -31,7 +36,17 @@ const ACCOUNT: MenuItem = { icon: 'person', label: texts.menu.account, link: '/m
  */
 @Component({
   selector: 'erp-shell',
-  imports: [Button, EmptyState, ErrorState, Loading, RouterOutlet, SideMenu, Toaster],
+  imports: [
+    Banner,
+    Button,
+    EmptyState,
+    ErrorState,
+    Loading,
+    RouterLink,
+    RouterOutlet,
+    SideMenu,
+    Toaster,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })
@@ -82,6 +97,30 @@ export class Shell {
 
   /** Con la sesión cerrándose o sin accesos conocidos no lleva a ninguna parte. */
   protected readonly account = computed(() => (this.view() === 'content' ? ACCOUNT : undefined));
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /**
+   * Entraron a su cuenta desde un equipo nuevo (CU-08-E59): sale en todas las páginas hasta que lo
+   * revise. En Mi cuenta no se repite: ahí está la pregunta.
+   */
+  protected readonly newClient = computed(() => {
+    const notice = this.access.authorization()?.newClientNotice;
+    if (!notice || this.url().split(/[?#]/)[0] === ACCOUNT.link) {
+      return null;
+    }
+    const { strip, here, when } = texts.newClient;
+    return fill(notice.current ? here : strip, {
+      client: notice.client,
+      when: momentOf(notice.occurredAt, when),
+    });
+  });
+  protected readonly accountLink = ACCOUNT.link;
 
   constructor() {
     void this.access.ready().then(() => this.checking.set(false));

@@ -62,6 +62,7 @@ const access = (modules: string[], ...permissions: string[]) => ({
     ? [{ id: '01940000-0000-7000-8000-000000000101', name: 'Miraflores', permissions }]
     : [],
   delegatedBranches: [],
+  newClientNotice: null,
 });
 const jorge = access(
   ['catalog', 'inventory', 'purchasing'],
@@ -101,7 +102,11 @@ describe('marco del ERP', () => {
       {
         path: '',
         component: Shell,
-        children: [{ path: '', pathMatch: 'full', component: Home }, ...moduleRoutes(SAMPLES)],
+        children: [
+          { path: '', pathMatch: 'full', component: Home },
+          { path: 'mi-cuenta', component: Home },
+          ...moduleRoutes(SAMPLES),
+        ],
       },
       { path: '**', redirectTo: '' },
     ]);
@@ -321,6 +326,63 @@ describe('marco del ERP', () => {
     http.expectOne('/api/me/authorization').flush('', { status: 502, statusText: 'Error' });
     await settle();
     expect(main().textContent).toContain('Datos de Inicio');
+  });
+
+  describe('CU-08-E59 entraron desde un equipo nuevo', () => {
+    const noticed = (current = false) => ({
+      ...jorge,
+      newClientNotice: {
+        id: '01940000-0000-7000-8000-000000000951',
+        channel: 'WEB',
+        client: 'Chrome en Android',
+        occurredAt: new Date().toISOString(),
+        current,
+        canAnswer: !current,
+      },
+    });
+    const strip = () => main().querySelector('ts-banner');
+
+    it('lo dice en todas las páginas, lleva a revisarlo y no se puede cerrar', async () => {
+      await open('/', noticed());
+      for (const url of ['/', '/catalogo', '/finanzas']) {
+        await harness.navigateByUrl(url);
+        await settle();
+        expect(strip()?.textContent).toMatch(
+          /Entraron a tu cuenta desde un equipo nuevo: Chrome en Android, hoy \d\d\/\d\d a las \d\d:\d\d\./,
+        );
+        expect(strip()?.querySelectorAll('button, a')).toHaveLength(1);
+      }
+      press(texts.newClient.review);
+      await settle();
+      expect(TestBed.inject(Router).url).toBe('/mi-cuenta');
+      // Ahí está la pregunta completa
+      expect(strip()).toBeNull();
+    });
+
+    it('aparece sin recargar y sin perder lo que estaba escribiendo', async () => {
+      await open('/catalogo');
+      expect(strip()).toBeNull();
+      const field = main().querySelector('input') as HTMLInputElement;
+      field.value = 'Laptop de 15 pulgadas';
+      await change(noticed());
+      expect(strip()).not.toBeNull();
+      expect(main().querySelector('input')).toBe(field);
+      await change(jorge);
+      expect(strip()).toBeNull();
+    });
+
+    it('en el mismo equipo que entró no habla de otra persona', async () => {
+      await open('/', noticed(true));
+      expect(strip()?.textContent).toMatch(/Entraste desde un equipo nuevo, hoy/);
+    });
+
+    it('al cerrar la sesión, sale con lo demás', async () => {
+      await open('/', noticed());
+      TestBed.inject(Session).close();
+      await settle();
+      expect(strip()).toBeNull();
+      http.expectOne('/api/logout').flush({ endSessionUrl: '/x' });
+    });
   });
 
   it('H1-E13 al cerrar la sesión los datos salen de la pantalla', async () => {

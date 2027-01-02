@@ -1,9 +1,10 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Access, Browser, Session } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { Toasts } from '@techstore/ui';
-import { MyAccount } from '../models';
+import { MyAccount, MySession, NewClientNotice } from '../models';
 import { MiCuentaPage } from './mi-cuenta.page';
 
 // jsdom no trae showModal ni close: lo justo para la prueba
@@ -27,6 +28,20 @@ const accountOf = (connected: boolean, required = false): MyAccount => ({
   profiles: [{ name: 'Vendedor', allBranches: false, branches: ['Centro', 'San Isidro'] }],
   phone: { connected, required },
 });
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const SESSIONS: readonly MySession[] = [
+  { key: 'aqui', channel: 'WEB', client: 'Chrome en Windows', current: true },
+  { key: 'edge', channel: 'WEB', client: 'Edge en Windows', current: false },
+  { key: 'app', channel: 'APP', client: 'App del celular', current: false },
+].map((session) => ({ ...session, lastUsedAt: minutesAgo(5) }) as MySession);
+const noticeOf = (canAnswer: boolean, current = false): NewClientNotice => ({
+  id: 'aviso-1',
+  channel: 'WEB',
+  client: 'Chrome en Android',
+  occurredAt: minutesAgo(1),
+  current,
+  canAnswer,
+});
 const authorization = {
   branches: [
     { id: 'cen', limits: { discountPct: 5, voidAmount: 0, returnAmount: 0, poApprovalAmount: 0 } },
@@ -44,12 +59,21 @@ const visibleText = (node: Element) =>
 describe('Mi cuenta', () => {
   const browser = { go: vi.fn() };
   const session = { close: vi.fn() };
+  const notice = signal<NewClientNotice | null>(null);
+  const renew = vi.fn(() => Promise.resolve());
   let http: HttpTestingController;
 
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    notice.set(null);
+  });
   afterEach(() => http.verify());
 
-  async function render(account: MyAccount = accountOf(false)) {
+  async function render(
+    account: MyAccount = accountOf(false),
+    sessions: readonly MySession[] | null = SESSIONS,
+    accountFails = false,
+  ) {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClientTesting(),
@@ -59,7 +83,8 @@ describe('Mi cuenta', () => {
           provide: Access,
           useValue: {
             modules: () => [{ name: 'Ventas' }, { name: 'Inventario' }],
-            authorization: () => authorization,
+            authorization: () => ({ ...authorization, newClientNotice: notice() }),
+            renew,
           },
         },
       ],
@@ -79,7 +104,12 @@ describe('Mi cuenta', () => {
       settle,
       input: () => dialog()?.querySelector('input') as HTMLInputElement,
       toggle: () => host.querySelector('[role=switch]') as HTMLInputElement,
-      problem: () => host.querySelector('ts-banner')?.textContent?.trim() ?? null,
+      problem: () => host.querySelector('ts-banner.failure')?.textContent?.trim() ?? null,
+      question: () => host.querySelector('erp-new-client') as HTMLElement | null,
+      rows: () =>
+        [...host.querySelectorAll('erp-my-sessions li')].map((row) =>
+          [...row.querySelectorAll('b, small')].map((part) => part.textContent?.trim()),
+        ),
       fieldError: () => host.querySelector('.ts-form-field-error')?.textContent ?? null,
       button: (name: string) =>
         [...host.querySelectorAll('button')].find(
@@ -108,7 +138,14 @@ describe('Mi cuenta', () => {
       },
     };
     await settle();
-    await screen.reply('GET', '/account', account);
+    if (accountFails) {
+      await screen.fail('GET', '/account', 500, { code: 'INTERNAL_ERROR' });
+    } else {
+      await screen.reply('GET', '/account', account);
+    }
+    if (sessions) {
+      await screen.reply('GET', '/sessions', { sessions });
+    }
     return screen;
   }
   const invalid = (code: string) => ({
@@ -262,6 +299,170 @@ describe('Mi cuenta', () => {
     screen.dialog()?.dispatchEvent(new Event('cancel', { cancelable: true }));
     await screen.settle();
     expect(screen.dialog()).toBeNull();
+  });
+
+  describe('sesiones abiertas', () => {
+    const { sessions } = own;
+
+    it('CU-08-E50 muestra cada una con su último uso, y solo las otras se pueden cerrar', async () => {
+      const screen = await render();
+      expect(screen.rows().map(([client]) => client)).toEqual([
+        'Chrome en Windows',
+        'Edge en Windows',
+        'App del celular',
+      ]);
+      expect(screen.rows()[0][1]).toBe(sessions.current);
+      expect(screen.rows()[1][1]).toMatch(/^(Hoy|Ayer) a las \d\d:\d\d$/);
+      expect(screen.button('Cerrar Chrome en Windows')).toBeUndefined();
+      expect(screen.button('Cerrar Edge en Windows')).toBeDefined();
+      expect(screen.button('Cerrar App del celular')).toBeDefined();
+    });
+
+    it('CU-08-E51 cerrar una la quita de la lista y el teclado pasa a la siguiente', async () => {
+      const screen = await render();
+      await screen.press('Cerrar Edge en Windows');
+      expect(screen.button('Cerrar App del celular').disabled).toBe(true);
+      await screen.reply('POST', '/sessions/edge/close', null);
+      expect(screen.rows().map(([client]) => client)).toEqual([
+        'Chrome en Windows',
+        'App del celular',
+      ]);
+      expect(document.activeElement).toBe(screen.button('Cerrar App del celular'));
+      expect(TestBed.inject(Toasts).current()?.text).toBe(sessions.closed);
+      await screen.press('Cerrar App del celular');
+      await screen.reply('POST', '/sessions/app/close', null);
+      expect(document.activeElement?.textContent).toBe(sessions.title);
+    });
+
+    it('si esa sesión ya estaba cerrada, también sale de la lista', async () => {
+      const screen = await render();
+      await screen.press('Cerrar Edge en Windows');
+      await screen.fail('POST', '/sessions/edge/close', 404, { code: 'SESSION_NOT_FOUND' });
+      expect(screen.rows()).toHaveLength(2);
+      expect(screen.problem()).toBeNull();
+    });
+
+    it('si no se pudo cerrar, sigue en la lista y lo dice ahí mismo', async () => {
+      const screen = await render();
+      await screen.press('Cerrar Edge en Windows');
+      await screen.fail('POST', '/sessions/edge/close', 503, {
+        code: 'IDENTITY_PROVIDER_UNAVAILABLE',
+      });
+      expect(screen.rows()).toHaveLength(3);
+      expect(screen.host.querySelector('erp-my-sessions ts-banner')?.textContent?.trim()).toBe(
+        errors.IDENTITY_PROVIDER_UNAVAILABLE,
+      );
+      expect(screen.button('Cerrar Edge en Windows').disabled).toBe(false);
+    });
+
+    it('si no se pueden cargar, lo dice sin quitar lo demás y se reintenta', async () => {
+      notice.set(noticeOf(true));
+      const screen = await render(accountOf(false), null);
+      await screen.fail('GET', '/sessions', 503, { code: 'IDENTITY_PROVIDER_UNAVAILABLE' });
+      expect(screen.button(own.signIn.changePassword)).toBeDefined();
+      expect(screen.question()).not.toBeNull();
+      expect(screen.rows()).toHaveLength(0);
+      await screen.press(texts.failures.retry);
+      await screen.reply('GET', '/sessions', { sessions: SESSIONS });
+      expect(screen.rows()).toHaveLength(3);
+    });
+
+    it('CU-08-E61 no ofrece «Avisarme por correo»', async () => {
+      const { host } = await render();
+      expect(host.textContent).not.toMatch(/correo/i);
+    });
+  });
+
+  describe('equipo nuevo', () => {
+    const { newClient } = own;
+    const yes = newClient.yes;
+    const no = newClient.no;
+
+    it('CU-08-E59 pregunta si fue ella, con el navegador y la hora', async () => {
+      notice.set(noticeOf(true));
+      const screen = await render();
+      expect(screen.question()?.textContent).toContain('¿Entraste tú desde Chrome en Android?');
+      expect(screen.question()?.textContent).toMatch(
+        /Equipo nuevo, (hoy|ayer) \d\d\/\d\d a las \d\d:\d\d/,
+      );
+      // Iguales, para que nadie conteste «Sí» sin leer
+      expect(screen.button(yes).className).toBe(screen.button(no).className);
+    });
+
+    it('sin aviso no pregunta nada', async () => {
+      expect((await render()).question()).toBeNull();
+    });
+
+    it('CU-08-E60 «Sí, fui yo» quita el aviso y lo cuenta', async () => {
+      notice.set(noticeOf(true));
+      const screen = await render();
+      renew.mockImplementation(() => Promise.resolve(notice.set(null)));
+      await screen.press(yes);
+      expect(screen.button(no).disabled).toBe(true);
+      await screen.reply('POST', '/new-client-notices/aviso-1/confirm', null);
+      expect(screen.question()).toBeNull();
+      expect(TestBed.inject(Toasts).current()?.text).toBe(newClient.confirmed);
+      expect(document.activeElement?.textContent).toBe(own.sessions.title);
+    });
+
+    it('CU-08-E59 «No fui yo» pide cambiar la contraseña; recién ahí avisa al servidor', async () => {
+      notice.set(noticeOf(true));
+      const screen = await render();
+      await screen.press(no);
+      expect(screen.dialog()?.querySelector('h2')?.textContent).toBe(newClient.reject.heading);
+      // «Cambiar contraseña» también está en «Para entrar»
+      screen.dialog()?.querySelector('button')?.click();
+      await screen.settle();
+      await screen.reply('POST', '/new-client-notices/aviso-1/reject', { continueUrl: KEYCLOAK });
+      expect(browser.go).toHaveBeenCalledExactlyOnceWith(KEYCLOAK);
+    });
+
+    it('si cancela la ventana, el aviso sigue y no se envía nada', async () => {
+      notice.set(noticeOf(true));
+      const screen = await render();
+      await screen.press(no);
+      await screen.press(own.codeForm.cancel);
+      expect(screen.dialog()).toBeNull();
+      expect(screen.question()).not.toBeNull();
+    });
+
+    it.each([
+      ['el equipo nuevo', true, 'Entraste desde este equipo nuevo'],
+      ['otro que entró después', false, 'Entraron a tu cuenta desde Chrome en Android'],
+    ])('CU-08-E60 desde %s no se puede responder', async (_, here, phrase) => {
+      notice.set(noticeOf(false, here));
+      const screen = await render();
+      expect(screen.question()?.textContent).toContain(phrase);
+      expect(screen.question()?.textContent).toContain(newClient.elsewhere);
+      expect(screen.question()?.querySelector('button')).toBeNull();
+    });
+
+    it.each([
+      [404, 'NOTICE_NOT_FOUND'],
+      [403, 'NOTICE_NEEDS_KNOWN_CLIENT'],
+    ] as const)('con %s %s lo dice y vuelve a preguntar al servidor', async (status, code) => {
+      notice.set(noticeOf(true));
+      const screen = await render();
+      await screen.press(yes);
+      await screen.fail('POST', '/new-client-notices/aviso-1/confirm', status, { code });
+      expect(renew).toHaveBeenCalledOnce();
+      expect(screen.problem()).toBe(errors[code]);
+    });
+
+    it('si el aviso llega con la pantalla abierta, también actualiza las sesiones', async () => {
+      const screen = await render();
+      notice.set(noticeOf(true));
+      await screen.settle();
+      await screen.reply('GET', '/sessions', { sessions: SESSIONS });
+      expect(screen.question()).not.toBeNull();
+    });
+
+    it('si la cuenta no se pudo cargar, la pregunta se ve igual', async () => {
+      notice.set(noticeOf(true));
+      const screen = await render(undefined, null, true);
+      await screen.reply('GET', '/sessions', { sessions: SESSIONS });
+      expect(screen.question()).not.toBeNull();
+    });
   });
 
   it('«Cerrar sesión» la cierra', async () => {

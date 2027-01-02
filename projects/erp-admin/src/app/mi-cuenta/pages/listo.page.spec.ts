@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { Access } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { Toasts } from '@techstore/ui';
 import { ListoPage } from './listo.page';
@@ -13,13 +14,16 @@ class Account {}
 const { back } = texts.account;
 
 describe('el regreso de la página de ingreso', () => {
+  const renew = vi.fn(() => Promise.resolve());
   let http: HttpTestingController;
   let page: HTMLElement;
 
   beforeEach(async () => {
+    renew.mockClear();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClientTesting(),
+        { provide: Access, useValue: { renew } },
         provideRouter([
           { path: 'mi-cuenta/listo', component: ListoPage },
           { path: 'mi-cuenta', component: Account },
@@ -61,6 +65,16 @@ describe('el regreso de la página de ingreso', () => {
       expect(toast()).toBe(back.changes[change]);
     },
   );
+
+  it('CU-08-E59 tras cambiar algo pregunta otra vez por el aviso, antes de mostrar Mi cuenta', async () => {
+    let arrives: (() => void) | undefined;
+    renew.mockReturnValueOnce(new Promise((resolve) => (arrives = resolve)));
+    await answer('PASSWORD_CHANGED');
+    expect(url()).toBe('/mi-cuenta/listo');
+    arrives?.();
+    await settle();
+    expect(url()).toBe('/mi-cuenta');
+  });
 
   it('CU-08-E39 si canceló, vuelve a Mi cuenta sin decir nada', async () => {
     await answer();

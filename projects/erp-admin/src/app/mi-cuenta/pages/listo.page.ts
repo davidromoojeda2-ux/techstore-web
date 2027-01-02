@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { Access } from '@techstore/auth';
 import texts from '@techstore/i18n';
 import { Button, EmptyState, ErrorState, Loading, PageHeader, Toasts } from '@techstore/ui';
 import { MiCuentaStore } from '../data/mi-cuenta.store';
@@ -18,6 +19,7 @@ import { MiCuentaStore } from '../data/mi-cuenta.store';
 })
 export class ListoPage {
   private readonly header = viewChild.required(PageHeader);
+  private readonly access = inject(Access);
   private readonly store = inject(MiCuentaStore);
   private readonly router = inject(Router);
   private readonly toasts = inject(Toasts);
@@ -51,6 +53,8 @@ export class ListoPage {
       return;
     }
     if (last) {
+      // Cambiar la contraseña responde «No fui yo»: Mi cuenta no debe preguntarlo otra vez
+      await this.access.renew();
       this.toasts.show(texts.account.back.changes[last]);
     }
     await this.router.navigateByUrl('/mi-cuenta', { replaceUrl: true });

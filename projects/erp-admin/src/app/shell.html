@@ -7,6 +7,14 @@
 <main #main tabindex="-1">
   @switch (view()) {
     @case ('content') {
+      @if (newClient(); as text) {
+        <ts-banner tone="attention">
+          {{ text }}
+          <a ts-button variant="secondary" bannerAction [routerLink]="accountLink">{{
+            texts.newClient.review
+          }}</a>
+        </ts-banner>
+      }
       <router-outlet />
     }
     @case ('checking') {

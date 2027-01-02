@@ -95,6 +95,17 @@ describe('accesos de la persona', () => {
 
   const touch = () => document.dispatchEvent(new Event('pointerdown'));
 
+  it('tras un cambio propio no se conforma con una respuesta pedida antes', async () => {
+    void access.refresh();
+    const before = http.expectOne(URL);
+    const renewed = access.renew();
+    http.expectNone(URL);
+    before.flush(sent());
+    await vi.waitFor(() => http.expectOne(URL).flush(jorge));
+    await renewed;
+    expect(access.can('product:edit')).toBe(true);
+  });
+
   it('antes de saberlos, no se puede nada', () => {
     expect(access.can('product:view')).toBe(false);
     expect(access.withoutProfile()).toBe(false);

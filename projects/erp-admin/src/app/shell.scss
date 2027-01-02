@@ -24,6 +24,10 @@ section {
   background: var(--papel);
 }
 
+ts-banner {
+  margin-bottom: var(--espacio-3);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
