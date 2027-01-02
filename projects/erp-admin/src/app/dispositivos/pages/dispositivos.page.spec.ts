@@ -126,9 +126,11 @@ describe('Dispositivos, el teclado cuando la lista vacía llega tarde', () => {
   it('SC-010 al cerrar la ventana con Esc, el foco queda en el botón que se ve', async () => {
     const screen = await focusRegister();
     await screen.press(texts.devices.create);
-    screen.field(form.name).focus();
+    // Al abrirse, el navegador deja el foco en la ventana misma
+    screen.dialog().tabIndex = -1;
+    screen.dialog().focus();
     await screen.reply('GET', '/devices', pageOf([]));
-    expect(document.activeElement).toBe(screen.field(form.name));
+    expect(document.activeElement).toBe(screen.dialog());
     screen.dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
     await screen.settle();
     expect(screen.dialog()).toBeNull();

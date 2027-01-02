@@ -37,6 +37,8 @@ export class Dialog {
         dialog.showModal();
       } else if (!this.open() && dialog.open) {
         dialog.close();
+        // Si ya no está lo que la abrió, el navegador tarda en soltar el foco de la ventana cerrada
+        dialog.blur();
       }
     });
   }
