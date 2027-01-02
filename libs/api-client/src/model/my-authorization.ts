@@ -10,6 +10,7 @@
 import { MenuModule } from './menu-module';
 import { MyAuthorizationBranchesInner } from './my-authorization-branches-inner';
 import { NamedRef } from './named-ref';
+import { NewClientNotice } from './new-client-notice';
 
 
 export interface MyAuthorization { 
@@ -30,5 +31,6 @@ export interface MyAuthorization {
      * Con datos solo mientras no lea el aviso de su designación (FR-035).
      */
     delegatedBranches: Array<NamedRef>;
+    newClientNotice: NewClientNotice | null;
 }
 

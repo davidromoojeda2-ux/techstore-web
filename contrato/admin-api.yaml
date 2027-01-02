@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: TechStore, API del ERP web
-  version: 0.6.0
+  version: 0.7.0
   description: Operaciones de la web por el BFF. Las rutas de ingreso son de Spring Security y quedan fuera (ADR-004).
 servers:
   - url: /
@@ -181,6 +181,65 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/me/sessions:
+    get:
+      operationId: listMySessions
+      tags: [MyAccount]
+      summary: Sesiones abiertas de la persona, en la web y en la app (CU-08, FR-024, E50).
+      x-permission: self:view
+      security: [{ webSession: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/MySessions' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/me/sessions/{sessionKey}/close:
+    post:
+      operationId: closeMySession
+      tags: [MyAccount]
+      summary: Cierra otra sesión propia (CU-08, FR-024, E51, E52).
+      x-permission: session:close
+      security: [{ webSession: [], csrf: [] }]
+      parameters:
+        - { name: sessionKey, in: path, required: true, schema: { $ref: '#/components/schemas/SessionKey' } }
+      responses:
+        '204': { description: Cerrada. Rige desde la siguiente solicitud de esa sesión. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/SessionNotFound' }
+        '409': { $ref: '#/components/responses/CurrentSession' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+  /api/me/new-client-notices/{noticeId}/confirm:
+    post:
+      operationId: confirmMyNewClient
+      tags: [MyAccount]
+      summary: «Sí, fui yo», quita el aviso (CU-08, FR-038, E60).
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/NoticeId' }]
+      responses:
+        '204': { description: Quitado. }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/NoticeNeedsKnownClient' }
+        '404': { $ref: '#/components/responses/NoticeNotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /api/me/new-client-notices/{noticeId}/reject:
+    post:
+      operationId: rejectMyNewClient
+      tags: [MyAccount]
+      summary: «No fui yo», abre el cambio de contraseña (CU-08, FR-038, E59).
+      description: El aviso sigue hasta que la contraseña cambie, en 15 minutos como máximo y desde este mismo navegador.
+      x-permission: self:edit
+      security: [{ webSession: [], csrf: [] }]
+      parameters: [{ $ref: '#/components/parameters/NoticeId' }]
+      responses:
+        '200': { $ref: '#/components/responses/AccountStep' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/NoticeNeedsKnownClient' }
+        '404': { $ref: '#/components/responses/NoticeNotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
   /api/permission-catalog:
     get:
       operationId: getPermissionCatalog
@@ -1415,6 +1474,7 @@ components:
     NoStore: { schema: { type: string, const: no-store } }
   parameters:
     DeviceId: { name: deviceId, in: path, required: true, schema: { type: string, format: uuid } }
+    NoticeId: { name: noticeId, in: path, required: true, schema: { type: string, format: uuid } }
     ProfileId: { name: profileId, in: path, required: true, schema: { type: string, format: uuid } }
     UserId: { name: userId, in: path, required: true, schema: { type: string, format: uuid } }
     IfMatch: { name: If-Match, in: header, required: true, description: Versión que vio la persona (ETag), schema: { type: string } }
@@ -1751,6 +1811,15 @@ components:
                 branches:
                   - { id: '01940000-0000-7000-8000-000000000101', name: Miraflores, permissions: ['profile:view', 'user:view'], limits: { discountPct: 0, voidAmount: 0, returnAmount: 0, poApprovalAmount: 0 } }
                 delegatedBranches: []
+                newClientNotice: null
+            new-client:
+              value:
+                administrator: false
+                modules: []
+                availableModules: [users, profiles]
+                branches: []
+                delegatedBranches: []
+                newClientNotice: { id: 01940000-0000-7000-8000-000000000951, channel: WEB, client: Chrome en Android, occurredAt: '2027-02-22T15:12:00Z', current: false, canAnswer: true }
     MyAccount:
       description: Mi cuenta.
       headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
@@ -1782,6 +1851,72 @@ components:
           schema: { $ref: '#/components/schemas/AccountChanges' }
           examples:
             password-changed: { value: { changes: [PASSWORD_CHANGED] } }
+    MySessions:
+      description: La actual primero; después, por último uso.
+      headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/MySessions' }
+          examples:
+            sessions-ana:
+              value:
+                sessions:
+                  - { key: sesion-de-ana-en-chrome-aaaaaaaaaaaaaaaaaaa, channel: WEB, client: Chrome en Windows, lastUsedAt: '2027-02-22T15:20:00Z', current: true }
+                  - { key: sesion-de-ana-en-la-app-aaaaaaaaaaaaaaaaaaa, channel: APP, client: App del celular, lastUsedAt: '2027-02-22T14:05:00Z', current: false }
+    SessionNotFound:
+      description: code=SESSION_NOT_FOUND. Ya estaba cerrada, no existe o es de otra persona; no se distingue.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            session-not-found:
+              value:
+                type: 'about:blank'
+                title: No se encontró
+                status: 404
+                code: SESSION_NOT_FOUND
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    CurrentSession:
+      description: code=CURRENT_SESSION. Para la que está usando existe «Cerrar sesión».
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            current-session:
+              value:
+                type: 'about:blank'
+                title: No se pudo procesar la solicitud
+                status: 409
+                code: CURRENT_SESSION
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    NoticeNotFound:
+      description: code=NOTICE_NOT_FOUND. Ya se respondió, venció o es de otra persona.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            notice-not-found:
+              value:
+                type: 'about:blank'
+                title: No se encontró
+                status: 404
+                code: NOTICE_NOT_FOUND
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
+    NoticeNeedsKnownClient:
+      description: >
+        code=NOTICE_NEEDS_KNOWN_CLIENT. Este navegador entró después del ingreso avisado o tiene su propio aviso. También
+        FORBIDDEN o CSRF_INVALID.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+          examples:
+            notice-needs-known-client:
+              value:
+                type: 'about:blank'
+                title: No tienes permiso
+                status: 403
+                code: NOTICE_NEEDS_KNOWN_CLIENT
+                traceId: '4bf92f3577b34da6a3ce929d0e0e4736'
     PhoneCodeInvalid:
       description: code=VALIDATION_FAILED, con el campo code en REQUIRED, INVALID_FORMAT o PHONE_CODE_INVALID.
       content:
@@ -2403,6 +2538,36 @@ components:
       properties:
         connected: { type: boolean }
         required: { type: boolean, description: Su perfil lo exige y no puede apagarlo }
+    SessionKey: { type: string, pattern: '^[A-Za-z0-9_-]{43}$', description: Resumen; no sirve para usar la sesión, example: sesion-de-ana-en-chrome-aaaaaaaaaaaaaaaaaaa }
+    AccountChannel: { type: string, enum: [WEB, APP] }
+    MySessions:
+      type: object
+      additionalProperties: false
+      required: [sessions]
+      properties:
+        sessions: { type: array, items: { $ref: '#/components/schemas/MySession' } }
+    MySession:
+      type: object
+      additionalProperties: false
+      required: [key, channel, client, lastUsedAt, current]
+      properties:
+        key: { $ref: '#/components/schemas/SessionKey' }
+        channel: { $ref: '#/components/schemas/AccountChannel' }
+        client: { type: string, maxLength: 120, example: Chrome en Windows }
+        lastUsedAt: { type: string, format: date-time }
+        current: { type: boolean, description: La que hace esta solicitud }
+    NewClientNotice:
+      type: object
+      description: Entraron con su cuenta desde un navegador o equipo que no había usado (CU-08-E59). El más reciente sin responder.
+      additionalProperties: false
+      required: [id, channel, client, occurredAt, current, canAnswer]
+      properties:
+        id: { type: string, format: uuid }
+        channel: { $ref: '#/components/schemas/AccountChannel' }
+        client: { type: string, maxLength: 120, example: Chrome en Android }
+        occurredAt: { type: string, format: date-time }
+        current: { type: boolean, description: Si el que entró es este mismo navegador }
+        canAnswer: { type: boolean, description: Falso en un equipo que entró después o que tiene su propio aviso. El servidor lo revisa igual }
     AccountStep:
       type: object
       additionalProperties: false
@@ -2480,7 +2645,7 @@ components:
     MyAuthorization:
       type: object
       additionalProperties: false
-      required: [administrator, modules, availableModules, branches, delegatedBranches]
+      required: [administrator, modules, availableModules, branches, delegatedBranches, newClientNotice]
       properties:
         administrator: { type: boolean }
         modules:
@@ -2507,6 +2672,7 @@ components:
           type: array
           description: Con datos solo mientras no lea el aviso de su designación (FR-035).
           items: { $ref: '#/components/schemas/NamedRef' }
+        newClientNotice: { oneOf: [{ $ref: '#/components/schemas/NewClientNotice' }, { type: 'null' }] }
     MenuModule:
       type: object
       additionalProperties: false
