@@ -1,0 +1,27 @@
+<form (submit)="submit($event)" novalidate>
+  <p>{{ texts().message }}</p>
+  @if (problem(); as text) {
+    <ts-banner tone="failure">{{ text }}</ts-banner>
+  }
+  <ts-code-field
+    [label]="form.label"
+    [hint]="form.hint"
+    [error]="error()"
+    [(value)]="code"
+    (left)="left.set(true)"
+  />
+  <div class="actions">
+    <button
+      ts-action-button
+      type="submit"
+      [busy]="busy()"
+      [busyLabel]="texts().busy"
+      [incomplete]="!complete()"
+    >
+      {{ texts().submit }}
+    </button>
+    <button ts-button variant="secondary" [disabled]="busy()" (click)="cancelled.emit()">
+      {{ form.cancel }}
+    </button>
+  </div>
+</form>

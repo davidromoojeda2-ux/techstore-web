@@ -1,0 +1,39 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+h2 {
+  margin-bottom: var(--espacio-2);
+  font-size: var(--letra-subtitulo);
+  overflow-wrap: anywhere;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-1) 0;
+}
+
+b,
+dd {
+  font-weight: var(--peso-fuerte);
+}
+
+span,
+dt {
+  color: var(--tinta-suave);
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) 0;
+}
+
+dd {
+  margin: 0;
+  white-space: nowrap;
+}

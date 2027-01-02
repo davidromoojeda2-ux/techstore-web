@@ -15,8 +15,9 @@ import {
   LevelOption,
   LevelPicker,
   Switch,
+  thousands,
 } from '@techstore/ui';
-import { Level, ProfileDraft, thousands } from '../draft';
+import { Level, ProfileDraft } from '../draft';
 import { CatalogModule, CatalogPermission, LimitName } from '../models';
 
 const LEVELS: readonly Level[] = ['none', 'view', 'all', 'custom'];

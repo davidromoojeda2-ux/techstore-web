@@ -18,6 +18,11 @@ export function listOf(names: readonly string[]): string {
   return new Intl.ListFormat('es-PE', { type: 'conjunction' }).format(names);
 }
 
+/** «5 000»: los miles van separados por un espacio, como en los prototipos. */
+export function thousands(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+$)/g, ' ');
+}
+
 const DATE = new Intl.DateTimeFormat('es-PE', {
   day: '2-digit',
   month: '2-digit',

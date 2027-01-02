@@ -1,4 +1,9 @@
-<ts-side-menu [brand]="texts.app.name" [label]="texts.menu.label" [items]="menu()" />
+<ts-side-menu
+  [brand]="texts.app.name"
+  [label]="texts.menu.label"
+  [items]="menu()"
+  [account]="account()"
+/>
 <main #main tabindex="-1">
   @switch (view()) {
     @case ('content') {

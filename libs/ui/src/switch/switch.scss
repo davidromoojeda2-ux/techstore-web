@@ -55,6 +55,12 @@ input {
   }
 }
 
+small {
+  display: block;
+  font-size: var(--letra-nota);
+  color: var(--tinta-suave);
+}
+
 p {
   font-size: var(--letra-nota);
   font-weight: var(--peso-medio);

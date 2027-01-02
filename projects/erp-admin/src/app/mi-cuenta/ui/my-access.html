@@ -1,0 +1,28 @@
+<div>
+  <h2>{{ account().displayName }}</h2>
+  <ul [attr.aria-label]="texts.profiles">
+    @for (profile of account().profiles; track $index) {
+      <li>
+        <b>{{ profile.name }}</b>
+        <span>{{ where(profile) }}</span>
+      </li>
+    }
+  </ul>
+</div>
+<div>
+  <h2>{{ texts.modules }}</h2>
+  <p>{{ moduleNames() }}</p>
+</div>
+@if (limits().length) {
+  <div>
+    <h2>{{ texts.limits }}</h2>
+    <dl>
+      @for (limit of limits(); track limit.label) {
+        <div>
+          <dt>{{ limit.label }}</dt>
+          <dd>{{ limit.value }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+}
